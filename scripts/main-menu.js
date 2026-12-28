@@ -2,6 +2,7 @@ import { ID } from "./constants.js";
 import { getMenu } from "./menu-data.js";
 import { findTarget } from "./targets.js";
 import { MenuEditor } from "./menu-editor.js";
+import { applyLook, gameReady, hasCover, interfaceReady, removeCover } from "./startup.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -33,13 +34,43 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /**
+   * Open the menu while Foundry is still loading. If it is too early for that, a
+   * later call tries again.
+   */
+  static async openEarly() {
+    if (this.#entered || this.#instance.rendered) return;
+    try {
+      await this.#instance.render({ force: true });
+    } catch (error) {
+      this.#current = null;
+      if (game.ready) throw error;
+    }
+  }
+
+  /** Foundry has loaded: open the menu if that has not worked yet, and start its music. */
+  static async finishStartup() {
+    try {
+      await this.openEarly();
+      // Other modules may only be ready now, and documents may have changed since the menu was drawn.
+      this.refresh();
+      if (!this.#entered) await this.#startMusic();
+    } finally {
+      if (!this.#current?.rendered) removeCover();
+    }
+  }
+
+  /**
    * Open the menu. The active GM also starts its music, but only at the start of
    * the session, and never over anything that is already playing.
    */
   static async open({ music = !this.#entered } = {}) {
     await this.#instance.render({ force: true });
+    if (music) await this.#startMusic();
+  }
+
+  static async #startMusic() {
     const playlist = game.playlists.get(getMenu().playlist);
-    if (music && playlist && game.users.activeGM?.isSelf && !isMusicPlaying()) {
+    if (playlist && game.users.activeGM?.isSelf && !isMusicPlaying()) {
       await playlist.playAll();
     }
   }
@@ -50,11 +81,14 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /** Redraw the menu if it is on screen. */
   static refresh() {
-    if (this.#instance.rendered) this.#instance.render();
+    if (!this.#instance.rendered) return;
+    this.#instance.element.classList.remove(`${ID}-covered`);
+    this.#instance.render();
   }
 
   #enterGame() {
     MainMenu.#entered = true;
+    removeCover();
     return this.close();
   }
 
@@ -87,33 +121,39 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
       if (event.key === "Escape") this.#enterGame();
     });
     this.element.focus();
+    if (!hasCover()) return;
+    // The cover shows the same picture, so only the words fade in. It goes once the menu's own copy is drawn.
+    this.element.classList.add(`${ID}-covered`);
+    const pictures = [...this.element.querySelectorAll("img")].map((img) => img.decode());
+    Promise.allSettled(pictures).then(removeCover);
   }
 
   async _onRender(context, options) {
     await super._onRender(context, options);
     this.element.setAttribute("aria-label", context.title);
-    for (const name of ["background", "text", "accent"]) {
-      this.element.style.setProperty(`--${ID}-${name}`, context[name]);
-    }
-    for (const axis of ["X", "Y"]) {
-      this.element.style.setProperty(`--${ID}-wash-${axis.toLowerCase()}`, `${context[`wash${axis}`]}%`);
-    }
+    applyLook(this.element, context);
   }
 
   static async #onOpenEntry(event, button) {
     const target = findTarget(getMenu().entries[button.dataset.index]?.target);
     if (!target?.open) return this.render();
+    // The menu can be up before the thing it opens is ready.
+    button.classList.add(`${ID}-waiting`);
+    await (target.leavesMenu ? gameReady : interfaceReady);
+    button.classList.remove(`${ID}-waiting`);
     await target.open();
     if (target.leavesMenu) await this.#enterGame();
   }
 
   static async #onToggleMusic() {
+    await gameReady;
     const playlist = game.playlists.get(getMenu().playlist);
     if (playlist?.playing) await playlist.stopAll();
     else await playlist?.playAll();
   }
 
   static async #onEdit() {
+    await gameReady;
     await this.close();
     await new MenuEditor().render({ force: true });
   }
