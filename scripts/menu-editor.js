@@ -22,16 +22,32 @@ export class MenuEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     }
   };
 
+  static TABS = {
+    main: {
+      initial: "look",
+      labelPrefix: "SESSION_BOOKENDS.Editor.Tab",
+      tabs: [
+        { id: "look", icon: "fa-solid fa-image" },
+        { id: "colors", icon: "fa-solid fa-palette" },
+        { id: "entries", icon: "fa-solid fa-list" },
+        { id: "journals", icon: "fa-solid fa-book" },
+        { id: "music", icon: "fa-solid fa-music" }
+      ]
+    }
+  };
+
   static PARTS = {
-    body: { template: `modules/${ID}/templates/menu-editor.hbs`, scrollable: [""] },
+    tabs: { template: "templates/generic/tab-navigation.hbs" },
+    body: { template: `modules/${ID}/templates/menu-editor.hbs`, scrollable: ['[data-tab="entries"]'] },
     footer: { template: "templates/generic/form-footer.hbs" }
   };
 
   #draft = getMenu();
 
-  async _prepareContext() {
+  async _prepareContext(options) {
     const draft = this.#draft;
     return {
+      ...await super._prepareContext(options),
       ...draft,
       worldTitle: game.world.title,
       fades: Object.entries(FADES).map(([value, label]) => ({ value, label, selected: value === draft.fade })),
@@ -60,6 +76,14 @@ export class MenuEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       (groups.get(folder) ?? groups.get(null)).push({ id, name, chosen: this.#draft.journals.includes(id) });
     }
     return [...groups].filter(([, journals]) => journals.length).map(([folder, journals]) => ({ name: folder?.name, journals }));
+  }
+
+  async _onFirstRender(context, options) {
+    await super._onFirstRender(context, options);
+    // Browsers silently refuse to save when the unfinished field is on a hidden tab, so bring that tab forward.
+    this.element.addEventListener("invalid", (event) => {
+      this.changeTab(event.target.closest(".tab").dataset.tab, "main");
+    }, { capture: true });
   }
 
   async _onRender(context, options) {
