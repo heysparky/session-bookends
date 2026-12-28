@@ -27,6 +27,17 @@
   animation: session-bookends-appear 0.8s ease-out;
 }
 
+/* While Foundry loads, a cover with the same picture is already up, so only the words fade in. */
+.session-bookends-menu.session-bookends-covered,
+.session-bookends-menu.session-bookends-cover {
+  animation: none;
+}
+
+.session-bookends-covered .session-bookends-panel,
+.session-bookends-covered .session-bookends-gm {
+  animation: session-bookends-appear 1.2s ease-out;
+}
+
 /* Colours from one spot in the picture, blurred until nothing can be made out. */
 .session-bookends-wash {
   position: relative;
@@ -192,6 +203,11 @@
   text-shadow: 0 0 0.35em var(--session-bookends-accent), 0 0 1em var(--session-bookends-accent);
 }
 
+.session-bookends-menu button.session-bookends-waiting {
+  cursor: progress;
+  opacity: 0.6;
+}
+
 .session-bookends-menu button:focus-visible {
   outline: 1px dotted var(--session-bookends-accent);
 }
@@ -236,6 +252,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .session-bookends-menu,
+  .session-bookends-covered .session-bookends-panel,
+  .session-bookends-covered .session-bookends-gm,
   .session-bookends-menu button {
     animation: none;
     transition: none;

@@ -2,6 +2,7 @@ import { ID, CHARGEN } from "./scripts/constants.js";
 import { MenuData } from "./scripts/menu-data.js";
 import { MainMenu } from "./scripts/main-menu.js";
 import { MenuEditor } from "./scripts/menu-editor.js";
+import { addCover } from "./scripts/startup.js";
 
 Hooks.once("init", () => {
   game.settings.registerMenu(ID, "editor", {
@@ -35,8 +36,13 @@ Hooks.once("init", () => {
   });
 });
 
-Hooks.once("ready", () => {
-  if (game.settings.get(ID, "openOnLogin")) MainMenu.open();
+// Setup comes before Foundry draws its interface, so nobody sees that first.
+Hooks.once("setup", () => {
+  if (!game.settings.get(ID, "openOnLogin")) return;
+  addCover();
+  MainMenu.openEarly();
+  Hooks.once("canvasConfig", () => MainMenu.openEarly());
+  Hooks.once("ready", () => MainMenu.finishStartup());
 });
 
 Hooks.on("getSceneControlButtons", (controls) => {
