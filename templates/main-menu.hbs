@@ -1,0 +1,33 @@
+<div class="session-bookends-layout">
+  {{#if image}}<img class="session-bookends-picture session-bookends-fade-{{fade}}" src="{{image}}" alt="">{{/if}}
+  <div class="session-bookends-panel">
+    <header>
+      <h1>{{title}}</h1>
+      {{#if subtitle}}<p>{{subtitle}}</p>{{/if}}
+    </header>
+    {{#if entries}}
+    <nav>
+      {{#each entries}}
+      <button type="button" data-action="openEntry" data-index="{{index}}">{{label}}</button>
+      {{/each}}
+    </nav>
+    {{/if}}
+    <button type="button" class="session-bookends-leave" data-action="leave">{{localize "SESSION_BOOKENDS.Menu.Leave"}}</button>
+  </div>
+  {{#if isGM}}
+  <div class="session-bookends-gm">
+    {{#if hasMusic}}
+    <button type="button" data-action="toggleMusic">
+      {{#if musicPlaying}}
+      <i class="fa-solid fa-stop" inert></i> {{localize "SESSION_BOOKENDS.Menu.StopMusic"}}
+      {{else}}
+      <i class="fa-solid fa-play" inert></i> {{localize "SESSION_BOOKENDS.Menu.PlayMusic"}}
+      {{/if}}
+    </button>
+    {{/if}}
+    <button type="button" data-action="edit">
+      <i class="fa-solid fa-pencil" inert></i> {{localize "SESSION_BOOKENDS.Menu.Edit"}}
+    </button>
+  </div>
+  {{/if}}
+</div>

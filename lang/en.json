@@ -1,3 +1,62 @@
 {
-  "SESSION_BOOKENDS": {}
+  "SESSION_BOOKENDS": {
+    "OpenMenu": "Open the main menu",
+    "Menu": {
+      "Leave": "Enter the game",
+      "Edit": "Edit menu",
+      "PlayMusic": "Play music",
+      "StopMusic": "Stop music"
+    },
+    "Setting": {
+      "Editor": {
+        "Name": "Main menu",
+        "Label": "Edit menu",
+        "Hint": "Choose the menu's picture, colours, music and entries."
+      },
+      "OpenOnLogin": {
+        "Name": "Open the menu at login",
+        "Hint": "Everyone sees the menu when they log in or refresh. If this is off, open it with the book button in the token tools, or with Shift+M."
+      }
+    },
+    "Fade": {
+      "Mist": "Mist",
+      "Soft": "Soft fade",
+      "Clean": "Clean edge"
+    },
+    "Target": {
+      "BuiltIn": "Foundry",
+      "OwnCharacter": "My character",
+      "Actors": "Characters",
+      "Journal": "Journal",
+      "Journals": "One journal",
+      "Characters": "One character",
+      "Scenes": "One scene"
+    },
+    "Editor": {
+      "Title": "Edit the main menu",
+      "Look": "Look",
+      "MenuTitle": "Title",
+      "Subtitle": "Line under the title",
+      "Picture": "Picture",
+      "PictureHint": "Any JPG, PNG or WebP. It is cropped to fill the left side of the screen, and the module fades the edge for you.",
+      "Fade": "Edge of the picture",
+      "Background": "Background colour",
+      "Text": "Text colour",
+      "Accent": "Highlight colour",
+      "Music": "Music",
+      "Playlist": "Playlist",
+      "NoMusic": "No music",
+      "PlaylistHint": "Everyone hears it. It starts when the GM opens the menu, unless other music is already playing, and carries on until you stop it.",
+      "Entries": "Menu entries",
+      "EntriesHint": "Leave a name empty to use the name of what it opens. Players only see an entry if they have permission to see what it opens.",
+      "EntryName": "Name on the menu",
+      "EntryOpens": "What it opens",
+      "ChooseTarget": "Choose what it opens",
+      "MoveUp": "Move up",
+      "MoveDown": "Move down",
+      "Remove": "Remove",
+      "Add": "Add entry",
+      "Save": "Save and show the menu"
+    }
+  }
 }

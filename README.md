@@ -1,3 +1,8 @@
 # Session Bookends
 
-A Foundry VTT v14 module. It installs and turns on, but has no features yet.
+A Foundry VTT v14 module that gives your game a full-screen main menu for the start of a session.
+
+- The menu opens by itself when someone logs in. The GM can turn that off in the module settings. The book button in the token tools and Shift+M open it at any time.
+- Entries open things that already exist in Foundry: the character or journal list, the player's own character, or one journal, character or scene. Players only see entries they have permission to open.
+- The GM can change the title, picture, picture edge, colours, music and entries with **Edit menu**. Pictures need no editing first.
+- Music is an ordinary Foundry playlist, so it keeps playing while people browse, and each person keeps their own volume.
