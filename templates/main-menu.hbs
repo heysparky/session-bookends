@@ -1,8 +1,9 @@
 <div class="session-bookends-layout">
+  {{#if hasWash}}<div class="session-bookends-wash"><img src="{{image}}" alt=""></div>{{/if}}
   {{#if image}}<img class="session-bookends-picture session-bookends-fade-{{fade}}" src="{{image}}" alt="">{{/if}}
   <div class="session-bookends-panel">
     <header>
-      <h1>{{title}}</h1>
+      <h1><span>{{title}}</span></h1>
       {{#if subtitle}}<p>{{subtitle}}</p>{{/if}}
     </header>
     {{#if entries}}
@@ -16,7 +17,7 @@
       {{/each}}
     </nav>
     {{/if}}
-    <button type="button" class="session-bookends-leave" data-action="leave">{{localize "SESSION_BOOKENDS.Menu.Leave"}}</button>
+    <button type="button" class="session-bookends-leave" data-action="leave">{{localize leaveLabel}}</button>
   </div>
   {{#if isGM}}
   <div class="session-bookends-gm">

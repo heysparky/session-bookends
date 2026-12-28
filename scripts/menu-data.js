@@ -1,4 +1,9 @@
-import { ID, FADES } from "./constants.js";
+import { ID, FADES, WASHES } from "./constants.js";
+
+const COLORS = { background: "#140e12", text: "#f7e8c3", accent: "#dc9a48" };
+
+/** The colours of the first version, which menus saved back then still hold. */
+const FIRST_COLORS = { background: "#17110f", text: "#f0e4d0", accent: "#c98f5a" };
 
 /** Everything the GM can change about the menu, saved as one world setting. */
 export class MenuData extends foundry.abstract.DataModel {
@@ -9,15 +14,25 @@ export class MenuData extends foundry.abstract.DataModel {
       subtitle: new f.StringField(),
       image: new f.FilePathField({ categories: ["IMAGE"], initial: `modules/${ID}/assets/two-men-contemplating-the-moon.webp` }),
       fade: new f.StringField({ required: true, blank: false, choices: FADES, initial: "mist" }),
-      background: new f.ColorField({ required: true, nullable: false, initial: "#17110f" }),
-      text: new f.ColorField({ required: true, nullable: false, initial: "#f0e4d0" }),
-      accent: new f.ColorField({ required: true, nullable: false, initial: "#c98f5a" }),
+      background: new f.ColorField({ required: true, nullable: false, initial: COLORS.background }),
+      text: new f.ColorField({ required: true, nullable: false, initial: COLORS.text }),
+      accent: new f.ColorField({ required: true, nullable: false, initial: COLORS.accent }),
+      wash: new f.StringField({ required: true, blank: false, choices: WASHES, initial: "picture" }),
+      // The spot in the picture that the wash is made from, in percent.
+      washX: new f.NumberField({ required: true, nullable: false, min: 0, max: 100, initial: 16 }),
+      washY: new f.NumberField({ required: true, nullable: false, min: 0, max: 100, initial: 56 }),
       playlist: new f.StringField(),
       entries: new f.ArrayField(new f.SchemaField({
         label: new f.StringField(),
         target: new f.StringField()
       }), { initial: () => [{ label: "", target: "actors" }, { label: "", target: "journal" }] })
     };
+  }
+
+  /** Move menus that never changed the first colours on to the current ones. */
+  static migrateData(source) {
+    if (Object.entries(FIRST_COLORS).every(([key, color]) => source[key] === color)) Object.assign(source, COLORS);
+    return super.migrateData(source);
   }
 }
 

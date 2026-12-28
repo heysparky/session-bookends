@@ -17,10 +17,10 @@ Session Bookends (`session-bookends`) is a Foundry VTT V14 module. So far it has
 ## How the code works
 
 - `main.js` registers the settings, the keybinding and the hooks. `scripts/main-menu.js` is the full-screen menu and `scripts/menu-editor.js` is the GM's editor.
-- The whole menu is one world setting, `menu`, shaped by `MenuData` in `scripts/menu-data.js`. New fields need an initial value there, so saved menus keep loading.
+- The whole menu is one world setting, `menu`, shaped by `MenuData` in `scripts/menu-data.js`. The colour wash behind the words is the same picture, scaled up and blurred around the spot `washX`, `washY`. New fields need an initial value there, so saved menus keep loading.
 - `scripts/targets.js` lists what an entry can open. An entry the user cannot open is left out of the menu, so there are no dead buttons. The exception is "My character" (`scripts/own-character.js`), which shows a line of text when there is nothing to open. In D&D it starts the wizard, and in other systems it follows Foundry's "Create New Actors" permission.
 - The menu's z-index is just under Foundry's windows, so sheets and journals open on top of it.
-- Music is a Foundry playlist. Only the active GM starts it, and never over music that is already playing. Choosing the bundled track in the editor creates a playlist for it, flagged `starter`.
+- Music is a Foundry playlist. Only the active GM starts it, at the start of a session, and never over music that is already playing. Coming back to the menu mid-game starts nothing. Choosing the bundled track in the editor creates a playlist for it, flagged `starter`.
 
 ### The character creation wizard
 

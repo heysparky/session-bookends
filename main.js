@@ -76,7 +76,7 @@ Hooks.on("getSceneControlButtons", (controls) => {
 });
 
 // Show the result as soon as the GM saves.
-Hooks.on(`${ID}.menuSaved`, () => MainMenu.open());
+Hooks.on(`${ID}.menuSaved`, (newMusic) => MainMenu.open(newMusic ? { music: true } : {}));
 
 // Entries follow permissions and names, so redraw when those change or something is added or deleted.
 for (const type of ["JournalEntry", "Actor", "Scene"]) {

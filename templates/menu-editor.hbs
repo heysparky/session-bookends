@@ -23,6 +23,21 @@
       </div>
     </div>
     <div class="form-group">
+      <label for="session-bookends-wash">{{localize "SESSION_BOOKENDS.Editor.Wash"}}</label>
+      <div class="form-fields">
+        <select id="session-bookends-wash" name="wash">
+          {{#each washes}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{localize label}}</option>{{/each}}
+        </select>
+      </div>
+    </div>
+    <div class="session-bookends-wash-choice">
+      <input type="hidden" name="washX" value="{{washX}}">
+      <input type="hidden" name="washY" value="{{washY}}">
+      <p class="hint">{{localize "SESSION_BOOKENDS.Editor.WashHint"}}</p>
+      <div class="session-bookends-wash-picker" tabindex="0" role="group" aria-label="{{localize "SESSION_BOOKENDS.Editor.WashSpot"}}"><img alt=""></div>
+      <div class="session-bookends-wash"><img alt=""></div>
+    </div>
+    <div class="form-group">
       <label>{{localize "SESSION_BOOKENDS.Editor.Background"}}</label>
       <div class="form-fields"><color-picker name="background" value="{{background}}"></color-picker></div>
     </div>
