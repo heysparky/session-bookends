@@ -1,9 +1,11 @@
+import { JournalBook, campaignJournals, canOpen } from "./journal-book.js";
 import { ownCharacterTarget } from "./own-character.js";
 
 /**
  * What a menu entry can open. A target is one of the keys below, or the UUID of
  * a journal, actor or scene. Everything here already exists in Foundry, and
- * Foundry's own permissions decide who can see it.
+ * Foundry's own permissions decide who can see it. Campaign
+ * journals open in the book.
  */
 const BUILT_IN = {
   character: { label: "SESSION_BOOKENDS.Target.OwnCharacter", find: ownCharacterTarget },
@@ -11,11 +13,16 @@ const BUILT_IN = {
     label: "SESSION_BOOKENDS.Target.Actors",
     open: () => ui.actors.renderPopout()
   },
-  journal: {
-    label: "SESSION_BOOKENDS.Target.Journal",
-    open: () => ui.journal.renderPopout()
-  }
+  journal: { label: "SESSION_BOOKENDS.Target.Journal", find: journalTarget }
 };
+
+/** The book, or Foundry's own list while the GM has not chosen any campaign journals. */
+function journalTarget() {
+  const name = game.i18n.localize("SESSION_BOOKENDS.Target.Journal");
+  const journals = campaignJournals();
+  if (!journals.length) return { name, open: () => ui.journal.renderPopout() };
+  return journals.some(canOpen) ? { name, open: () => JournalBook.open() } : null;
+}
 
 /**
  * Find a target. Null if it was deleted or this user may not see it. A `status`
@@ -24,10 +31,13 @@ const BUILT_IN = {
 export function findTarget(target) {
   const builtIn = Object.hasOwn(BUILT_IN, target) ? BUILT_IN[target] : null;
   if (builtIn) {
-    return builtIn.find?.() ?? { name: game.i18n.localize(builtIn.label), open: builtIn.open };
+    return builtIn.find ? builtIn.find() : { name: game.i18n.localize(builtIn.label), open: builtIn.open };
   }
   const doc = target ? fromUuidSync(target) : null;
   if (!doc || !(doc.visible ?? doc.testUserPermission(game.user, "LIMITED"))) return null;
+  if (campaignJournals().includes(doc)) {
+    return canOpen(doc) ? { name: doc.name, open: () => JournalBook.open(doc.id) } : null;
+  }
   const isScene = doc.documentName === "Scene";
   return {
     name: doc.name,

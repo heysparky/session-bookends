@@ -47,6 +47,18 @@
       "PlayersOnly": "Players see their own character here",
       "Waiting": "Your character is waiting for your GM"
     },
+    "Book": {
+      "List": "Campaign journals",
+      "Edit": "Edit this journal",
+      "ReadCloser": "Read closer",
+      "StepBack": "Back to the menu",
+      "Close": "Close the book",
+      "Back": "Turn back",
+      "Next": "Turn the page",
+      "OpenPage": "Open this page",
+      "Blank": "These pages are blank.",
+      "NoJournals": "There is nothing to read yet."
+    },
     "Starter": {
       "Option": "Medieval: Exploration (comes with the module)",
       "Playlist": "Main menu music",
@@ -70,6 +82,8 @@
       "Playlist": "Playlist",
       "NoMusic": "No music",
       "PlaylistHint": "Everyone hears it. It starts when the GM first opens the menu, never over other music, and carries on until you stop it.",
+      "Journals": "Campaign journals",
+      "JournalsHint": "Tick the journals that open as the book. All others open the normal Foundry way. While none are ticked, the Journal entry opens Foundry's own list.",
       "Entries": "Menu entries",
       "EntriesHint": "Leave a name empty to use the name of what it opens. Players only see an entry if they have permission to see what it opens.",
       "EntryName": "Name on the menu",

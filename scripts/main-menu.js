@@ -1,6 +1,7 @@
 import { ID } from "./constants.js";
 import { getMenu } from "./menu-data.js";
 import { findTarget } from "./targets.js";
+import { JournalBook } from "./journal-book.js";
 import { MenuEditor } from "./menu-editor.js";
 import { applyLook, gameReady, hasCover, interfaceReady, removeCover } from "./startup.js";
 
@@ -132,6 +133,11 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
     await super._onRender(context, options);
     this.element.setAttribute("aria-label", context.title);
     applyLook(this.element, context);
+  }
+
+  _onClose(options) {
+    super._onClose(options);
+    JournalBook.close();
   }
 
   static async #onOpenEntry(event, button) {

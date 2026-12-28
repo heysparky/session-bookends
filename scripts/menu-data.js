@@ -22,6 +22,8 @@ export class MenuData extends foundry.abstract.DataModel {
       washX: new f.NumberField({ required: true, nullable: false, min: 0, max: 100, initial: 16 }),
       washY: new f.NumberField({ required: true, nullable: false, min: 0, max: 100, initial: 56 }),
       playlist: new f.StringField(),
+      // The ids of the campaign journals, which open as the book.
+      journals: new f.ArrayField(new f.StringField({ required: true, blank: false })),
       entries: new f.ArrayField(new f.SchemaField({
         label: new f.StringField(),
         target: new f.StringField()
