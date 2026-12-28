@@ -78,6 +78,8 @@
       "Background": "Shade colour",
       "Text": "Text colour",
       "Accent": "Highlight colour",
+      "Shadow": "Frame shadow colour",
+      "ShadowHint": "Glows behind the carved frame while a journal book is open. Choose black for a plain shadow.",
       "Music": "Music",
       "Playlist": "Playlist",
       "NoMusic": "No music",
