@@ -16,6 +16,8 @@
 
 /* The full-screen menu: above Foundry's interface, below its windows. */
 .session-bookends-menu {
+  /* Where the picture ends and the menu side begins. */
+  --session-bookends-split: 63%;
   position: fixed;
   inset: 0;
   z-index: calc(var(--z-index-window, 100) - 1) !important;
@@ -47,7 +49,7 @@
 
 .session-bookends-menu .session-bookends-wash {
   position: absolute;
-  inset: 0 0 0 45%;
+  inset: 0 0 0 40%;
 }
 
 .session-bookends-wash img {
@@ -76,10 +78,11 @@
   );
 }
 
+/* Every edge style fades inside the picture, so none of it reaches the menu side. */
 .session-bookends-menu .session-bookends-picture {
   position: absolute;
   inset: 0 auto 0 0;
-  width: 80%;
+  width: var(--session-bookends-split);
   height: 100%;
   overflow: hidden;
 }
@@ -99,21 +102,23 @@
 }
 
 .session-bookends-menu .session-bookends-fade-mist {
-  mask: url("../assets/mist-mask.webp") 0 0 / 100% 100% no-repeat;
+  mask: url("../assets/mist-mask.webp") 0 0 / 107% 100% no-repeat;
 }
 
 .session-bookends-menu .session-bookends-fade-soft {
-  mask-image: linear-gradient(to right, #000 58%, transparent 96%);
+  mask-image: linear-gradient(to right, #000 62%, transparent);
 }
 
-.session-bookends-menu .session-bookends-fade-clean {
-  width: 62%;
-  box-shadow: 0 0 3rem #000;
+.session-bookends-menu .session-bookends-fade-clean::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset -1.5rem 0 2rem -1rem rgb(0 0 0 / 80%);
 }
 
 .session-bookends-menu .session-bookends-panel {
   position: absolute;
-  inset: 0 0 0 63%;
+  inset: 0 0 0 var(--session-bookends-split);
   padding: 4rem 1.5rem;
   display: flex;
   flex-direction: column;
@@ -245,12 +250,16 @@
     mask: linear-gradient(to bottom, #000 55%, transparent);
   }
 
+  .session-bookends-menu .session-bookends-fade-clean::after {
+    display: none;
+  }
+
   .session-bookends-menu .session-bookends-wash {
     inset: 0;
   }
 
   .session-bookends-menu .session-bookends-panel {
-    inset: 35% 0 0;
+    inset: 40% 0 0;
     padding: 1rem;
   }
 }
