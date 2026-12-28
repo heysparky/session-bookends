@@ -47,6 +47,16 @@
       "PlayersOnly": "Players see their own character here",
       "Waiting": "Your character is waiting for your GM"
     },
+    "Book": {
+      "List": "All journals",
+      "Edit": "Edit this journal",
+      "Close": "Close the book",
+      "Back": "Turn back",
+      "Next": "Turn the page",
+      "OpenPage": "Open this page",
+      "Blank": "These pages are blank.",
+      "NoJournals": "There is nothing to read yet."
+    },
     "Starter": {
       "Option": "Medieval: Exploration (comes with the module)",
       "Playlist": "Main menu music",

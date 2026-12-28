@@ -3,6 +3,7 @@ import { MenuData } from "./scripts/menu-data.js";
 import { MainMenu } from "./scripts/main-menu.js";
 import { MenuEditor } from "./scripts/menu-editor.js";
 import { addCover } from "./scripts/startup.js";
+import { JournalBook } from "./scripts/journal-book.js";
 
 Hooks.once("init", () => {
   game.settings.registerMenu(ID, "editor", {
@@ -69,6 +70,15 @@ for (const type of ["JournalEntry", "Actor", "Scene"]) {
   });
   Hooks.on(`create${type}`, () => MainMenu.refresh());
   Hooks.on(`delete${type}`, () => MainMenu.refresh());
+}
+// The book shows journals live, so what the GM writes or shares appears as it is saved.
+for (const type of ["JournalEntry", "JournalEntryPage"]) {
+  for (const change of ["create", "update", "delete"]) {
+    Hooks.on(`${change}${type}`, () => JournalBook.refresh());
+  }
+}
+for (const change of ["create", "update", "delete"]) {
+  Hooks.on(`${change}JournalEntryPage`, () => MainMenu.refresh());
 }
 Hooks.on("updateUser", (user, changes) => {
   // Improved Chargen notes there when a player's new character is waiting for a GM.
