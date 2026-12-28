@@ -272,7 +272,7 @@
 }
 
 .session-bookends-editor .session-bookends-no-picture,
-.session-bookends-editor fieldset:has([name="wash"] [value="plain"]:checked) .session-bookends-wash-choice {
+.session-bookends-editor .tab:has([name="wash"] [value="plain"]:checked) .session-bookends-wash-choice {
   display: none;
 }
 
@@ -303,15 +303,22 @@
   pointer-events: none;
 }
 
-
+/* One height for every tab, so the tabs and the Save button stay put. */
 .session-bookends-editor .session-bookends-editor-body {
-  max-height: 70vh;
+  height: min(36rem, 65vh);
+}
+
+.session-bookends-editor .tab.active {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  height: 100%;
+  padding-inline-end: 0.5rem;
   overflow-y: auto;
 }
 
-.session-bookends-editor .session-bookends-journals {
-  max-height: 14rem;
-  overflow-y: auto;
+.session-bookends-editor .tab > * {
+  flex: none;
 }
 
 .session-bookends-editor .session-bookends-journals > * {

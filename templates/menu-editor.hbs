@@ -1,6 +1,5 @@
-<div class="session-bookends-editor-body scrollable">
-  <fieldset>
-    <legend>{{localize "SESSION_BOOKENDS.Editor.Look"}}</legend>
+<div class="session-bookends-editor-body">
+  <section class="tab {{tabs.look.cssClass}}" data-group="main" data-tab="look">
     <div class="form-group">
       <label for="session-bookends-title">{{localize "SESSION_BOOKENDS.Editor.MenuTitle"}}</label>
       <div class="form-fields"><input type="text" id="session-bookends-title" name="title" value="{{title}}" placeholder="{{worldTitle}}"></div>
@@ -22,6 +21,8 @@
         </select>
       </div>
     </div>
+  </section>
+  <section class="tab {{tabs.colors.cssClass}}" data-group="main" data-tab="colors">
     <div class="form-group">
       <label for="session-bookends-wash">{{localize "SESSION_BOOKENDS.Editor.Wash"}}</label>
       <div class="form-fields">
@@ -54,37 +55,8 @@
       <div class="form-fields"><color-picker name="shadow" value="{{shadow}}"></color-picker></div>
       <p class="hint">{{localize "SESSION_BOOKENDS.Editor.ShadowHint"}}</p>
     </div>
-  </fieldset>
-  <fieldset>
-    <legend>{{localize "SESSION_BOOKENDS.Editor.Music"}}</legend>
-    <div class="form-group">
-      <label for="session-bookends-playlist">{{localize "SESSION_BOOKENDS.Editor.Playlist"}}</label>
-      <div class="form-fields">
-        <select id="session-bookends-playlist" name="playlist">
-          <option value="">{{localize "SESSION_BOOKENDS.Editor.NoMusic"}}</option>
-          {{#if offerStarter}}<option value="{{starter}}" {{#if starterSelected}}selected{{/if}}>{{localize "SESSION_BOOKENDS.Starter.Option"}}</option>{{/if}}
-          {{#each playlists}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}
-        </select>
-      </div>
-      <p class="hint">{{localize "SESSION_BOOKENDS.Editor.PlaylistHint"}}</p>
-    </div>
-  </fieldset>
-  {{#if journalGroups}}
-  <fieldset>
-    <legend>{{localize "SESSION_BOOKENDS.Editor.Journals"}}</legend>
-    <p class="hint">{{localize "SESSION_BOOKENDS.Editor.JournalsHint"}}</p>
-    <div class="session-bookends-journals">
-      {{#each journalGroups}}
-      {{#if name}}<strong>{{name}}</strong>{{/if}}
-      {{#each journals}}
-      <label><input type="checkbox" name="journals.{{id}}" {{#if chosen}}checked{{/if}}> {{name}}</label>
-      {{/each}}
-      {{/each}}
-    </div>
-  </fieldset>
-  {{/if}}
-  <fieldset>
-    <legend>{{localize "SESSION_BOOKENDS.Editor.Entries"}}</legend>
+  </section>
+  <section class="tab {{tabs.entries.cssClass}}" data-group="main" data-tab="entries">
     <p class="hint">{{localize "SESSION_BOOKENDS.Editor.EntriesHint"}}</p>
     {{#each entries}}
     <div class="session-bookends-entry">
@@ -103,5 +75,33 @@
     </div>
     {{/each}}
     <button type="button" data-action="addEntry"><i class="fa-solid fa-plus" inert></i> {{localize "SESSION_BOOKENDS.Editor.Add"}}</button>
-  </fieldset>
+  </section>
+  <section class="tab {{tabs.journals.cssClass}}" data-group="main" data-tab="journals">
+    {{#if journalGroups}}
+    <p class="hint">{{localize "SESSION_BOOKENDS.Editor.JournalsHint"}}</p>
+    <div class="session-bookends-journals">
+      {{#each journalGroups}}
+      {{#if name}}<strong>{{name}}</strong>{{/if}}
+      {{#each journals}}
+      <label><input type="checkbox" name="journals.{{id}}" {{#if chosen}}checked{{/if}}> {{name}}</label>
+      {{/each}}
+      {{/each}}
+    </div>
+    {{else}}
+    <p class="hint">{{localize "SESSION_BOOKENDS.Editor.NoJournals"}}</p>
+    {{/if}}
+  </section>
+  <section class="tab {{tabs.music.cssClass}}" data-group="main" data-tab="music">
+    <div class="form-group">
+      <label for="session-bookends-playlist">{{localize "SESSION_BOOKENDS.Editor.Playlist"}}</label>
+      <div class="form-fields">
+        <select id="session-bookends-playlist" name="playlist">
+          <option value="">{{localize "SESSION_BOOKENDS.Editor.NoMusic"}}</option>
+          {{#if offerStarter}}<option value="{{starter}}" {{#if starterSelected}}selected{{/if}}>{{localize "SESSION_BOOKENDS.Starter.Option"}}</option>{{/if}}
+          {{#each playlists}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}
+        </select>
+      </div>
+      <p class="hint">{{localize "SESSION_BOOKENDS.Editor.PlaylistHint"}}</p>
+    </div>
+  </section>
 </div>
