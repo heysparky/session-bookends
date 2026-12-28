@@ -153,6 +153,11 @@ export class JournalBook extends HandlebarsApplicationMixin(ApplicationV2) {
     else this.#show();
   }
 
+  /** Foundry's closing animation shrinks a window towards its title bar. Without one, that flashes at the top of the screen. */
+  close(options = {}) {
+    return super.close({ ...options, animate: false });
+  }
+
   _onClose(options) {
     super._onClose(options);
     this.#resize.disconnect();

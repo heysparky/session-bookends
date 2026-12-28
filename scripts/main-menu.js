@@ -135,6 +135,11 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
     applyLook(this.element, context);
   }
 
+  /** Foundry's closing animation shrinks a window towards its title bar. Without one, that flashes at the top of the screen. */
+  close(options = {}) {
+    return super.close({ ...options, animate: false });
+  }
+
   _onClose(options) {
     super._onClose(options);
     JournalBook.close();

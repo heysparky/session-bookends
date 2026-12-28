@@ -17,6 +17,8 @@ export class MenuData extends foundry.abstract.DataModel {
       background: new f.ColorField({ required: true, nullable: false, initial: COLORS.background }),
       text: new f.ColorField({ required: true, nullable: false, initial: COLORS.text }),
       accent: new f.ColorField({ required: true, nullable: false, initial: COLORS.accent }),
+      // Glows behind the frame while a book is open.
+      shadow: new f.ColorField({ required: true, nullable: false, initial: "#560a0c" }),
       wash: new f.StringField({ required: true, blank: false, choices: WASHES, initial: "picture" }),
       // The spot in the picture that the wash is made from, in percent.
       washX: new f.NumberField({ required: true, nullable: false, min: 0, max: 100, initial: 16 }),

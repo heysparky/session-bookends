@@ -707,7 +707,7 @@
     z-index: 1;
     inset: 3.5vh 2.6vw;
     background: rgb(12 8 9 / 72%);
-    box-shadow: 0 0 5rem 1.5rem rgb(0 0 0 / 70%);
+    box-shadow: 0 0 5rem 1rem color-mix(in srgb, color-mix(in srgb, var(--session-bookends-shadow) 70%, #000) 80%, transparent);
     animation: session-bookends-appear 0.5s ease-out;
   }
 
@@ -718,7 +718,9 @@
     inset: 2.2vh 2vw;
     border: 0 solid transparent;
     border-image: url("../assets/book-frame.webp") 380 300 / 15.2vw 12vw round;
-    filter: drop-shadow(0 0.4rem 0.7rem #000);
+    filter:
+      drop-shadow(0 0 0.5rem color-mix(in srgb, var(--session-bookends-shadow) 50%, #000))
+      drop-shadow(0 0 1.3rem var(--session-bookends-shadow));
     pointer-events: none;
     animation: session-bookends-appear 0.5s ease-out;
   }
