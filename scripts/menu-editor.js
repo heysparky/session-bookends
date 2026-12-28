@@ -2,6 +2,8 @@ import { ID, FADES } from "./constants.js";
 import { getMenu } from "./menu-data.js";
 import { targetGroups } from "./targets.js";
 
+const STARTER = "starter";
+
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
 /** The GM's window for changing the menu. Nothing is saved until Save is pressed. */
@@ -34,6 +36,9 @@ export class MenuEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       worldTitle: game.world.title,
       fades: Object.entries(FADES).map(([value, label]) => ({ value, label, selected: value === draft.fade })),
       playlists: game.playlists.contents.map(({ id, name }) => ({ id, name, selected: id === draft.playlist })),
+      offerStarter: !game.playlists.some((playlist) => playlist.flags[ID]?.starter),
+      starterSelected: draft.playlist === STARTER,
+      starter: STARTER,
       entries: draft.entries.map((entry, index) => ({
         ...entry,
         index,
@@ -71,9 +76,24 @@ export class MenuEditor extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   static async #onSave(event, form, formData) {
-    await game.settings.set(ID, "menu", readFields(formData));
+    const menu = readFields(formData);
+    if (menu.playlist === STARTER) menu.playlist = (await createStarterPlaylist()).id;
+    await game.settings.set(ID, "menu", menu);
     Hooks.callAll(`${ID}.menuSaved`);
   }
+}
+
+/** Make an ordinary Foundry playlist from the track that comes with the module. */
+function createStarterPlaylist() {
+  return foundry.documents.Playlist.create({
+    name: game.i18n.localize("SESSION_BOOKENDS.Starter.Playlist"),
+    flags: { [ID]: { starter: true } },
+    sounds: [{
+      name: game.i18n.localize("SESSION_BOOKENDS.Starter.Track"),
+      path: `modules/${ID}/assets/medieval-exploration.ogg`,
+      repeat: true
+    }]
+  });
 }
 
 /** Turn the form's flat "entries.0.label" names into a list of entries. */

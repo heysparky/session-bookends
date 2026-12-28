@@ -32,6 +32,11 @@
       "Characters": "One character",
       "Scenes": "One scene"
     },
+    "Starter": {
+      "Option": "Medieval: Exploration (comes with the module)",
+      "Playlist": "Main menu music",
+      "Track": "Medieval: Exploration"
+    },
     "Editor": {
       "Title": "Edit the main menu",
       "Look": "Look",

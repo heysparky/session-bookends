@@ -42,6 +42,7 @@
       <div class="form-fields">
         <select id="session-bookends-playlist" name="playlist">
           <option value="">{{localize "SESSION_BOOKENDS.Editor.NoMusic"}}</option>
+          {{#if offerStarter}}<option value="{{starter}}" {{#if starterSelected}}selected{{/if}}>{{localize "SESSION_BOOKENDS.Starter.Option"}}</option>{{/if}}
           {{#each playlists}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}
         </select>
       </div>
