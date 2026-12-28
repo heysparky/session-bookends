@@ -1,1 +1,71 @@
-// Session Bookends starts here. Nothing is built yet.
+import { ID } from "./scripts/constants.js";
+import { MenuData } from "./scripts/menu-data.js";
+import { MainMenu } from "./scripts/main-menu.js";
+import { MenuEditor } from "./scripts/menu-editor.js";
+
+Hooks.once("init", () => {
+  game.settings.registerMenu(ID, "editor", {
+    name: "SESSION_BOOKENDS.Setting.Editor.Name",
+    label: "SESSION_BOOKENDS.Setting.Editor.Label",
+    hint: "SESSION_BOOKENDS.Setting.Editor.Hint",
+    icon: "fa-solid fa-book-open",
+    type: MenuEditor,
+    restricted: true
+  });
+  game.settings.register(ID, "openOnLogin", {
+    name: "SESSION_BOOKENDS.Setting.OpenOnLogin.Name",
+    hint: "SESSION_BOOKENDS.Setting.OpenOnLogin.Hint",
+    scope: "world",
+    config: true,
+    type: new foundry.data.fields.BooleanField({ initial: true })
+  });
+  game.settings.register(ID, "menu", {
+    scope: "world",
+    config: false,
+    type: MenuData,
+    onChange: () => MainMenu.refresh()
+  });
+  game.keybindings.register(ID, "toggleMenu", {
+    name: "SESSION_BOOKENDS.OpenMenu",
+    editable: [{ key: "KeyM", modifiers: ["Shift"] }],
+    onDown: () => {
+      MainMenu.toggle();
+      return true;
+    }
+  });
+});
+
+Hooks.once("ready", () => {
+  if (game.settings.get(ID, "openOnLogin")) MainMenu.open();
+});
+
+Hooks.on("getSceneControlButtons", (controls) => {
+  const tools = controls.tokens?.tools;
+  if (!tools) return;
+  tools[ID] = {
+    name: ID,
+    title: "SESSION_BOOKENDS.OpenMenu",
+    icon: "fa-solid fa-book-open",
+    order: Object.keys(tools).length,
+    button: true,
+    visible: true,
+    onChange: () => MainMenu.open()
+  };
+});
+
+// Show the result as soon as the GM saves.
+Hooks.on(`${ID}.menuSaved`, () => MainMenu.open());
+
+// Entries follow permissions and names, so redraw when those change or something is added or deleted.
+for (const type of ["JournalEntry", "Actor", "Scene"]) {
+  Hooks.on(`update${type}`, (doc, changes) => {
+    if ("ownership" in changes || "name" in changes) MainMenu.refresh();
+  });
+  Hooks.on(`create${type}`, () => MainMenu.refresh());
+  Hooks.on(`delete${type}`, () => MainMenu.refresh());
+}
+Hooks.on("updateUser", (user, changes) => {
+  if (user.isSelf && ("character" in changes || "role" in changes)) MainMenu.refresh();
+});
+Hooks.on("updatePlaylist", () => MainMenu.refresh());
+Hooks.on("deletePlaylist", () => MainMenu.refresh());

@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Session Bookends (`session-bookends`) is a Foundry VTT V14 module. It has no features yet: the user is deciding them, so do not carry any over from `foundry-landing-page`.
+Session Bookends (`session-bookends`) is a Foundry VTT V14 module. So far it has a main menu. The user is still deciding what each section (characters, journal, bastion, map, campaign-specific) does, so do not build those or carry any over from `foundry-landing-page`.
 
 ## Constraints
 
@@ -12,7 +12,15 @@ Session Bookends (`session-bookends`) is a Foundry VTT V14 module. It has no fea
 - Only the active GM client writes documents that players do not own, because Foundry rejects those writes from player clients.
 - CSS that animates respects `prefers-reduced-motion`, so people who turn motion off are not shown any.
 - Do not build UI for features that do not exist yet, so users never meet a dead button or a "coming soon".
-- Every new picture gets a line in `CREDITS.md` with its source and licence, because the repo is public.
+- Every new picture or sound gets a line in `CREDITS.md` with its source and licence, because the repo is public.
+
+## How the code works
+
+- `main.js` registers the settings, the keybinding and the hooks. `scripts/main-menu.js` is the full-screen menu and `scripts/menu-editor.js` is the GM's editor.
+- The whole menu is one world setting, `menu`, shaped by `MenuData` in `scripts/menu-data.js`. New fields need an initial value there, so saved menus keep loading.
+- `scripts/targets.js` lists what an entry can open. An entry the user cannot open is left out of the menu, so there are no dead buttons. The exception is "My character" (`scripts/own-character.js`), which shows a line of text when there is nothing to open. It follows Foundry's "Create New Actors" permission and never works around it.
+- The menu's z-index is just under Foundry's windows, so sheets and journals open on top of it.
+- Music is a Foundry playlist. Only the active GM starts it, and never over music that is already playing. Choosing the bundled track in the editor creates a playlist for it, flagged `starter`.
 
 ## Working here
 

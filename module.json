@@ -1,7 +1,7 @@
 {
   "id": "session-bookends",
   "title": "Session Bookends",
-  "description": "A Foundry VTT V14 module.",
+  "description": "A full-screen main menu for the start of your game session.",
   "version": "0.1.0",
   "compatibility": {
     "minimum": "14",
@@ -9,6 +9,9 @@
   },
   "esmodules": [
     "main.js"
+  ],
+  "styles": [
+    "styles/main.css"
   ],
   "languages": [
     {

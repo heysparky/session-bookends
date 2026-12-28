@@ -1,0 +1,73 @@
+<div class="session-bookends-editor-body scrollable">
+  <fieldset>
+    <legend>{{localize "SESSION_BOOKENDS.Editor.Look"}}</legend>
+    <div class="form-group">
+      <label for="session-bookends-title">{{localize "SESSION_BOOKENDS.Editor.MenuTitle"}}</label>
+      <div class="form-fields"><input type="text" id="session-bookends-title" name="title" value="{{title}}" placeholder="{{worldTitle}}"></div>
+    </div>
+    <div class="form-group">
+      <label for="session-bookends-subtitle">{{localize "SESSION_BOOKENDS.Editor.Subtitle"}}</label>
+      <div class="form-fields"><input type="text" id="session-bookends-subtitle" name="subtitle" value="{{subtitle}}"></div>
+    </div>
+    <div class="form-group">
+      <label>{{localize "SESSION_BOOKENDS.Editor.Picture"}}</label>
+      <div class="form-fields"><file-picker name="image" type="image" value="{{image}}"></file-picker></div>
+      <p class="hint">{{localize "SESSION_BOOKENDS.Editor.PictureHint"}}</p>
+    </div>
+    <div class="form-group">
+      <label for="session-bookends-fade">{{localize "SESSION_BOOKENDS.Editor.Fade"}}</label>
+      <div class="form-fields">
+        <select id="session-bookends-fade" name="fade">
+          {{#each fades}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{localize label}}</option>{{/each}}
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>{{localize "SESSION_BOOKENDS.Editor.Background"}}</label>
+      <div class="form-fields"><color-picker name="background" value="{{background}}"></color-picker></div>
+    </div>
+    <div class="form-group">
+      <label>{{localize "SESSION_BOOKENDS.Editor.Text"}}</label>
+      <div class="form-fields"><color-picker name="text" value="{{text}}"></color-picker></div>
+    </div>
+    <div class="form-group">
+      <label>{{localize "SESSION_BOOKENDS.Editor.Accent"}}</label>
+      <div class="form-fields"><color-picker name="accent" value="{{accent}}"></color-picker></div>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>{{localize "SESSION_BOOKENDS.Editor.Music"}}</legend>
+    <div class="form-group">
+      <label for="session-bookends-playlist">{{localize "SESSION_BOOKENDS.Editor.Playlist"}}</label>
+      <div class="form-fields">
+        <select id="session-bookends-playlist" name="playlist">
+          <option value="">{{localize "SESSION_BOOKENDS.Editor.NoMusic"}}</option>
+          {{#if offerStarter}}<option value="{{starter}}" {{#if starterSelected}}selected{{/if}}>{{localize "SESSION_BOOKENDS.Starter.Option"}}</option>{{/if}}
+          {{#each playlists}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}
+        </select>
+      </div>
+      <p class="hint">{{localize "SESSION_BOOKENDS.Editor.PlaylistHint"}}</p>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>{{localize "SESSION_BOOKENDS.Editor.Entries"}}</legend>
+    <p class="hint">{{localize "SESSION_BOOKENDS.Editor.EntriesHint"}}</p>
+    {{#each entries}}
+    <div class="session-bookends-entry">
+      <input type="text" name="entries.{{index}}.label" value="{{label}}" placeholder="{{localize "SESSION_BOOKENDS.Editor.EntryName"}}" aria-label="{{localize "SESSION_BOOKENDS.Editor.EntryName"}}">
+      <select name="entries.{{index}}.target" aria-label="{{localize "SESSION_BOOKENDS.Editor.EntryOpens"}}" required>
+        <option value="">{{localize "SESSION_BOOKENDS.Editor.ChooseTarget"}}</option>
+        {{#each groups}}
+        <optgroup label="{{localize label}}">
+          {{#each options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+        </optgroup>
+        {{/each}}
+      </select>
+      <button type="button" class="icon fa-solid fa-arrow-up" data-action="moveEntry" data-index="{{index}}" data-by="-1" data-tooltip="SESSION_BOOKENDS.Editor.MoveUp" aria-label="{{localize "SESSION_BOOKENDS.Editor.MoveUp"}}" {{#if isFirst}}disabled{{/if}}></button>
+      <button type="button" class="icon fa-solid fa-arrow-down" data-action="moveEntry" data-index="{{index}}" data-by="1" data-tooltip="SESSION_BOOKENDS.Editor.MoveDown" aria-label="{{localize "SESSION_BOOKENDS.Editor.MoveDown"}}" {{#if isLast}}disabled{{/if}}></button>
+      <button type="button" class="icon fa-solid fa-trash" data-action="removeEntry" data-index="{{index}}" data-tooltip="SESSION_BOOKENDS.Editor.Remove" aria-label="{{localize "SESSION_BOOKENDS.Editor.Remove"}}"></button>
+    </div>
+    {{/each}}
+    <button type="button" data-action="addEntry"><i class="fa-solid fa-plus" inert></i> {{localize "SESSION_BOOKENDS.Editor.Add"}}</button>
+  </fieldset>
+</div>
