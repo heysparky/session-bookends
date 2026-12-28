@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Session Bookends (`session-bookends`) is a Foundry VTT V14 module. So far it has a main menu. The user is still deciding what each section (characters, journal, bastion, map, campaign-specific) does, so do not build those or carry any over from `foundry-landing-page`.
+Session Bookends (`session-bookends`) is a Foundry VTT V14 module. So far it has a main menu and a D&D character creation wizard. The user is still deciding what each section of the menu (characters, journal, bastion, map, campaign-specific) does, so do not build those or carry any over from `foundry-landing-page`.
 
 ## Constraints
 
@@ -18,9 +18,18 @@ Session Bookends (`session-bookends`) is a Foundry VTT V14 module. So far it has
 
 - `main.js` registers the settings, the keybinding and the hooks. `scripts/main-menu.js` is the full-screen menu and `scripts/menu-editor.js` is the GM's editor.
 - The whole menu is one world setting, `menu`, shaped by `MenuData` in `scripts/menu-data.js`. New fields need an initial value there, so saved menus keep loading.
-- `scripts/targets.js` lists what an entry can open. An entry the user cannot open is left out of the menu, so there are no dead buttons. The exception is "My character" (`scripts/own-character.js`), which shows a line of text when there is nothing to open. It follows Foundry's "Create New Actors" permission and never works around it.
+- `scripts/targets.js` lists what an entry can open. An entry the user cannot open is left out of the menu, so there are no dead buttons. The exception is "My character" (`scripts/own-character.js`), which shows a line of text when there is nothing to open. In D&D it starts the wizard, and in other systems it follows Foundry's "Create New Actors" permission.
 - The menu's z-index is just under Foundry's windows, so sheets and journals open on top of it.
 - Music is a Foundry playlist. Only the active GM starts it, and never over music that is already playing. Choosing the bundled track in the editor creates a playlist for it, flagged `starter`.
+
+### The character creation wizard
+
+- It only exists in D&D 5e worlds (`hasWizard()`), and extends the system's own character creation in the system's own look. It uses the system's CSS classes and variables, never fixed colours, so it follows each player's theme.
+- `scripts/wizard.js` runs the steps. The character is plain data in memory until the end, so stopping leaves nothing behind.
+- Species, background and class are the system's own Compendium Browser and advancement windows (`scripts/origin-steps.js`). A `dnd5e.preAdvancementManagerComplete` hook takes the result and stops the system saving it. If one of these steps fails, the player finishes on the sheet.
+- Players never get permission to create actors, and the module never changes that permission. A finished character waits in the `newCharacter` flag on the player's own user, and the active GM's client creates it (`scripts/new-character.js`), at once or at login.
+- The words for "How your scores show" are read from the GM's own books or typed by the GM. The Player's Handbook ones are not openly licensed, so never put them in this repo.
+- `scripts/wizard-options.js` holds the GM's options, saved as the world setting `wizard`.
 
 ## Working here
 

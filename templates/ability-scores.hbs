@@ -1,0 +1,62 @@
+<div class="flexcol">
+  <div class="step">
+    <div class="advancement flow" data-type="AbilityScoreImprovement">
+      <div class="standard-form">
+        {{#if preview}}<p class="note info">{{localize "SESSION_BOOKENDS.Wizard.PreviewNote"}}</p>{{/if}}
+        <div class="form-group">
+          <label for="session-bookends-character-name">{{localize "SESSION_BOOKENDS.Wizard.Scores.Name"}}</label>
+          <div class="form-fields"><input type="text" id="session-bookends-character-name" name="name" value="{{name}}" placeholder="{{defaultName}}" autocomplete="off"></div>
+        </div>
+        <div class="form-group">
+          <label for="session-bookends-method">{{localize "SESSION_BOOKENDS.Wizard.Scores.Method"}}</label>
+          <div class="form-fields">
+            <select id="session-bookends-method" name="method">
+              {{#each methods}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{localize label}}</option>{{/each}}
+            </select>
+          </div>
+        </div>
+        {{#if canRoll}}
+        <button type="button" data-action="roll">
+          <i class="fa-solid fa-dice" inert></i>
+          {{#if rolled}}{{localize "SESSION_BOOKENDS.Wizard.Scores.RollAgain"}}{{else}}{{localize "SESSION_BOOKENDS.Wizard.Scores.Roll"}}{{/if}}
+        </button>
+        {{/if}}
+        {{#if abilities}}
+        <ul class="ability-scores unlist {{#unless canAdjust}}session-bookends-placed{{/unless}}">
+          <label>
+            {{hint}}
+            {{#if rolled}}{{#unless preview}}<p class="cap">{{localize "SESSION_BOOKENDS.Wizard.Scores.InChat"}}</p>{{/unless}}{{/if}}
+          </label>
+          {{#each abilities}}
+          <li data-score="{{key}}">
+            <label for="session-bookends-score-{{key}}">{{label}}</label>
+            {{#if values}}
+            <select id="session-bookends-score-{{key}}" data-ability="{{key}}">
+              {{#each values}}<option value="{{index}}" {{#if selected}}selected{{/if}}>{{value}}</option>{{/each}}
+            </select>
+            {{else}}
+            {{#if @root.canAdjust}}
+            <button type="button" class="unbutton control-button minus" name="{{key}}-minus" data-action="adjust" data-ability="{{key}}" data-by="-1" aria-label="{{localize "SESSION_BOOKENDS.Wizard.Scores.Lower" ability=label}}" {{#unless canDecrease}}disabled{{/unless}}><i class="fas fa-minus" inert></i></button>
+            {{/if}}
+            <input type="number" id="session-bookends-score-{{key}}" value="{{score}}" readonly>
+            {{#if @root.canAdjust}}
+            <button type="button" class="unbutton control-button plus" name="{{key}}-plus" data-action="adjust" data-ability="{{key}}" data-by="1" aria-label="{{localize "SESSION_BOOKENDS.Wizard.Scores.Raise" ability=label}}" {{#unless canIncrease}}disabled{{/unless}}><i class="fas fa-plus" inert></i></button>
+            {{/if}}
+            {{/if}}
+            <div class="delta">{{modifier}}</div>
+            {{#if dice}}
+            <div class="session-bookends-dice" aria-hidden="true">
+              {{#each dice}}<i class="fa-solid {{icon}} {{#if dropped}}dropped{{/if}}"></i>{{/each}}
+            </div>
+            {{/if}}
+          </li>
+          {{/each}}
+        </ul>
+        {{/if}}
+      </div>
+    </div>
+  </div>
+  <nav class="flexrow">
+    <button type="submit" {{#unless abilities}}disabled{{/unless}}><i class="fas fa-angle-double-right" inert></i> {{localize "SESSION_BOOKENDS.Wizard.Next"}}</button>
+  </nav>
+</div>
