@@ -81,11 +81,21 @@
   inset: 0 auto 0 0;
   width: 80%;
   height: 100%;
+  overflow: hidden;
+}
+
+/* Position and zoom share one spot, so the picture fills its place at any setting and on any screen. */
+.session-bookends-menu .session-bookends-picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
   max-width: none;
   border: none;
   border-radius: 0;
   object-fit: cover;
-  object-position: 25% 50%;
+  object-position: var(--session-bookends-picture-x) var(--session-bookends-picture-y);
+  transform: scale(var(--session-bookends-picture-zoom));
+  transform-origin: var(--session-bookends-picture-x) var(--session-bookends-picture-y);
 }
 
 .session-bookends-menu .session-bookends-fade-mist {
@@ -232,7 +242,6 @@
     inset: 0 0 auto;
     width: 100%;
     height: 40%;
-    border: none;
     mask: linear-gradient(to bottom, #000 55%, transparent);
   }
 
@@ -303,9 +312,37 @@
   pointer-events: none;
 }
 
+/* The real menu at full size, shrunk to fit. */
+.session-bookends-editor .session-bookends-preview {
+  position: relative;
+  align-self: center;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+}
+
+.session-bookends-editor .session-bookends-preview:active {
+  cursor: grabbing;
+}
+
+.session-bookends-editor .session-bookends-preview.session-bookends-no-framing {
+  cursor: default;
+}
+
+.session-bookends-editor .session-bookends-preview:focus-visible {
+  outline: 2px solid var(--session-bookends-accent);
+}
+
+.session-bookends-editor .session-bookends-preview .session-bookends-menu {
+  position: absolute;
+  inset: 0 auto auto 0;
+  transform-origin: 0 0;
+  animation: none;
+}
+
 /* One height for every tab, so the tabs and the Save button stay put. */
 .session-bookends-editor .session-bookends-editor-body {
-  height: min(36rem, 65vh);
+  height: min(42rem, 68vh);
 }
 
 .session-bookends-editor .tab.active {

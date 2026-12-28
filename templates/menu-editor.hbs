@@ -21,6 +21,27 @@
         </select>
       </div>
     </div>
+    <input type="hidden" name="pictureX" value="{{pictureX}}">
+    <input type="hidden" name="pictureY" value="{{pictureY}}">
+    <div class="session-bookends-preview" tabindex="0" role="group" aria-label="{{localize "SESSION_BOOKENDS.Editor.Preview"}}">
+      <div class="session-bookends-menu" inert></div>
+    </div>
+    <div class="form-group session-bookends-framing">
+      <label for="session-bookends-zoom">{{localize "SESSION_BOOKENDS.Editor.Zoom"}}</label>
+      <div class="form-fields">
+        <input type="range" id="session-bookends-zoom" name="pictureZoom" min="1" max="4" step="0.05" value="{{pictureZoom}}">
+        <button type="button" data-action="resetFraming">{{localize "SESSION_BOOKENDS.Editor.ResetFraming"}}</button>
+      </div>
+      <p class="hint">{{localize "SESSION_BOOKENDS.Editor.FramingHint"}}</p>
+    </div>
+    <div class="form-group">
+      <label for="session-bookends-screen">{{localize "SESSION_BOOKENDS.Editor.Screen"}}</label>
+      <div class="form-fields">
+        <select id="session-bookends-screen">
+          {{#each screens}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{localize label}}</option>{{/each}}
+        </select>
+      </div>
+    </div>
   </section>
   <section class="tab {{tabs.colors.cssClass}}" data-group="main" data-tab="colors">
     <div class="form-group">
