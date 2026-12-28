@@ -34,8 +34,7 @@
           {{else}}
           <section>
             <h1>{{localize "SESSION_BOOKENDS.Target.Journal"}}</h1>
-            {{#each groups}}
-            {{#if name}}<h2>{{name}}</h2>{{/if}}
+            {{#if journals}}
             <ul>
               {{#each journals}}
               <li><button type="button" data-action="openJournal" data-id="{{id}}">{{name}}</button></li>
@@ -43,7 +42,7 @@
             </ul>
             {{else}}
             <p>{{localize "SESSION_BOOKENDS.Book.NoJournals"}}</p>
-            {{/each}}
+            {{/if}}
           </section>
           {{/if}}
         </div>
@@ -66,7 +65,7 @@
   </div>
   <div class="session-bookends-book-controls">
     {{#if journal}}
-    <button type="button" data-action="list">{{localize "SESSION_BOOKENDS.Book.List"}}</button>
+    {{#if hasList}}<button type="button" data-action="list">{{localize "SESSION_BOOKENDS.Book.List"}}</button>{{/if}}
     {{#if journal.canEdit}}<button type="button" data-action="edit">{{localize "SESSION_BOOKENDS.Book.Edit"}}</button>{{/if}}
     {{/if}}
     <button type="button" data-action="readCloser">{{localize closerLabel}}</button>

@@ -309,6 +309,17 @@
   overflow-y: auto;
 }
 
+.session-bookends-editor .session-bookends-journals {
+  max-height: 14rem;
+  overflow-y: auto;
+}
+
+.session-bookends-editor .session-bookends-journals > * {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
 .session-bookends-editor .session-bookends-entry {
   display: grid;
   grid-template-columns: 1fr 1fr repeat(3, 2rem);

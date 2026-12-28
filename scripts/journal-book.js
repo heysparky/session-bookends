@@ -1,4 +1,5 @@
 import { ID } from "./constants.js";
+import { getMenu } from "./menu-data.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -17,11 +18,17 @@ function readablePages(journal) {
   });
 }
 
-/** A journal is in the book if this user can read some of it, or can write in it. */
-export const isInBook = (journal) => journal.isOwner || readablePages(journal).length > 0;
+/** The campaign journals that the GM chose for the book and that still exist, by name. */
+export const campaignJournals = () => getMenu().journals.map((id) => game.journal.get(id)).filter(Boolean).sort(byName);
+
+/** Whether this user can read some of a journal, or can write in it. */
+export const canOpen = (journal) => journal.isOwner || readablePages(journal).length > 0;
+
+const isInBook = (journal) => campaignJournals().includes(journal) && canOpen(journal);
 
 /**
- * Foundry's journals, shown as an open book beside the menu. The text runs through
+ * The campaign journals, which are ordinary Foundry journals, shown as an open book
+ * beside the menu. The text runs through
  * CSS columns, one per paper page, and turning the page slides it along by two.
  */
 export class JournalBook extends HandlebarsApplicationMixin(ApplicationV2) {
@@ -66,10 +73,11 @@ export class JournalBook extends HandlebarsApplicationMixin(ApplicationV2) {
 
   #resize = new ResizeObserver(() => this.#show());
 
-  /** Open the book at the list of journals, or at one journal and chapter. */
+  /** Open the book at one journal and chapter, or at the list of campaign journals if there are several. */
   static open(journalId = null, pageId = null) {
     const book = this.#instance;
-    book.#journalId = journalId;
+    const journals = campaignJournals().filter(canOpen);
+    book.#journalId = journalId ?? (journals.length === 1 ? journals[0].id : null);
     book.#startAt = pageId;
     book.#chosen = null;
     book.#spread = 0;
@@ -90,11 +98,12 @@ export class JournalBook extends HandlebarsApplicationMixin(ApplicationV2) {
     const journal = found && isInBook(found) ? found : null;
     if (!journal) {
       this.#journalId = null;
-      return { groups: journalGroups(), closerLabel: this.#closerLabel };
+      return { journals: campaignJournals().filter(canOpen).map(({ id, name }) => ({ id, name })), closerLabel: this.#closerLabel };
     }
     const chapters = await Promise.all(readablePages(journal).map(prepareChapter));
     return {
       journal: { name: journal.name, canEdit: journal.isOwner },
+      hasList: campaignJournals().filter(canOpen).length > 1,
       chapters,
       closerLabel: this.#closerLabel,
       ribbons: chapters.length > 1 && chapters.length <= MAX_RIBBONS,
@@ -234,14 +243,14 @@ export class JournalBook extends HandlebarsApplicationMixin(ApplicationV2) {
     event.preventDefault();
   }
 
-  /** Links to other journals stay in the book, and a picture opens in full colour. */
+  /** Links to other campaign journals stay in the book, and a picture opens in full colour. */
   #onClick(event) {
     const link = event.target.closest("a.content-link[data-uuid]");
     if (link) {
       const doc = fromUuidSync(link.dataset.uuid);
       const page = doc?.documentName === "JournalEntryPage" ? doc : null;
       const journal = page?.parent ?? doc;
-      if (journal?.documentName !== "JournalEntry" || !game.journal.has(journal.id) || !(page ? canRead(page) : isInBook(journal))) return;
+      if (journal?.documentName !== "JournalEntry" || !isInBook(journal) || (page && !canRead(page))) return;
       event.preventDefault();
       event.stopPropagation();
       JournalBook.open(journal.id, page?.id);
@@ -285,19 +294,6 @@ export class JournalBook extends HandlebarsApplicationMixin(ApplicationV2) {
   static #onClose() {
     return this.close();
   }
-}
-
-/** The journals this user can open, under the names of their folders. Loose ones come first. */
-function journalGroups() {
-  const groups = new Map([[null, []]]);
-  const folders = game.journal.folders.contents.sort(byName);
-  for (const folder of folders) groups.set(folder, []);
-  for (const journal of game.journal.filter(isInBook).sort(byName)) {
-    (groups.get(journal.folder) ?? groups.get(null)).push({ id: journal.id, name: journal.name });
-  }
-  return [...groups]
-    .filter(([, journals]) => journals.length)
-    .map(([folder, journals]) => ({ name: folder?.name, journals }));
 }
 
 /** One journal page as a chapter. Kinds that don't suit paper, such as video, get a button that opens Foundry's own view. */

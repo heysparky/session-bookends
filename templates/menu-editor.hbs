@@ -64,6 +64,20 @@
       <p class="hint">{{localize "SESSION_BOOKENDS.Editor.PlaylistHint"}}</p>
     </div>
   </fieldset>
+  {{#if journalGroups}}
+  <fieldset>
+    <legend>{{localize "SESSION_BOOKENDS.Editor.Journals"}}</legend>
+    <p class="hint">{{localize "SESSION_BOOKENDS.Editor.JournalsHint"}}</p>
+    <div class="session-bookends-journals">
+      {{#each journalGroups}}
+      {{#if name}}<strong>{{name}}</strong>{{/if}}
+      {{#each journals}}
+      <label><input type="checkbox" name="journals.{{id}}" {{#if chosen}}checked{{/if}}> {{name}}</label>
+      {{/each}}
+      {{/each}}
+    </div>
+  </fieldset>
+  {{/if}}
   <fieldset>
     <legend>{{localize "SESSION_BOOKENDS.Editor.Entries"}}</legend>
     <p class="hint">{{localize "SESSION_BOOKENDS.Editor.EntriesHint"}}</p>

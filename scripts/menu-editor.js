@@ -37,6 +37,7 @@ export class MenuEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       fades: Object.entries(FADES).map(([value, label]) => ({ value, label, selected: value === draft.fade })),
       washes: Object.entries(WASHES).map(([value, label]) => ({ value, label, selected: value === draft.wash })),
       playlists: game.playlists.contents.map(({ id, name }) => ({ id, name, selected: id === draft.playlist })),
+      journalGroups: this.#journalGroups(),
       offerStarter: !game.playlists.some((playlist) => playlist.flags[ID]?.starter),
       starterSelected: draft.playlist === STARTER,
       starter: STARTER,
@@ -49,6 +50,16 @@ export class MenuEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       })),
       buttons: [{ type: "submit", icon: "fa-solid fa-floppy-disk", label: "SESSION_BOOKENDS.Editor.Save" }]
     };
+  }
+
+  /** Every journal under its folder's name, with the campaign journals ticked. Loose ones come first. */
+  #journalGroups() {
+    const byName = (a, b) => a.name.localeCompare(b.name, game.i18n.lang, { numeric: true });
+    const groups = new Map([null, ...game.journal.folders.contents.sort(byName)].map((folder) => [folder, []]));
+    for (const { id, name, folder } of game.journal.contents.sort(byName)) {
+      (groups.get(folder) ?? groups.get(null)).push({ id, name, chosen: this.#draft.journals.includes(id) });
+    }
+    return [...groups].filter(([, journals]) => journals.length).map(([folder, journals]) => ({ name: folder?.name, journals }));
   }
 
   async _onRender(context, options) {
@@ -139,6 +150,7 @@ function createStarterPlaylist() {
 function readFields(formData) {
   const data = foundry.utils.expandObject(formData.object);
   data.entries = Object.values(data.entries ?? {}).map(({ label, target }) => ({ label, target: target ?? "" }));
+  data.journals = Object.keys(data.journals ?? {}).filter((id) => data.journals[id]);
   data.image ||= null;
   return data;
 }

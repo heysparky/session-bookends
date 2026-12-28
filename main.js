@@ -25,7 +25,10 @@ Hooks.once("init", () => {
     scope: "world",
     config: false,
     type: MenuData,
-    onChange: () => MainMenu.refresh()
+    onChange: () => {
+      MainMenu.refresh();
+      JournalBook.refresh();
+    }
   });
   game.keybindings.register(ID, "toggleMenu", {
     name: "SESSION_BOOKENDS.OpenMenu",
