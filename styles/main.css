@@ -318,14 +318,15 @@
 
 /* The open book, over the menu's picture. The menu stays usable beside it. */
 .session-bookends-book {
-  --session-bookends-book-width: min(59vw, (100vh - 10rem) * 1.38);
+  --session-bookends-book-width: min(55vw, (100vh - 14rem) * 1.36);
+  --session-bookends-book-type: calc(var(--session-bookends-book-width) / 58);
   position: fixed;
-  inset: 0 37% 0 0;
+  inset: 0 37% 0 3%;
   z-index: calc(var(--z-index-window, 100) - 1) !important;
   pointer-events: none;
   outline: none;
   color: #2b1a10;
-  font: 400 max(0.95rem, calc(var(--session-bookends-book-width) / 56)) / 1.42 "Session Bookends Fell", serif;
+  font: 400 max(0.95rem, var(--session-bookends-book-type)) / 1.42 "Session Bookends Fell", serif;
   animation: session-bookends-appear 0.5s ease-out;
 }
 
@@ -335,7 +336,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3.25rem;
+  gap: 4.6rem;
 }
 
 .session-bookends-book .session-bookends-book-cover,
@@ -349,45 +350,67 @@
   aspect-ratio: 1236 / 910;
   background: url("../assets/book-cover.webp") 0 0 / 100% 100% no-repeat;
   filter: drop-shadow(0 1.2rem 2rem rgb(0 0 0 / 75%));
+  transform: perspective(2200px) rotateX(8deg) rotateZ(-3deg);
+  transition: transform 0.4s ease-out;
 }
 
-/* Both sides are the same sheet of paper, mirrored. Isolated so ink only blends with it. */
+/* Both sides are the same sheet of paper, turned round. Isolated so ink only blends with it. */
 .session-bookends-book .session-bookends-book-pages {
   position: absolute;
-  inset: 3.6% 3%;
+  inset: 2.6% 2.4% 3%;
   isolation: isolate;
   perspective: 250vw;
 }
 
+/* A few sheets, each a slightly different size, so that their rough edges show as a stack. */
 .session-bookends-book .session-bookends-book-pages::before,
 .session-bookends-book .session-bookends-book-pages::after {
   content: "";
   position: absolute;
   z-index: -1;
   inset: 0 0 0 50%;
-  background:
-    linear-gradient(to right, rgb(40 20 8 / 62%), rgb(60 34 14 / 22%) 5%, transparent 16%, transparent 90%, rgb(70 40 15 / 28%)),
-    url("../assets/book-page.webp") 0 0 / 100% 100%;
-  box-shadow: 2px 1px 0 #b7a27c, 3px 2px 0 #6d5a3f, 5px 3px 0 #ab966f, 6px 4px 0 #57462f;
+  background-image: url("../assets/book-page.webp"), url("../assets/book-page.webp"), url("../assets/book-page.webp"), url("../assets/book-page.webp");
+  background-position: 0 0, 0 100%, 0 40%, 0 70%;
+  background-size: 98% 98.6%, 98.9% 98.4%, 99.5% 98.2%, 100% 97.6%;
+  background-repeat: no-repeat;
 }
 
 .session-bookends-book .session-bookends-book-pages::before {
-  transform: scaleX(-1);
   inset: 0 50% 0 0;
+  transform: scale(-1);
+}
+
+/* Inked borders down the outer edges. */
+.session-bookends-book .session-bookends-book-viewport::before,
+.session-bookends-book .session-bookends-book-viewport::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  aspect-ratio: 105 / 750;
+  background: url("../assets/book-border.webp") 0 0 / 100% 100%;
+  mask: linear-gradient(to right, #000 60%, transparent);
+  opacity: 0.6;
+}
+
+.session-bookends-book .session-bookends-book-viewport::after {
+  inset: 0 0 0 auto;
+  transform: scaleX(-1);
 }
 
 /* Multiplying puts words and pictures into the paper, like ink, instead of on top of it. */
 .session-bookends-book .session-bookends-book-viewport {
   position: absolute;
-  inset: 6.5% 6% 9%;
+  inset: 7.5% 5% 9%;
   overflow: hidden;
   mix-blend-mode: multiply;
 }
 
 .session-bookends-book .session-bookends-book-text {
+  position: relative;
   height: 100%;
+  margin: 0 9.5%;
   columns: 2;
-  column-gap: calc(var(--session-bookends-book-width) * 0.09);
+  column-gap: calc(var(--session-bookends-book-width) * 0.085);
   column-fill: auto;
   overflow-wrap: break-word;
 }
@@ -472,6 +495,10 @@
     linear-gradient(to right, transparent, #000 7%, #000 93%, transparent),
     linear-gradient(transparent, #000 7%, #000 93%, transparent);
   mask-composite: intersect;
+}
+
+.session-bookends-book figure img {
+  transform: rotate(-1.3deg);
 }
 
 .session-bookends-book img[role="button"] {
@@ -573,7 +600,7 @@
 .session-bookends-book .session-bookends-ribbon {
   flex: 0 1 8em;
   min-width: 0;
-  padding: 1.6rem 0.6rem 1.1rem;
+  padding: 1.6rem 0.6rem 1.3rem;
   align-items: start;
   border-radius: 0;
   color: #f3dfc0;
@@ -584,6 +611,21 @@
   transition: padding 0.25s, filter 0.25s;
 }
 
+/* No two hang quite alike. */
+.session-bookends-book .session-bookends-ribbon:nth-child(3n + 1) {
+  margin-bottom: 0.7rem;
+  transform: rotate(1.6deg);
+}
+
+.session-bookends-book .session-bookends-ribbon:nth-child(3n + 2) {
+  transform: rotate(-1.1deg);
+}
+
+.session-bookends-book .session-bookends-ribbon:nth-child(3n) {
+  margin-bottom: 0.35rem;
+  transform: rotate(0.7deg);
+}
+
 .session-bookends-book .session-bookends-ribbon span {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -591,7 +633,7 @@
 }
 
 .session-bookends-book .session-bookends-ribbon:is(:hover, :focus-visible, [aria-current]) {
-  padding-bottom: 1.7rem;
+  padding-bottom: 1.8rem;
   filter: brightness(1.35);
 }
 
@@ -624,7 +666,7 @@
   position: absolute;
   inset: 0 0 0 50%;
   visibility: hidden;
-  background: linear-gradient(to right, rgb(40 20 8 / 50%), transparent 16%), url("../assets/book-page.webp") 0 0 / 100% 100%;
+  background: url("../assets/book-page.webp") 0 0 / 98% 98.6% no-repeat;
   transform-origin: left;
   pointer-events: none;
 }
@@ -646,6 +688,92 @@
   to { visibility: visible; transform: rotateY(-180deg); }
 }
 
+/* While a book is open, the menu gets a carved frame and a dark backing. */
+@media (min-width: 801px) {
+  body:has(> .session-bookends-book) .session-bookends-menu::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: 3.5vh 2.6vw;
+    background: rgb(12 8 9 / 72%);
+    box-shadow: 0 0 5rem 1.5rem rgb(0 0 0 / 70%);
+    animation: session-bookends-appear 0.5s ease-out;
+  }
+
+  body:has(> .session-bookends-book) .session-bookends-menu::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: 2.2vh 2vw;
+    border: 0 solid transparent;
+    border-image: url("../assets/book-frame.webp") 380 300 / 15.2vw 12vw round;
+    filter: drop-shadow(0 0.4rem 0.7rem #000);
+    pointer-events: none;
+    animation: session-bookends-appear 0.5s ease-out;
+  }
+
+  body:has(> .session-bookends-book) .session-bookends-menu :is(.session-bookends-panel, .session-bookends-gm) {
+    z-index: 2;
+  }
+
+  body:has(> .session-bookends-book) .session-bookends-menu .session-bookends-panel {
+    inset: 8vh 4vw 8vh 64%;
+    padding-block: 1rem;
+    gap: 1.4rem;
+  }
+
+  body:has(> .session-bookends-book) .session-bookends-menu .session-bookends-gm {
+    top: 6.5vh;
+    right: 15vw;
+  }
+
+  body:has(> .session-bookends-book) .session-bookends-menu h1 {
+    font-size: clamp(1.6rem, 3.2vw, 3.6rem);
+  }
+
+  body:has(> .session-bookends-book) .session-bookends-menu nav::after {
+    content: "";
+    width: 11rem;
+    height: 4.1rem;
+    margin-top: 1.4rem;
+    background: var(--session-bookends-accent);
+    mask: url("../assets/book-ornament.webp") 50% 100% / 100% auto no-repeat, radial-gradient(closest-side, #000 55%, transparent);
+    mask-composite: intersect;
+    opacity: 0.6;
+  }
+}
+
+/* Reading closer: the book lies straight, fills the window and holds about twice as much. */
+.session-bookends-book.session-bookends-reading {
+  --session-bookends-book-width: min(96vw, (100vh - 9.75rem) * 1.6);
+  --session-bookends-book-type: calc(var(--session-bookends-book-width) / 84);
+  inset: 0;
+  pointer-events: auto;
+  background: rgb(8 5 5 / 82%);
+}
+
+.session-bookends-book.session-bookends-reading .session-bookends-book-layout {
+  gap: 3.9rem;
+}
+
+.session-bookends-book.session-bookends-reading .session-bookends-book-cover {
+  aspect-ratio: 1.6;
+  transform: none;
+}
+
+.session-bookends-book.session-bookends-reading .session-bookends-book-viewport {
+  inset: 5.5% 5% 7%;
+}
+
+.session-bookends-book.session-bookends-reading .session-bookends-book-viewport::before,
+.session-bookends-book.session-bookends-reading .session-bookends-book-viewport::after {
+  display: none;
+}
+
+.session-bookends-book.session-bookends-reading .session-bookends-book-text {
+  margin: 0;
+}
+
 /* Narrow windows: the book covers the menu, and shows one page at a time. */
 @media (max-width: 800px) {
   .session-bookends-book {
@@ -659,9 +787,13 @@
   .session-bookends-book .session-bookends-book-cover {
     aspect-ratio: auto;
     height: calc(100% - 9rem);
+    transform: none;
   }
 
-  .session-bookends-book .session-bookends-book-pages::before {
+  .session-bookends-book .session-bookends-book-pages::before,
+  .session-bookends-book .session-bookends-book-viewport::before,
+  .session-bookends-book .session-bookends-book-viewport::after,
+  .session-bookends-book [data-action="readCloser"] {
     display: none;
   }
 
@@ -671,13 +803,16 @@
   }
 
   .session-bookends-book .session-bookends-book-text {
+    margin: 0;
     columns: 1;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .session-bookends-book,
-  .session-bookends-book * {
+  .session-bookends-book *,
+  body:has(> .session-bookends-book) .session-bookends-menu::before,
+  body:has(> .session-bookends-book) .session-bookends-menu::after {
     animation: none !important;
     transition: none !important;
   }

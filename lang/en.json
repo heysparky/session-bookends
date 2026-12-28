@@ -50,6 +50,8 @@
     "Book": {
       "List": "All journals",
       "Edit": "Edit this journal",
+      "ReadCloser": "Read closer",
+      "StepBack": "Back to the menu",
       "Close": "Close the book",
       "Back": "Turn back",
       "Next": "Turn the page",
