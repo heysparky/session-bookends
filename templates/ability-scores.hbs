@@ -25,6 +25,7 @@
         <ul class="ability-scores unlist {{#unless canAdjust}}session-bookends-placed{{/unless}}">
           <label>
             {{hint}}
+            {{#if toPlace}}<p class="cap">{{toPlace}}</p>{{/if}}
             {{#if rolled}}{{#unless preview}}<p class="cap">{{localize "SESSION_BOOKENDS.Wizard.Scores.InChat"}}</p>{{/unless}}{{/if}}
           </label>
           {{#each abilities}}
@@ -32,6 +33,7 @@
             <label for="session-bookends-score-{{key}}">{{label}}</label>
             {{#if values}}
             <select id="session-bookends-score-{{key}}" data-ability="{{key}}">
+              <option value="">{{localize "SESSION_BOOKENDS.Wizard.Scores.None"}}</option>
               {{#each values}}<option value="{{index}}" {{#if selected}}selected{{/if}}>{{value}}</option>{{/each}}
             </select>
             {{else}}
@@ -57,6 +59,6 @@
     </div>
   </div>
   <nav class="flexrow">
-    <button type="submit" {{#unless abilities}}disabled{{/unless}}><i class="fas fa-angle-double-right" inert></i> {{localize "SESSION_BOOKENDS.Wizard.Next"}}</button>
+    <button type="submit" {{#unless canFinish}}disabled{{/unless}}><i class="fas fa-angle-double-right" inert></i> {{localize "SESSION_BOOKENDS.Wizard.Next"}}</button>
   </nav>
 </div>

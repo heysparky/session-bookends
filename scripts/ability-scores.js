@@ -6,27 +6,30 @@ const POINTS = 27;
 const COSTS = { 8: 0, 9: 1, 10: 2, 11: 3, 12: 4, 13: 5, 14: 7, 15: 9 };
 const FORMULAS = { best3: "4d6kh3", order3: "3d6" };
 
+/** Nothing is placed until the player chooses. */
+const unplaced = () => ABILITIES.map(() => null);
+
 const spent = (scores) => scores.reduce((total, score) => total + COSTS[score], 0);
 
 /** Every method keeps its own scores, so trying another method loses nothing. */
 export function newScoreState() {
   return {
     method: null,
-    // Which value each ability has, as positions in the list of values.
-    array: { order: [0, 1, 2, 3, 4, 5] },
+    // Which value each ability has, as positions in the list of values, or null for none yet.
+    array: { order: unplaced() },
     points: { scores: [8, 8, 8, 8, 8, 8] },
-    best3: { order: [0, 1, 2, 3, 4, 5], rolls: null },
+    best3: { order: unplaced(), rolls: null },
     order3: { rolls: null }
   };
 }
 
-/** The six scores for the chosen method, or null if they still have to be rolled. */
+/** The six scores for the chosen method, null where none is placed yet. Null altogether before rolling. */
 function currentScores(state) {
   const { array, points, best3, order3 } = state;
   switch (state.method) {
-    case "array": return array.order.map((index) => STANDARD_ARRAY[index]);
+    case "array": return array.order.map((index) => STANDARD_ARRAY[index] ?? null);
     case "points": return points.scores;
-    case "best3": return best3.rolls && best3.order.map((index) => best3.rolls[index].total);
+    case "best3": return best3.rolls && best3.order.map((index) => best3.rolls[index]?.total ?? null);
     case "order3": return order3.rolls?.map((roll) => roll.total) ?? null;
   }
 }
@@ -71,7 +74,8 @@ export class AbilityScoresWindow extends WizardWindow {
     const left = POINTS - spent(state.points.scores);
     const signed = new Intl.NumberFormat(game.i18n.lang, { signDisplay: "always" });
     const values = method === "best3" ? state.best3.rolls?.map((roll) => roll.total) : STANDARD_ARRAY;
-    const rolls = state[method].rolls;
+    const { rolls, order } = state[method];
+    const toPlace = order && values?.filter((value, index) => !order.includes(index)).sort((a, b) => b - a);
 
     return {
       name,
@@ -80,22 +84,23 @@ export class AbilityScoresWindow extends WizardWindow {
       methods: methods.map((value) => ({ value, label: METHODS[value], selected: value === method })),
       hint: method === "points"
         ? game.i18n.format("SESSION_BOOKENDS.Wizard.Scores.PointsLeft", { left, total: POINTS })
-        : game.i18n.localize(`SESSION_BOOKENDS.Wizard.Scores.${method === "order3" ? "InOrder" : "Swap"}`),
+        : game.i18n.localize(`SESSION_BOOKENDS.Wizard.Scores.${method === "order3" ? "InOrder" : "Place"}`),
       canRoll: method in FORMULAS,
       rolled: !!rolls,
+      toPlace: toPlace?.length && game.i18n.format("SESSION_BOOKENDS.Wizard.Scores.ToPlace", { scores: toPlace.join(", ") }),
+      canFinish: scores?.every((score) => score !== null),
       canAdjust: method === "points",
       abilities: scores && ABILITIES.map((key, index) => {
         const score = scores[index];
-        const position = state[method].order?.[index];
         return {
           key,
           score,
           label: CONFIG.DND5E.abilities[key].label,
-          modifier: signed.format(Math.floor((score - 10) / 2)),
-          values: state[method].order && values
-            .map((value, i) => ({ index: i, value, selected: i === position }))
+          modifier: score === null ? "" : signed.format(Math.floor((score - 10) / 2)),
+          values: order && values
+            .map((value, i) => ({ index: i, value, selected: i === order[index] }))
             .sort((a, b) => b.value - a.value),
-          dice: rolls?.[position ?? index].dice,
+          dice: rolls?.[order ? order[index] : index]?.dice,
           canDecrease: score > 8,
           canIncrease: score < 15 && COSTS[score + 1] - COSTS[score] <= left
         };
@@ -127,11 +132,11 @@ export class AbilityScoresWindow extends WizardWindow {
       state.method = value;
       this.render();
     } else if (dataset.ability) {
-      // Swap with whichever ability had the chosen number.
-      const { order } = state[state.method];
-      const from = ABILITIES.indexOf(dataset.ability);
-      const to = order.indexOf(Number(value));
-      [order[from], order[to]] = [order[to], order[from]];
+      // A number is used once, so take it from whichever ability had it.
+      const chosen = value === "" ? null : Number(value);
+      const placed = state[state.method];
+      placed.order = placed.order.map((index) => (index === chosen ? null : index));
+      placed.order[ABILITIES.indexOf(dataset.ability)] = chosen;
       this.render();
     }
   }
@@ -157,7 +162,7 @@ export class AbilityScoresWindow extends WizardWindow {
       )));
       if (!preview) await this.#showInChat(method, rolls);
       state[method] = {
-        ...(inOrder ? {} : { order: [0, 1, 2, 3, 4, 5] }),
+        ...(inOrder ? {} : { order: unplaced() }),
         rolls: rolls.map((roll) => ({
           total: roll.total,
           dice: roll.dice[0].results

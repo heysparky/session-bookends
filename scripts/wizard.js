@@ -117,7 +117,8 @@ async function askToStop(wizard, step) {
     { action: "stop", label: "SESSION_BOOKENDS.Wizard.Stop.Stop", icon: "fa-solid fa-xmark" }
   ];
   if (step > 0) buttons.splice(1, 0, { action: "back", label: "SESSION_BOOKENDS.Wizard.Stop.Back", icon: "fa-solid fa-chevron-left" });
-  const content = document.createElement("p");
+  // Foundry accepts only a div here.
+  const content = document.createElement("div");
   content.textContent = game.i18n.localize("SESSION_BOOKENDS.Wizard.Stop.Question");
   return foundry.applications.api.DialogV2.wait({
     window: { title: "SESSION_BOOKENDS.Wizard.Title" },
