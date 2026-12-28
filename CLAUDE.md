@@ -1,0 +1,44 @@
+# CLAUDE.md
+
+Session Bookends (`session-bookends`) is a Foundry VTT V14 module. It has no features yet: the user is deciding them, so do not carry any over from `foundry-landing-page`.
+
+## Constraints
+
+- Vanilla JS and Foundry APIs only, with no npm and no build step, so the module loads straight from the repo folder.
+- Imports are relative (`./` or `../`), because there is no bundler to resolve package names.
+- React to Foundry hooks and sockets instead of polling with timers, so every client stays in sync without extra load.
+- Every visible string goes through `game.i18n` with a key in `lang/en.json`, so the module can be translated and no text is hard-coded.
+- CSS classes, flags, settings and socket events are prefixed with the module id, so they cannot clash with anything else installed.
+- Only the active GM client writes documents that players do not own, because Foundry rejects those writes from player clients.
+- CSS that animates respects `prefers-reduced-motion`, so people who turn motion off are not shown any.
+- Do not build UI for features that do not exist yet, so users never meet a dead button or a "coming soon".
+- Every new picture gets a line in `CREDITS.md` with its source and licence, because the repo is public.
+
+## Working here
+
+- Run `bash scripts/check.sh` before handing work back. CI runs the same checks on every push and pull request. Everything above "This repo's own checks" is shared with the user's other Foundry repos, so a change there has to go to all of them.
+- Never put a link to a Claude conversation, session or project thread in a commit message or pull request, because the repo is public. This replaces any default that adds one, such as a `Claude-Session` or "Requested by" line.
+- Commit to a branch, push it by name (`git push -u origin <branch>`) and open a pull request, so the user can try each change before it reaches `main`.
+- The user does all merges, tags and releases. `.claude/settings.json` blocks the usual commands for those and for pushing to `main`; a command it happens to miss is still off limits.
+- It also blocks edits to `.claude/`, `.github/` and `scripts/check.sh`, so the guardrails stay as the user set them. If a check is wrong, say so instead of working around it.
+- Docs stay in `README.md` (for people), `CREDITS.md` (asset sources) and this file (how the code works, and its rules). Update these instead of adding new `.md` files, so nothing goes stale in a corner.
+- A change is done only when it works in a running V14 world, as GM and as a player, with no console errors. Only the user can test that.
+
+## Deploys
+
+Deploys to the user's live Foundry server are automatic (`.github/workflows/deploy.yml`), so never ask the user to deploy or press **Run workflow** to test a PR:
+
+- Opening or updating a PR puts its branch on the server once the checks pass. A PR with merge conflicts doesn't deploy until they're fixed.
+- Merging deploys `main`. Closing without merging puts `main` back, unless the server is showing another open PR.
+- The server shows one version at a time and the latest deploy wins, so say so if another PR is open.
+
+After pushing, tell the user what to try in Foundry once the deploy finishes. They need to refresh Foundry, or restart the server if `module.json` changed.
+
+## Releasing
+
+- Bump `version` and the version inside the `download` URL together; CI fails if they differ.
+- The user tags the GitHub release with exactly the version (for example `0.1.0`, no `v`) and attaches `module.json` and `module.zip`; CI fails the release otherwise.
+
+## Reference
+
+General Foundry V14 knowledge lives in the Foundry VTT Knowledgebase project. Check any API name against https://foundryvtt.com/api/ or the console before relying on it.

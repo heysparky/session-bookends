@@ -1,2 +1,3 @@
-# session-bookends
-A Foundry VTT V14 module.
+# Session Bookends
+
+A Foundry VTT v14 module. It installs and turns on, but has no features yet.
