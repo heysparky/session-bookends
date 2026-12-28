@@ -32,6 +32,15 @@
       "Characters": "One character",
       "Scenes": "One scene"
     },
+    "OwnCharacter": {
+      "Choose": "Choose your character",
+      "Play": "Play this character",
+      "Create": "Create a character",
+      "CreateNew": "Create a new one",
+      "NewName": "{player}'s character",
+      "AskGM": "Ask your GM for a character",
+      "PlayersOnly": "Players see their own character here"
+    },
     "Starter": {
       "Option": "Medieval: Exploration (comes with the module)",
       "Playlist": "Main menu music",

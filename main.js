@@ -56,11 +56,12 @@ Hooks.on("getSceneControlButtons", (controls) => {
 // Show the result as soon as the GM saves.
 Hooks.on(`${ID}.menuSaved`, () => MainMenu.open());
 
-// Entries follow permissions and names, so redraw when those change.
+// Entries follow permissions and names, so redraw when those change or something is added or deleted.
 for (const type of ["JournalEntry", "Actor", "Scene"]) {
   Hooks.on(`update${type}`, (doc, changes) => {
     if ("ownership" in changes || "name" in changes) MainMenu.refresh();
   });
+  Hooks.on(`create${type}`, () => MainMenu.refresh());
   Hooks.on(`delete${type}`, () => MainMenu.refresh());
 }
 Hooks.on("updateUser", (user, changes) => {

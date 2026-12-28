@@ -53,7 +53,7 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
       title: menu.title || game.world.title,
       entries: menu.entries.flatMap((entry, index) => {
         const target = findTarget(entry.target);
-        return target ? [{ index, label: entry.label || target.name }] : [];
+        return target ? [{ index, label: target.status ?? (entry.label || target.name), canOpen: !!target.open }] : [];
       }),
       isGM: game.user.isGM,
       hasMusic: !!playlist,
@@ -83,7 +83,7 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static async #onOpenEntry(event, button) {
     const target = findTarget(getMenu().entries[button.dataset.index]?.target);
-    if (!target) return this.render();
+    if (!target?.open) return this.render();
     await target.open();
     if (target.leavesMenu) await this.close();
   }

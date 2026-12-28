@@ -113,6 +113,14 @@
   white-space: normal;
 }
 
+.session-bookends-menu nav p {
+  margin: 0;
+  padding: 0.5rem 1rem;
+  font-size: 1.25rem;
+  font-style: italic;
+  opacity: 0.8;
+}
+
 .session-bookends-menu button:hover,
 .session-bookends-menu button:focus-visible {
   color: var(--session-bookends-accent);

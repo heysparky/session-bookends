@@ -1,31 +1,30 @@
+import { ownCharacterTarget } from "./own-character.js";
+
 /**
  * What a menu entry can open. A target is one of the keys below, or the UUID of
  * a journal, actor or scene. Everything here already exists in Foundry, and
  * Foundry's own permissions decide who can see it.
  */
 const BUILT_IN = {
-  character: {
-    label: "SESSION_BOOKENDS.Target.OwnCharacter",
-    visible: () => !!game.user.character,
-    open: () => game.user.character.sheet.render(true)
-  },
+  character: { label: "SESSION_BOOKENDS.Target.OwnCharacter", find: ownCharacterTarget },
   actors: {
     label: "SESSION_BOOKENDS.Target.Actors",
-    visible: () => true,
     open: () => ui.actors.renderPopout()
   },
   journal: {
     label: "SESSION_BOOKENDS.Target.Journal",
-    visible: () => true,
     open: () => ui.journal.renderPopout()
   }
 };
 
-/** Find a target. Null if it was deleted or this user may not see it. */
+/**
+ * Find a target. Null if it was deleted or this user may not see it. A `status`
+ * replaces the entry's own name, and a target without `open` is only text.
+ */
 export function findTarget(target) {
   const builtIn = Object.hasOwn(BUILT_IN, target) ? BUILT_IN[target] : null;
   if (builtIn) {
-    return builtIn.visible() ? { name: game.i18n.localize(builtIn.label), open: builtIn.open } : null;
+    return builtIn.find?.() ?? { name: game.i18n.localize(builtIn.label), open: builtIn.open };
   }
   const doc = target ? fromUuidSync(target) : null;
   if (!doc || !(doc.visible ?? doc.testUserPermission(game.user, "LIMITED"))) return null;
