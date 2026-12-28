@@ -17,6 +17,11 @@
       "OpenOnLogin": {
         "Name": "Open the menu at login",
         "Hint": "Everyone sees the menu when they log in or refresh. If this is off, open it with the book button in the token tools, or with Shift+M."
+      },
+      "Wizard": {
+        "Name": "Character creation",
+        "Label": "Character Creation Options",
+        "Hint": "Choose which ability score methods players can use, whether they can customize backgrounds, and where the words for their scores come from."
       }
     },
     "Fade": {
@@ -44,7 +49,87 @@
       "CreateNew": "Create a new one",
       "NewName": "{player}'s character",
       "AskGM": "Ask your GM for a character",
-      "PlayersOnly": "Players see their own character here"
+      "PlayersOnly": "Players see their own character here",
+      "Waiting": "Your character is waiting for your GM"
+    },
+    "Wizard": {
+      "Title": "Create Character",
+      "Next": "Next",
+      "Finish": "Finish",
+      "PreviewNote": "This is a preview. Nothing is saved, and rolls stay out of chat.",
+      "PreviewDone": "End of the preview. Nothing was saved.",
+      "Waiting": "Your character is finished. It will appear when your GM next logs in.",
+      "CreateFailed": "The character {player} made could not be created. It is still saved, and Foundry will try again when you next log in.",
+      "Failed": "Character creation stopped because something went wrong. The browser console (F12) has the details.",
+      "StillOpening": "Character creation is still opening. If nothing appears, refresh Foundry.",
+      "FinishOnSheet": "One of the steps did not work, so the wizard finished early. You can do the rest on the character sheet.",
+      "Method": {
+        "Array": "Standard array",
+        "Points": "Point buy",
+        "Best3": "Roll 4d6, keep the best three",
+        "Order3": "Roll 3d6 in order"
+      },
+      "Scores": {
+        "Subtitle": "Ability Scores • Step 1 of 4",
+        "Name": "Name",
+        "Method": "Method",
+        "Swap": "Choose a number to swap it into place",
+        "PointsLeft": "{left} of {total} points left",
+        "InOrder": "Old school: scores stay where they land",
+        "Roll": "Roll",
+        "RollAgain": "Roll again",
+        "InChat": "Your rolls are in chat for the whole table",
+        "ChatFlavor": "Ability scores: {method}",
+        "Raise": "Raise {ability}",
+        "Lower": "Lower {ability}"
+      },
+      "Choose": {
+        "Species": "Step 2 of 4: choose a species.",
+        "Background": "Step 3 of 4: choose a background.",
+        "Class": "Step 4 of 4: choose a class."
+      },
+      "Customize": {
+        "Label": "Customize",
+        "Hint": "Raise any ability score"
+      },
+      "Traits": {
+        "Subtitle": "How Your Scores Show",
+        "Hint": "Choose a word for each score, roll for it, or leave it out.",
+        "High": "High",
+        "Low": "Low",
+        "Any": "Any score",
+        "LeaveOut": "Leave out",
+        "Roll": "Roll for {ability}",
+        "Line": "{ability}: {word}"
+      },
+      "Stop": {
+        "Question": "Stop creating this character? Nothing has been saved yet.",
+        "Continue": "Keep going",
+        "Back": "Back a step",
+        "Stop": "Stop"
+      }
+    },
+    "WizardOptions": {
+      "Title": "Character Creation Options",
+      "Methods": "Ability score methods",
+      "Best3Hint": "Players place the scores freely",
+      "Order3Hint": "Old school: scores stay where they land",
+      "Background": "Background",
+      "Customize": "Let players customize",
+      "CustomizeHint": "Shows the switch that puts a background's increases on any ability.",
+      "NoMethod": "Allow at least one ability score method.",
+      "Traits": {
+        "Title": "How scores show",
+        "Book": "Tables from a book",
+        "Own": "My own lists",
+        "Hidden": "Hidden",
+        "Found": "Uses the ability score tables in {name}.",
+        "NotFound": "No compendium has a roll table for each ability score, so players will skip this step. The 2024 Player's Handbook module has them.",
+        "NoAccess": "The ability score tables are in {name}, but players can't open it, so they will skip this step. You can change that in the Compendium Packs tab: right-click it and choose Configure Ownership.",
+        "OwnHint": "Separate the words with commas. High is for scores of 12 or more, and Low for 9 or less. Scores of 10 and 11 can use either."
+      },
+      "Preview": "Preview as a player",
+      "Save": "Save"
     },
     "Starter": {
       "Option": "Medieval: Exploration (comes with the module)",
