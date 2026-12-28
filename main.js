@@ -1,11 +1,7 @@
-import { ID } from "./scripts/constants.js";
+import { ID, CHARGEN } from "./scripts/constants.js";
 import { MenuData } from "./scripts/menu-data.js";
 import { MainMenu } from "./scripts/main-menu.js";
 import { MenuEditor } from "./scripts/menu-editor.js";
-import { hasWizard, onAbilityScoreFlow, refreshWizard } from "./scripts/wizard.js";
-import { addActorsTabButton, addSheetButton } from "./scripts/wizard-buttons.js";
-import { WizardOptions, WizardOptionsWindow } from "./scripts/wizard-options.js";
-import { createWaiting, isWaiting } from "./scripts/new-character.js";
 
 Hooks.once("init", () => {
   game.settings.registerMenu(ID, "editor", {
@@ -29,22 +25,6 @@ Hooks.once("init", () => {
     type: MenuData,
     onChange: () => MainMenu.refresh()
   });
-  if (hasWizard()) {
-    game.settings.registerMenu(ID, "wizardOptions", {
-      name: "SESSION_BOOKENDS.Setting.Wizard.Name",
-      label: "SESSION_BOOKENDS.Setting.Wizard.Label",
-      hint: "SESSION_BOOKENDS.Setting.Wizard.Hint",
-      icon: "fa-solid fa-user-gear",
-      type: WizardOptionsWindow,
-      restricted: true
-    });
-    game.settings.register(ID, "wizard", {
-      scope: "world",
-      config: false,
-      type: WizardOptions,
-      onChange: () => refreshWizard()
-    });
-  }
   game.keybindings.register(ID, "toggleMenu", {
     name: "SESSION_BOOKENDS.OpenMenu",
     editable: [{ key: "KeyM", modifiers: ["Shift"] }],
@@ -57,8 +37,6 @@ Hooks.once("init", () => {
 
 Hooks.once("ready", () => {
   if (game.settings.get(ID, "openOnLogin")) MainMenu.open();
-  // Players may have finished characters while no GM was here.
-  if (hasWizard()) game.users.forEach(createWaiting);
 });
 
 Hooks.on("getSceneControlButtons", (controls) => {
@@ -87,19 +65,9 @@ for (const type of ["JournalEntry", "Actor", "Scene"]) {
   Hooks.on(`delete${type}`, () => MainMenu.refresh());
 }
 Hooks.on("updateUser", (user, changes) => {
-  const wizardChanged = hasWizard() && !!changes.flags?.[ID];
-  if (wizardChanged) createWaiting(user);
-  if (!user.isSelf || !("character" in changes || "role" in changes || wizardChanged)) return;
-  MainMenu.refresh();
-  if (!hasWizard()) return;
-  ui.actors.render();
-  // The GM's client has just created the character this player was waiting for.
-  if (changes.character && isWaiting()) user.character?.sheet.render({ force: true });
+  // Improved Chargen notes there when a player's new character is waiting for a GM.
+  const chargenChanged = !!changes.flags?.[CHARGEN];
+  if (user.isSelf && ("character" in changes || "role" in changes || chargenChanged)) MainMenu.refresh();
 });
 Hooks.on("updatePlaylist", () => MainMenu.refresh());
 Hooks.on("deletePlaylist", () => MainMenu.refresh());
-
-// The character creation wizard's buttons, and its change to the system's background step.
-Hooks.on("renderActorDirectory", (directory, element) => addActorsTabButton(element));
-Hooks.on("renderCharacterActorSheet", addSheetButton);
-Hooks.on("renderAbilityScoreImprovementFlow", onAbilityScoreFlow);

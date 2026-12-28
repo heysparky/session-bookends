@@ -1,14 +1,16 @@
-import { hasWizard, startWizard } from "./wizard.js";
-import { isWaiting } from "./new-character.js";
+import { CHARGEN } from "./constants.js";
 
 /**
  * The "My character" entry. Depending on the player, it opens their character,
- * lets them choose or create one, or tells them to ask the GM. In D&D, creating
- * one is the wizard, which any player may use. In other systems it is a blank
- * character, for those with Foundry's "Create New Actors" permission.
+ * lets them choose or create one, or tells them to ask the GM. With the Improved
+ * Chargen module on, creating one is its wizard, which any player may use. Without
+ * it, it is a blank character, for those with Foundry's "Create New Actors" permission.
  */
 
-const canCreate = () => hasWizard() || Actor.implementation.canUserCreate(game.user);
+/** Improved Chargen's `startWizard` and `isWaiting`, or undefined if that module is not on. */
+const chargen = () => game.modules.get(CHARGEN)?.api;
+
+const canCreate = () => !!chargen() || Actor.implementation.canUserCreate(game.user);
 
 /** The type a new character gets, and the only type offered in the list. */
 const characterType = () => (Actor.TYPES.includes("character") ? "character" : null);
@@ -27,7 +29,7 @@ export function ownCharacterTarget() {
     return { name: game.i18n.localize("SESSION_BOOKENDS.Target.OwnCharacter"), open: () => game.user.character.sheet.render(true) };
   }
   if (game.user.isGM) return text("SESSION_BOOKENDS.OwnCharacter.PlayersOnly");
-  if (hasWizard() && isWaiting()) return text("SESSION_BOOKENDS.OwnCharacter.Waiting");
+  if (chargen()?.isWaiting()) return text("SESSION_BOOKENDS.OwnCharacter.Waiting");
   if (ownedCharacters().length) return text("SESSION_BOOKENDS.OwnCharacter.Choose", { open: chooseCharacter });
   if (canCreate()) return text("SESSION_BOOKENDS.OwnCharacter.Create", { open: createCharacter });
   return text("SESSION_BOOKENDS.OwnCharacter.AskGM");
@@ -66,7 +68,7 @@ let creating = false;
 
 /** Start the wizard, or make a blank character that this player owns. A second click while it saves does nothing. */
 async function createCharacter() {
-  if (hasWizard()) return startWizard();
+  if (chargen()) return chargen().startWizard();
   if (creating) return;
   creating = true;
   try {
