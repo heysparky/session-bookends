@@ -1,3 +1,19 @@
+@font-face {
+  font-family: "Session Bookends Fell";
+  src: url("../assets/fonts/IMFellEnglish.ttf");
+}
+
+@font-face {
+  font-family: "Session Bookends Fell";
+  font-style: italic;
+  src: url("../assets/fonts/IMFellEnglishItalic.ttf");
+}
+
+@font-face {
+  font-family: "Session Bookends Fell SC";
+  src: url("../assets/fonts/IMFellEnglishSC.ttf");
+}
+
 /* The full-screen menu: above Foundry's interface, below its windows. */
 .session-bookends-menu {
   position: fixed;
@@ -7,21 +23,52 @@
   outline: none;
   color: var(--session-bookends-text);
   background: var(--session-bookends-background);
-  font-family: "Modesto Condensed", "Palatino Linotype", serif;
+  font-family: "Session Bookends Fell", serif;
   animation: session-bookends-appear 0.8s ease-out;
 }
 
-.session-bookends-menu .session-bookends-layout {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse at 78% 45%, color-mix(in srgb, var(--session-bookends-accent) 16%, transparent), transparent 55%);
+/* Colours from one spot in the picture, blurred until nothing can be made out. */
+.session-bookends-wash {
+  position: relative;
+  overflow: hidden;
+  background: var(--session-bookends-background);
 }
 
-/* The picture runs a little past halfway, so the faded edge lands in the middle. */
+.session-bookends-menu .session-bookends-wash {
+  position: absolute;
+  inset: 0 0 0 45%;
+}
+
+.session-bookends-wash img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  border: none;
+  object-fit: cover;
+  object-position: var(--session-bookends-wash-x) var(--session-bookends-wash-y);
+  filter: blur(1.4vw) saturate(1.9);
+  transform: scale(2.6);
+  transform-origin: var(--session-bookends-wash-x) var(--session-bookends-wash-y);
+}
+
+/* The shade keeps the words readable, with a little more light behind them. */
+.session-bookends-wash::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 80% 80% at 60% 45%,
+    color-mix(in srgb, var(--session-bookends-background) 45%, transparent),
+    color-mix(in srgb, var(--session-bookends-background) 86%, transparent)
+  );
+}
+
 .session-bookends-menu .session-bookends-picture {
   position: absolute;
   inset: 0 auto 0 0;
-  width: 60%;
+  width: 80%;
   height: 100%;
   max-width: none;
   border: none;
@@ -35,22 +82,22 @@
 }
 
 .session-bookends-menu .session-bookends-fade-soft {
-  mask-image: linear-gradient(to right, #000 55%, transparent);
+  mask-image: linear-gradient(to right, #000 58%, transparent 96%);
 }
 
 .session-bookends-menu .session-bookends-fade-clean {
-  width: 50%;
-  border-right: 2px solid var(--session-bookends-accent);
+  width: 62%;
+  box-shadow: 0 0 3rem #000;
 }
 
 .session-bookends-menu .session-bookends-panel {
   position: absolute;
-  inset: 0 0 0 55%;
-  padding: 4rem 2rem;
+  inset: 0 0 0 63%;
+  padding: 4rem 1.5rem;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2rem;
+  gap: 2.25rem;
   overflow-y: auto;
   text-align: center;
 }
@@ -67,27 +114,41 @@
 .session-bookends-menu h1 {
   margin: 0;
   border: none;
-  color: inherit;
-  font: 700 clamp(2.25rem, 5vw, 4.5rem) / 1.05 "Modesto Condensed", "Palatino Linotype", serif;
+  font: 400 clamp(2rem, 4vw, 4rem) / 1.05 "Session Bookends Fell", serif;
   overflow-wrap: anywhere;
+  text-wrap: balance;
   text-shadow: none;
+  filter:
+    drop-shadow(0 2px 1px rgb(0 0 0 / 70%))
+    drop-shadow(0 0 1.2rem color-mix(in srgb, var(--session-bookends-accent) 55%, transparent));
+}
+
+/* Each line of a long title gets the whole gradient. */
+.session-bookends-menu h1 span {
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  background: linear-gradient(
+    var(--session-bookends-text) 30%,
+    var(--session-bookends-accent) 72%,
+    color-mix(in srgb, var(--session-bookends-accent) 60%, #2a0f00)
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .session-bookends-menu header p {
   margin: 0.5rem 0 0;
-  color: var(--session-bookends-accent);
-  font-size: clamp(1.1rem, 1.8vw, 1.6rem);
+  font-size: clamp(1.1rem, 1.6vw, 1.6rem);
+  font-style: italic;
+  opacity: 0.85;
 }
 
 .session-bookends-menu nav {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.75rem;
-  width: min(24rem, 100%);
-  padding: 2rem 0;
-  border: solid var(--session-bookends-accent);
-  border-width: 1px 0;
+  width: 100%;
 }
 
 .session-bookends-menu button {
@@ -95,19 +156,21 @@
   height: auto;
   min-height: 2.75rem;
   padding: 0.25rem 1rem;
-  border: 1px solid transparent;
+  border: none;
   border-radius: 4px;
   color: inherit;
   background: none;
   box-shadow: none;
   font: inherit;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 80%);
   cursor: pointer;
-  transition: color 0.2s, border-color 0.2s;
+  transition: color 0.25s, text-shadow 0.25s;
 }
 
 .session-bookends-menu nav button {
   max-width: 100%;
-  font-size: clamp(1.5rem, 2.4vw, 2.1rem);
+  font-family: "Session Bookends Fell SC", serif;
+  font-size: clamp(1.4rem, 2.1vw, 2.1rem);
   line-height: 1.2;
   overflow-wrap: anywhere;
   white-space: normal;
@@ -123,20 +186,19 @@
 
 .session-bookends-menu button:hover,
 .session-bookends-menu button:focus-visible {
-  color: var(--session-bookends-accent);
+  color: color-mix(in srgb, var(--session-bookends-accent) 70%, #fff);
   background: none;
   box-shadow: none;
+  text-shadow: 0 0 0.35em var(--session-bookends-accent), 0 0 1em var(--session-bookends-accent);
 }
 
 .session-bookends-menu button:focus-visible {
-  outline: 2px solid var(--session-bookends-accent);
-  outline-offset: 2px;
+  outline: 1px dotted var(--session-bookends-accent);
 }
 
 .session-bookends-menu .session-bookends-leave {
-  padding: 0.25rem 1.5rem;
-  border-color: var(--session-bookends-accent);
-  font-size: 1.4rem;
+  font-size: clamp(1.2rem, 1.7vw, 1.6rem);
+  font-style: italic;
 }
 
 .session-bookends-menu .session-bookends-gm {
@@ -145,7 +207,7 @@
   right: 1rem;
   display: flex;
   gap: 0.5rem;
-  font-size: 1.15rem;
+  font-size: 1.1rem;
 }
 
 /* Narrow windows: picture on top, menu underneath. */
@@ -156,6 +218,10 @@
     height: 40%;
     border: none;
     mask: linear-gradient(to bottom, #000 55%, transparent);
+  }
+
+  .session-bookends-menu .session-bookends-wash {
+    inset: 0;
   }
 
   .session-bookends-menu .session-bookends-panel {
@@ -177,6 +243,49 @@
 }
 
 /* The GM's editor window. */
+.session-bookends-editor .session-bookends-wash-choice {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 0.5rem;
+}
+
+.session-bookends-editor .session-bookends-wash-choice .hint {
+  grid-column: 1 / -1;
+}
+
+.session-bookends-editor .session-bookends-no-picture,
+.session-bookends-editor fieldset:has([name="wash"] [value="plain"]:checked) .session-bookends-wash-choice {
+  display: none;
+}
+
+.session-bookends-editor .session-bookends-wash-picker {
+  position: relative;
+  align-self: start;
+  cursor: crosshair;
+}
+
+.session-bookends-editor .session-bookends-wash-picker img {
+  display: block;
+  max-width: 100%;
+  max-height: 11rem;
+  border: none;
+}
+
+.session-bookends-editor .session-bookends-wash-picker::after {
+  content: "";
+  position: absolute;
+  left: var(--session-bookends-wash-x);
+  top: var(--session-bookends-wash-y);
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #000;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+
 .session-bookends-editor .session-bookends-editor-body {
   max-height: 70vh;
   overflow-y: auto;

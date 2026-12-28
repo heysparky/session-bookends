@@ -1,4 +1,4 @@
-import { ID, FADES } from "./constants.js";
+import { ID, FADES, WASHES } from "./constants.js";
 import { getMenu } from "./menu-data.js";
 import { targetGroups } from "./targets.js";
 
@@ -35,6 +35,7 @@ export class MenuEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       ...draft,
       worldTitle: game.world.title,
       fades: Object.entries(FADES).map(([value, label]) => ({ value, label, selected: value === draft.fade })),
+      washes: Object.entries(WASHES).map(([value, label]) => ({ value, label, selected: value === draft.wash })),
       playlists: game.playlists.contents.map(({ id, name }) => ({ id, name, selected: id === draft.playlist })),
       offerStarter: !game.playlists.some((playlist) => playlist.flags[ID]?.starter),
       starterSelected: draft.playlist === STARTER,
@@ -48,6 +49,43 @@ export class MenuEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       })),
       buttons: [{ type: "submit", icon: "fa-solid fa-floppy-disk", label: "SESSION_BOOKENDS.Editor.Save" }]
     };
+  }
+
+  async _onRender(context, options) {
+    await super._onRender(context, options);
+    const picker = this.element.querySelector(".session-bookends-wash-picker");
+    const { washX, washY } = this.element.elements;
+    const place = (x, y) => {
+      washX.value = Math.round(Math.clamp(x, 0, 100));
+      washY.value = Math.round(Math.clamp(y, 0, 100));
+      this.#showWash();
+    };
+    picker.addEventListener("click", (event) => {
+      const box = picker.getBoundingClientRect();
+      place(((event.clientX - box.left) / box.width) * 100, ((event.clientY - box.top) / box.height) * 100);
+    });
+    picker.addEventListener("keydown", (event) => {
+      const step = { ArrowLeft: [-5, 0], ArrowRight: [5, 0], ArrowUp: [0, -5], ArrowDown: [0, 5] }[event.key];
+      if (!step) return;
+      event.preventDefault();
+      event.stopPropagation();
+      place(Number(washX.value) + step[0], Number(washY.value) + step[1]);
+    });
+    for (const name of ["image", "background"]) {
+      this.element.querySelector(`[name="${name}"]`).addEventListener("change", () => this.#showWash());
+    }
+    this.#showWash();
+  }
+
+  /** Match the preview of the wash to what is in the form. */
+  #showWash() {
+    const { image, background, washX, washY } = new foundry.applications.ux.FormDataExtended(this.element).object;
+    const box = this.element.querySelector(".session-bookends-wash-choice");
+    box.classList.toggle("session-bookends-no-picture", !image);
+    if (image) box.querySelectorAll("img").forEach((img) => img.setAttribute("src", image));
+    box.style.setProperty(`--${ID}-background`, background);
+    box.style.setProperty(`--${ID}-wash-x`, `${washX}%`);
+    box.style.setProperty(`--${ID}-wash-y`, `${washY}%`);
   }
 
   /** Keep what has been typed so far when the list of entries changes. */
@@ -78,8 +116,9 @@ export class MenuEditor extends HandlebarsApplicationMixin(ApplicationV2) {
   static async #onSave(event, form, formData) {
     const menu = readFields(formData);
     if (menu.playlist === STARTER) menu.playlist = (await createStarterPlaylist()).id;
+    const newMusic = menu.playlist !== getMenu().playlist;
     await game.settings.set(ID, "menu", menu);
-    Hooks.callAll(`${ID}.menuSaved`);
+    Hooks.callAll(`${ID}.menuSaved`, newMusic);
   }
 }
 

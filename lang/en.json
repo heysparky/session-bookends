@@ -2,7 +2,8 @@
   "SESSION_BOOKENDS": {
     "OpenMenu": "Open the main menu",
     "Menu": {
-      "Leave": "Enter the game",
+      "Enter": "Enter the game",
+      "Return": "Return to game",
       "Edit": "Edit menu",
       "PlayMusic": "Play music",
       "StopMusic": "Stop music"
@@ -22,6 +23,10 @@
       "Mist": "Mist",
       "Soft": "Soft fade",
       "Clean": "Clean edge"
+    },
+    "Wash": {
+      "Picture": "Blurred from the picture",
+      "Plain": "Plain colour"
     },
     "Target": {
       "BuiltIn": "Foundry",
@@ -52,15 +57,18 @@
       "MenuTitle": "Title",
       "Subtitle": "Line under the title",
       "Picture": "Picture",
-      "PictureHint": "Any JPG, PNG or WebP. It is cropped to fill the left side of the screen, and the module fades the edge for you.",
+      "PictureHint": "Any JPG, PNG or WebP. It is cropped to fit the left side of the screen, and the module fades the edge for you.",
       "Fade": "Edge of the picture",
-      "Background": "Background colour",
+      "Wash": "Behind the words",
+      "WashHint": "Click the part of the picture to blur. The result is shown beside it.",
+      "WashSpot": "Part of the picture to blur. Click it or use the arrow keys.",
+      "Background": "Shade colour",
       "Text": "Text colour",
       "Accent": "Highlight colour",
       "Music": "Music",
       "Playlist": "Playlist",
       "NoMusic": "No music",
-      "PlaylistHint": "Everyone hears it. It starts when the GM opens the menu, unless other music is already playing, and carries on until you stop it.",
+      "PlaylistHint": "Everyone hears it. It starts when the GM first opens the menu, never over other music, and carries on until you stop it.",
       "Entries": "Menu entries",
       "EntriesHint": "Leave a name empty to use the name of what it opens. Players only see an entry if they have permission to see what it opens.",
       "EntryName": "Name on the menu",
