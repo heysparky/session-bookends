@@ -48,7 +48,6 @@ export class JournalBook extends HandlebarsApplicationMixin(ApplicationV2) {
       turn: JournalBook.#onTurn,
       list: JournalBook.#onList,
       edit: JournalBook.#onEdit,
-      readCloser: JournalBook.#onReadCloser,
       closeBook: JournalBook.#onClose
     }
   };
@@ -72,9 +71,6 @@ export class JournalBook extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /** The chapter last chosen by its ribbon, while it is still on show. */
   #chosen = null;
-
-  /** Whether the book fills the window. Kept for the next book this user opens. */
-  #reading = false;
 
   #resize = new ResizeObserver(() => this.#show());
 
@@ -103,21 +99,16 @@ export class JournalBook extends HandlebarsApplicationMixin(ApplicationV2) {
     const journal = found && isInBook(found) ? found : null;
     if (!journal) {
       this.#journalId = null;
-      return { journals: campaignJournals().filter(canOpen).map(({ id, name }) => ({ id, name })), closerLabel: this.#closerLabel };
+      return { journals: campaignJournals().filter(canOpen).map(({ id, name }) => ({ id, name })) };
     }
     const chapters = await Promise.all(readablePages(journal).map(prepareChapter));
     return {
       journal: { name: journal.name, canEdit: journal.isOwner },
       hasList: campaignJournals().filter(canOpen).length > 1,
       chapters,
-      closerLabel: this.#closerLabel,
       ribbons: chapters.length > 1 && chapters.length <= MAX_RIBBONS,
       contents: chapters.length > MAX_RIBBONS
     };
-  }
-
-  get #closerLabel() {
-    return this.#reading ? "SESSION_BOOKENDS.Book.StepBack" : "SESSION_BOOKENDS.Book.ReadCloser";
   }
 
   async _onFirstRender(context, options) {
@@ -142,7 +133,6 @@ export class JournalBook extends HandlebarsApplicationMixin(ApplicationV2) {
   async _onRender(context, options) {
     await super._onRender(context, options);
     this.element.setAttribute("aria-label", context.journal?.name ?? game.i18n.localize("SESSION_BOOKENDS.Target.Journal"));
-    this.element.classList.toggle(`${ID}-reading`, this.#reading);
     for (const img of this.element.querySelectorAll(`.${ID}-book-text img`)) {
       if (img.closest("a, button")) continue;
       img.tabIndex = 0;
@@ -233,20 +223,11 @@ export class JournalBook extends HandlebarsApplicationMixin(ApplicationV2) {
     this.#show();
   }
 
-  /** Fill the window with the book or put it back beside the menu, at the same words. */
-  #readCloser(reading) {
-    const place = [...this.#text.querySelectorAll("article *, section *")].find((element) => this.#spreadOf(element) >= this.#spread);
-    this.#reading = reading;
-    this.element.classList.toggle(`${ID}-reading`, reading);
-    this.element.querySelector("[data-action='readCloser']").textContent = game.i18n.localize(this.#closerLabel);
-    this.#show(place ? this.#spreadOf(place) : 0);
-  }
-
   #onKeyDown(event) {
     // Keep key presses from moving tokens or the map hidden behind the book.
     event.stopPropagation();
     const pairs = { ArrowLeft: -1, PageUp: -1, ArrowRight: 1, PageDown: 1 }[event.key];
-    if (event.key === "Escape") this.#reading ? this.#readCloser(false) : this.close();
+    if (event.key === "Escape") this.close();
     else if (pairs) this.#turnBy(pairs);
     else if (["Enter", " "].includes(event.key) && event.target.matches("img[role='button']")) this.#onClick(event);
     else return;
@@ -295,10 +276,6 @@ export class JournalBook extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static #onEdit() {
     game.journal.get(this.#journalId)?.sheet.render(true);
-  }
-
-  static #onReadCloser() {
-    this.#readCloser(!this.#reading);
   }
 
   static #onClose() {
