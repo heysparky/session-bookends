@@ -12,22 +12,22 @@
       "Editor": {
         "Name": "Main menu",
         "Label": "Edit menu",
-        "Hint": "Choose the menu's picture, colours, music and entries."
+        "Hint": "Choose the menu's picture, colors, music and entries."
       },
       "OpenOnLogin": {
         "Name": "Open the menu at login",
         "Hint": "Everyone sees the menu when they log in or refresh. If this is off, open it with the book button in the token tools, or with Shift+M."
       },
       "SheetColor": {
-        "Name": "D&D character sheet colour",
+        "Name": "D&D character sheet color",
         "Hint": "Replaces the red on the character sheets you open. Only you see your choice.",
         "System": "D&D red",
-        "Player": "Player colour",
-        "Custom": "My own colour"
+        "Player": "Player color",
+        "Custom": "My own color"
       },
       "SheetCustomColor": {
-        "Name": "My own sheet colour",
-        "Hint": "Used when the setting above is on \"My own colour\"."
+        "Name": "My own sheet color",
+        "Hint": "Used when the setting above is on \"My own color\"."
       }
     },
     "Fade": {
@@ -37,7 +37,7 @@
     },
     "Wash": {
       "Picture": "Blurred from the picture",
-      "Plain": "Plain colour"
+      "Plain": "Plain color"
     },
     "Target": {
       "BuiltIn": "Foundry",
@@ -91,7 +91,7 @@
       "Title": "Edit the main menu",
       "Tab": {
         "look": "Title Screen",
-        "colors": "Colours",
+        "colors": "Colors",
         "entries": "Entries",
         "characters": "Characters",
         "journals": "Journals",
@@ -114,9 +114,9 @@
       "Wash": "Behind the words",
       "WashHint": "Click the part of the picture to blur. The result is shown beside it.",
       "WashSpot": "Part of the picture to blur. Click it or use the arrow keys.",
-      "Background": "Shade colour",
-      "Text": "Text colour",
-      "Accent": "Highlight colour",
+      "Background": "Shade color",
+      "Text": "Text color",
+      "Accent": "Highlight color",
       "Playlist": "Playlist",
       "NoMusic": "No music",
       "PlaylistHint": "Everyone hears it. It starts when the GM first opens the menu, never over other music, and carries on until you stop it.",

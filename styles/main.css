@@ -40,7 +40,7 @@
   animation: session-bookends-appear 1.2s ease-out;
 }
 
-/* Colours from one spot in the picture, blurred until nothing can be made out. */
+/* Colors from one spot in the picture, blurred until nothing can be made out. */
 .session-bookends-wash {
   position: relative;
   overflow: hidden;
@@ -128,7 +128,7 @@
   text-align: center;
 }
 
-/* Auto margins centre the content, but let it scroll from the top when it is too tall. */
+/* Auto margins center the content, but let it scroll from the top when it is too tall. */
 .session-bookends-menu .session-bookends-panel > :first-child {
   margin-top: auto;
 }
@@ -466,7 +466,7 @@ body:has(> .session-bookends-journal) .session-bookends-menu :is(.session-booken
   background: none;
 }
 
-/* Without a pointer to bring one to life, all of them are in colour. */
+/* Without a pointer to bring one to life, all of them are in color. */
 @media (hover: none) {
   .session-bookends-menu .session-bookends-strip {
     filter: none;
@@ -1008,7 +1008,7 @@ body:has(> .session-bookends-journal) .session-bookends-menu .session-bookends-g
   }
 }
 
-/* The D&D character sheet in the colour its user chose (scripts/sheet-color.js). */
+/* The D&D character sheet in the color its user chose (scripts/sheet-color.js). */
 .dnd5e2.sheet.actor.character.session-bookends-sheet-color {
   --dnd5e-color-hd-1: oklch(from var(--session-bookends-sheet-color) 0.28 min(c, 0.05) h);
   --dnd5e-color-hd-2: oklch(from var(--session-bookends-sheet-color) 0.38 min(c, 0.12) h);
@@ -1026,7 +1026,7 @@ body:has(> .session-bookends-journal) .session-bookends-menu .session-bookends-g
     --dnd5e-card-header-1: oklch(from var(--session-bookends-sheet-color) 0.28 min(c, 0.065) h);
     --dnd5e-card-header-2: oklch(from var(--session-bookends-sheet-color) 0.24 min(c, 0.03) h);
 
-    /* The red in the picture has a lightness of about 0.35, so this brings it to the colour's own. */
+    /* The red in the picture has a lightness of about 0.35, so this brings it to the color's own. */
     .window-content::before {
       background-color: var(--session-bookends-sheet-color);
       background-blend-mode: luminosity;

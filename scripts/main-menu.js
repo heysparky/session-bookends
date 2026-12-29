@@ -157,7 +157,7 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
     if (document.activeElement === document.body) this.element.focus();
   }
 
-  /** Foundry's closing animation shrinks a window towards its title bar. Without one, that flashes at the top of the screen. */
+  /** Foundry's closing animation shrinks a window toward its title bar. Without one, that flashes at the top of the screen. */
   close(options = {}) {
     return super.close({ ...options, animate: false });
   }
