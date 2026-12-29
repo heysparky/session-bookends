@@ -1,4 +1,5 @@
 import { ID } from "./constants.js";
+import { claim, release } from "./claim.js";
 import { getMenu } from "./menu-data.js";
 import { describeMenu, findTarget } from "./targets.js";
 import { JournalView } from "./journal-view.js";
@@ -28,6 +29,8 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
     actions: {
       openEntry: MainMenu.#onOpenEntry,
       openCharacter: MainMenu.#onOpenCharacter,
+      claimCharacter: MainMenu.#onClaimCharacter,
+      releaseCharacter: MainMenu.#onReleaseCharacter,
       pickOwnCharacter: MainMenu.#onPickOwnCharacter,
       chooseParty: MainMenu.#onChooseParty,
       closeParty: MainMenu.#onCloseParty,
@@ -196,6 +199,17 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
   static async #onOpenCharacter(event, button) {
     await interfaceReady;
     await game.actors.get(button.dataset.id)?.sheet.render(true);
+  }
+
+  static async #onClaimCharacter(event, button) {
+    await interfaceReady;
+    const actor = game.actors.get(button.dataset.id);
+    if (actor) await claim(actor);
+  }
+
+  static async #onReleaseCharacter() {
+    await interfaceReady;
+    await release();
   }
 
   /** A player without a character chooses or creates one from the party's page. */

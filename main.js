@@ -1,4 +1,5 @@
 import { ID, CHARGEN } from "./scripts/constants.js";
+import { answerClaims } from "./scripts/claim.js";
 import { MenuData } from "./scripts/menu-data.js";
 import { MainMenu } from "./scripts/main-menu.js";
 import { MenuEditor } from "./scripts/menu-editor.js";
@@ -104,7 +105,7 @@ Hooks.on("updateUser", (user, changes) => {
   // Improved Chargen notes there when a player's new character is waiting for a GM.
   const chargenChanged = !!changes.flags?.[CHARGEN];
   // Anyone's character can be on the party's page.
-  if ("character" in changes || "role" in changes || (user.isSelf && chargenChanged)) MainMenu.refresh();
+  if ("character" in changes || "role" in changes || (user.isSelf && (chargenChanged || changes.flags?.[ID]))) MainMenu.refresh();
 });
 Hooks.on("deleteUser", () => MainMenu.refresh());
 
@@ -125,6 +126,13 @@ for (const change of ["create", "update"]) {
     MainMenu.refresh();
   });
 }
+
+// Players ask for a character through their own user, which waits there for a GM.
+Hooks.once("ready", answerClaims);
+Hooks.on("updateUser", (user, changes) => {
+  if (changes.flags?.[ID]) answerClaims();
+});
+Hooks.on("userConnected", answerClaims);
 
 Hooks.on("updatePlaylist", () => MainMenu.refresh());
 Hooks.on("deletePlaylist", () => MainMenu.refresh());

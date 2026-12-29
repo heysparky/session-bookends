@@ -61,6 +61,17 @@
       "Choose": "Choose who is here",
       "Close": "Back to the picture"
     },
+    "Claim": {
+      "Any": "Claim a character",
+      "Claim": "Claim this character",
+      "Question": "Do you want to play {name}? You can release them again later.",
+      "Look": "Open the sheet",
+      "Waiting": "Waiting for your GM",
+      "Release": "Release your character",
+      "ReleaseTitle": "Release your character?",
+      "ReleaseQuestion": "{name} will be free for another player to claim. Your journal is kept, and only your GM can read it. You get it back if you claim {name} again.",
+      "Keep": "Keep playing"
+    },
     "Personal": {
       "Name": "{name}'s journal",
       "Notes": "Notes",
