@@ -416,7 +416,6 @@
   background: url("../assets/book-cover.webp") 0 0 / 100% 100% no-repeat;
   filter: drop-shadow(0 1.2rem 2rem rgb(0 0 0 / 75%));
   transform: perspective(2200px) rotateX(8deg) rotateZ(-3deg);
-  transition: transform 0.4s ease-out;
 }
 
 /* Both sides are the same sheet of paper, turned round. Isolated so ink only blends with it. */
@@ -903,37 +902,6 @@ body:has(> .session-bookends-book) .session-bookends-menu[data-session-bookends-
   }
 }
 
-/* Reading closer: the book lies straight, fills the window and holds about twice as much. */
-.session-bookends-book.session-bookends-reading {
-  --session-bookends-book-width: min(96vw, (100vh - 9.75rem) * 1.6);
-  --session-bookends-book-type: calc(var(--session-bookends-book-width) / 84);
-  inset: 0;
-  pointer-events: auto;
-  background: rgb(8 5 5 / 82%);
-}
-
-.session-bookends-book.session-bookends-reading .session-bookends-book-layout {
-  gap: 3.9rem;
-}
-
-.session-bookends-book.session-bookends-reading .session-bookends-book-cover {
-  aspect-ratio: 1.6;
-  transform: none;
-}
-
-.session-bookends-book.session-bookends-reading .session-bookends-book-viewport {
-  inset: 5.5% 5% 7%;
-}
-
-.session-bookends-book.session-bookends-reading .session-bookends-book-viewport::before,
-.session-bookends-book.session-bookends-reading .session-bookends-book-viewport::after {
-  display: none;
-}
-
-.session-bookends-book.session-bookends-reading .session-bookends-book-text {
-  margin: 0;
-}
-
 /* Narrow windows: the book covers the menu, and shows one page at a time. */
 @media (max-width: 800px) {
   .session-bookends-book {
@@ -952,8 +920,7 @@ body:has(> .session-bookends-book) .session-bookends-menu[data-session-bookends-
 
   .session-bookends-book .session-bookends-book-pages::before,
   .session-bookends-book .session-bookends-book-viewport::before,
-  .session-bookends-book .session-bookends-book-viewport::after,
-  .session-bookends-book [data-action="readCloser"] {
+  .session-bookends-book .session-bookends-book-viewport::after {
     display: none;
   }
 
