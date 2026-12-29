@@ -457,12 +457,24 @@ body:has(> .session-bookends-journal) .session-bookends-menu :is(.session-booken
   background: linear-gradient(transparent, rgb(0 0 0 / 75%) 4rem);
 }
 
-.session-bookends-menu .session-bookends-party-choose {
+/* What the user can do here, side by side after the close button. What does not fit goes to the next line. */
+.session-bookends-menu .session-bookends-party-bar {
   position: absolute;
-  top: 0.75rem;
-  left: 3.75rem;
+  inset: 0.75rem 10% auto 3.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.5rem;
   font-size: 1.1rem;
   text-shadow: 0 0 4px #000, 0 0 10px #000;
+  /* Only the words can be clicked, so the strips between and below them still can too. */
+  pointer-events: none;
+}
+
+.session-bookends-menu .session-bookends-party-bar button {
+  font-size: inherit;
+  text-shadow: inherit;
+  pointer-events: auto;
 }
 
 :is(.session-bookends-menu, .session-bookends-journal) .session-bookends-party-close {
@@ -475,22 +487,6 @@ body:has(> .session-bookends-journal) .session-bookends-menu :is(.session-booken
   text-shadow: 0 0 4px #000, 0 0 10px #000;
 }
 
-/* For a player without a character. It lies over the top of the strips, away from faces and names. */
-.session-bookends-menu .session-bookends-party-prompt {
-  position: absolute;
-  inset: 0 0 auto;
-  padding: 0.75rem 4rem 3rem;
-  background: linear-gradient(rgb(0 0 0 / 80%) 40%, transparent);
-  font-size: clamp(1.2rem, 1.7vw, 1.7rem);
-  text-align: center;
-  /* Only the words can be clicked, so the strips behind the shade still can too. */
-  pointer-events: none;
-}
-
-.session-bookends-menu .session-bookends-party-prompt button {
-  pointer-events: auto;
-}
-
 .session-bookends-menu .session-bookends-party-prompt p {
   margin: 0;
   padding: 0.5rem 1rem;
@@ -498,11 +494,10 @@ body:has(> .session-bookends-journal) .session-bookends-menu :is(.session-booken
 }
 
 /* With nobody else on the page, it is in the middle. */
-.session-bookends-menu .session-bookends-party-prompt-alone {
+.session-bookends-menu .session-bookends-party-bar:has(.session-bookends-party-prompt-alone) {
   inset: 0;
-  display: grid;
-  place-content: center;
-  background: none;
+  justify-content: center;
+  font-size: clamp(1.2rem, 1.7vw, 1.7rem);
 }
 
 /* Without a pointer to bring one to life, all of them are in color. */
