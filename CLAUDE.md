@@ -29,6 +29,7 @@ Session Bookends (`session-bookends`) is a Foundry VTT V14 module. So far it has
 - Only personal journals and those listed in the menu setting's `journals` open there. All others open in Foundry's own window, from the menu and from links in a journal.
 - The journal view shows text and image pages itself. Other kinds get a button that opens Foundry's own view.
 - Music is a Foundry playlist. Only the active GM starts it, at the start of a session, and never over music that is already playing. Coming back to the menu mid-game starts nothing. Choosing the bundled track in the editor creates a playlist for it, flagged `starter`.
+- `scripts/sheet-color.js` recolours the D&D system's character sheet, for each user's own choice. It puts a class and the colour on the sheet's window, and `styles/main.css` does the rest by overriding the system's own colour variables. The banner keeps the system's picture and takes only its hue from the colour, by blending. Headers keep the lightness of the system's reds, so white text stays readable on any colour. Reds that carry a meaning, such as failed death saves, stay red.
 
 ## Working here
 

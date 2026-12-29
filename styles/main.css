@@ -1007,3 +1007,42 @@ body:has(> .session-bookends-journal) .session-bookends-menu .session-bookends-g
     transition: none !important;
   }
 }
+
+/* The D&D character sheet in the colour its user chose (scripts/sheet-color.js). */
+.dnd5e2.sheet.actor.character.session-bookends-sheet-color {
+  --dnd5e-color-hd-1: oklch(from var(--session-bookends-sheet-color) 0.28 min(c, 0.05) h);
+  --dnd5e-color-hd-2: oklch(from var(--session-bookends-sheet-color) 0.38 min(c, 0.12) h);
+  --dnd5e-color-hd-3: oklch(from var(--session-bookends-sheet-color) 0.27 min(c, 0.11) h);
+
+  .xp-bar::after {
+    background: var(--session-bookends-sheet-color);
+  }
+}
+
+/* The system's own way of telling a sheet's theme. */
+@scope (.theme-dark) to (.themed) {
+  .dnd5e2.sheet.actor.character.session-bookends-sheet-color,
+  :scope.dnd5e2.sheet.actor.character.session-bookends-sheet-color {
+    --dnd5e-card-header-1: oklch(from var(--session-bookends-sheet-color) 0.28 min(c, 0.065) h);
+    --dnd5e-card-header-2: oklch(from var(--session-bookends-sheet-color) 0.24 min(c, 0.03) h);
+
+    /* The red in the picture has a lightness of about 0.35, so this brings it to the colour's own. */
+    .window-content::before {
+      background-color: var(--session-bookends-sheet-color);
+      background-blend-mode: luminosity;
+      filter: brightness(max(0.6, var(--session-bookends-sheet-color-light) / 0.35));
+    }
+  }
+}
+
+@scope (.theme-light) to (.themed) {
+  .dnd5e2.sheet.actor.character.session-bookends-sheet-color,
+  :scope.dnd5e2.sheet.actor.character.session-bookends-sheet-color {
+    --dnd5e-attribute-color: var(--dnd5e-color-hd-1);
+
+    .sheet-header {
+      background-color: var(--dnd5e-color-hd-2);
+      background-blend-mode: luminosity;
+    }
+  }
+}
