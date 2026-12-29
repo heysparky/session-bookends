@@ -88,6 +88,11 @@ for (const type of ["JournalEntry", "JournalEntryPage"]) {
 for (const change of ["create", "update", "delete"]) {
   Hooks.on(`${change}JournalEntryPage`, () => MainMenu.refresh());
 }
+// An opinion page shows the character's portrait.
+Hooks.on("updateActor", (actor, changes) => {
+  if ("img" in changes) JournalView.refresh();
+});
+Hooks.on("deleteActor", () => JournalView.refresh());
 // The party's page follows who is in the party.
 Hooks.on("updateActor", (actor, changes) => {
   if (actor.type === "group" && changes.system?.members) MainMenu.refresh();
