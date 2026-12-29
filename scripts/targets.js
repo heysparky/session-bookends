@@ -1,4 +1,4 @@
-import { JournalBook, belongsInBook, campaignJournals, canOpen } from "./journal-book.js";
+import { JournalView, belongsInView, campaignJournals, canOpen } from "./journal-view.js";
 import { ownCharacterTarget } from "./own-character.js";
 import { hasPartyPage } from "./party.js";
 import { ownJournal } from "./personal-journal.js";
@@ -7,7 +7,7 @@ import { ownJournal } from "./personal-journal.js";
  * What a menu entry can open. A target is one of the keys below, or the UUID of
  * a journal, actor or scene. Everything here already exists in Foundry, and
  * Foundry's own permissions decide who can see it. Campaign
- * and personal journals open in the book.
+ * and personal journals open beside the menu.
  */
 const BUILT_IN = {
   character: { label: "SESSION_BOOKENDS.Target.OwnCharacter", find: ownCharacterTarget },
@@ -23,19 +23,19 @@ function partyTarget() {
   return { name, open: (menu) => menu.toggleParty() };
 }
 
-/** The book, or Foundry's own list while the GM has not chosen any campaign journals. */
+/** The campaign journals, or Foundry's own list while the GM has not chosen any campaign journals. */
 function journalTarget() {
   const name = game.i18n.localize("SESSION_BOOKENDS.Target.Journal");
   const journals = campaignJournals();
   if (!journals.length) return { name, open: () => ui.journal.renderPopout() };
-  return journals.some(canOpen) ? { name, open: () => JournalBook.open() } : null;
+  return journals.some(canOpen) ? { name, open: () => JournalView.open() } : null;
 }
 
 /** The player's personal journal. It is left out until they have one. */
 function ownJournalTarget() {
   if (game.user.isGM) return { status: game.i18n.localize("SESSION_BOOKENDS.Personal.PlayersOnly") };
   const journal = ownJournal();
-  return journal && { name: game.i18n.localize("SESSION_BOOKENDS.Target.OwnJournal"), open: () => JournalBook.open(journal.id) };
+  return journal && { name: game.i18n.localize("SESSION_BOOKENDS.Target.OwnJournal"), open: () => JournalView.open(journal.id) };
 }
 
 /**
@@ -48,8 +48,8 @@ export function findTarget(target) {
   if (builtIn) return builtIn.find();
   const doc = target ? fromUuidSync(target) : null;
   if (!doc || !(doc.visible ?? doc.testUserPermission(game.user, "LIMITED"))) return null;
-  if (doc.documentName === "JournalEntry" && belongsInBook(doc)) {
-    return canOpen(doc) ? { name: doc.name, open: () => JournalBook.open(doc.id) } : null;
+  if (doc.documentName === "JournalEntry" && belongsInView(doc)) {
+    return canOpen(doc) ? { name: doc.name, open: () => JournalView.open(doc.id) } : null;
   }
   const isScene = doc.documentName === "Scene";
   return {

@@ -79,7 +79,7 @@
 }
 
 /* Every edge style fades inside the picture, so none of it reaches the menu side. */
-.session-bookends-menu .session-bookends-picture {
+:is(.session-bookends-menu, .session-bookends-journal) .session-bookends-picture {
   position: absolute;
   inset: 0 auto 0 0;
   width: var(--session-bookends-split);
@@ -88,7 +88,7 @@
 }
 
 /* Position and zoom share one spot, so the picture fills its place at any setting and on any screen. */
-.session-bookends-menu .session-bookends-picture img {
+:is(.session-bookends-menu, .session-bookends-journal) .session-bookends-picture img {
   display: block;
   width: 100%;
   height: 100%;
@@ -101,15 +101,15 @@
   transform-origin: var(--session-bookends-picture-x) var(--session-bookends-picture-y);
 }
 
-.session-bookends-menu .session-bookends-fade-mist {
+:is(.session-bookends-menu, .session-bookends-journal) .session-bookends-fade-mist {
   mask: url("../assets/mist-mask.webp") 0 0 / 107% 100% no-repeat;
 }
 
-.session-bookends-menu .session-bookends-fade-soft {
+:is(.session-bookends-menu, .session-bookends-journal) .session-bookends-fade-soft {
   mask-image: linear-gradient(to right, #000 62%, transparent);
 }
 
-.session-bookends-menu .session-bookends-fade-clean::after {
+:is(.session-bookends-menu, .session-bookends-journal) .session-bookends-fade-clean::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -150,7 +150,7 @@
 }
 
 /* Each line of a long title gets the whole gradient. */
-.session-bookends-menu h1 span {
+:is(.session-bookends-menu, .session-bookends-journal) h1 span {
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
   background: linear-gradient(
@@ -177,7 +177,7 @@
   width: 100%;
 }
 
-.session-bookends-menu button {
+:is(.session-bookends-menu, .session-bookends-journal) button {
   width: auto;
   height: auto;
   min-height: 2.75rem;
@@ -210,8 +210,8 @@
   opacity: 0.8;
 }
 
-.session-bookends-menu button:hover,
-.session-bookends-menu button:focus-visible {
+:is(.session-bookends-menu, .session-bookends-journal) button:hover,
+:is(.session-bookends-menu, .session-bookends-journal) button:focus-visible {
   color: color-mix(in srgb, var(--session-bookends-accent) 70%, #fff);
   background: none;
   box-shadow: none;
@@ -223,7 +223,7 @@
   opacity: 0.6;
 }
 
-.session-bookends-menu button:focus-visible {
+:is(.session-bookends-menu, .session-bookends-journal) button:focus-visible {
   outline: 1px dotted var(--session-bookends-accent);
 }
 
@@ -232,7 +232,7 @@
   font-style: italic;
 }
 
-.session-bookends-menu .session-bookends-gm {
+:is(.session-bookends-menu, .session-bookends-journal) .session-bookends-gm {
   position: absolute;
   top: 1rem;
   right: 1rem;
@@ -241,18 +241,15 @@
   font-size: 1.1rem;
 }
 
-/* The party's page, in the picture's place. While the book lies over it, the picture is back. */
+/* The party's page and the journal lie in the picture's place, so what is under them goes once they have faded in. */
 .session-bookends-menu .session-bookends-picture {
   transition: visibility 0s;
 }
 
-body:not(:has(> .session-bookends-book)) .session-bookends-shows-party .session-bookends-picture {
+.session-bookends-shows-party .session-bookends-picture,
+body:has(> .session-bookends-journal) .session-bookends-menu :is(.session-bookends-picture, .session-bookends-party) {
   visibility: hidden;
-  transition-delay: 0.5s;
-}
-
-body:has(> .session-bookends-book) .session-bookends-menu .session-bookends-party {
-  visibility: hidden;
+  transition: visibility 0s 0.5s;
 }
 
 .session-bookends-menu .session-bookends-party {
@@ -326,7 +323,7 @@ body:has(> .session-bookends-book) .session-bookends-menu .session-bookends-part
 }
 
 /* The first strip's lower corner is off the screen, so it gets a little more room. */
-.session-bookends-menu .session-bookends-strip:first-child:not(:only-child) {
+.session-bookends-menu .session-bookends-strip:first-child:not(:only-child, :hover, :focus-visible) {
   flex-grow: 1.4;
 }
 
@@ -393,7 +390,43 @@ body:has(> .session-bookends-book) .session-bookends-menu .session-bookends-part
   text-shadow: 0 1px 3px #000, 0 0 0.35em var(--session-bookends-accent), 0 0 1em var(--session-bookends-accent);
 }
 
-.session-bookends-menu .session-bookends-party-close {
+/* What the player wrote about someone. The strip opens wider to make room for it. */
+.session-bookends-menu .session-bookends-strip em {
+  display: none;
+  margin-top: 0.5rem;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 9;
+  color: var(--session-bookends-text);
+  font-size: 1.2rem;
+  line-height: 1.25;
+  text-wrap: pretty;
+  text-shadow: 0 1px 2px #000, 0 0 0.6em #000;
+  white-space: pre-line;
+}
+
+.session-bookends-menu .session-bookends-strip.session-bookends-strip:is(:hover, :focus):has(em) {
+  flex-grow: 2.4;
+}
+
+.session-bookends-menu .session-bookends-strip:is(:hover, :focus) em {
+  display: -webkit-box;
+  animation: session-bookends-appear 0.3s 0.15s ease-out backwards;
+}
+
+.session-bookends-menu .session-bookends-strip:is(:hover, :focus) span:has(em) {
+  background: linear-gradient(transparent, rgb(0 0 0 / 75%) 4rem);
+}
+
+.session-bookends-menu .session-bookends-party-choose {
+  position: absolute;
+  top: 0.75rem;
+  left: 3.75rem;
+  font-size: 1.1rem;
+  text-shadow: 0 0 4px #000, 0 0 10px #000;
+}
+
+:is(.session-bookends-menu, .session-bookends-journal) .session-bookends-party-close {
   position: absolute;
   top: 0.75rem;
   left: 0.75rem;
@@ -483,6 +516,7 @@ body:has(> .session-bookends-book) .session-bookends-menu .session-bookends-part
   .session-bookends-covered .session-bookends-gm,
   .session-bookends-menu .session-bookends-party.session-bookends-arriving,
   .session-bookends-menu .session-bookends-strip,
+  .session-bookends-menu .session-bookends-strip:is(:hover, :focus) em,
   .session-bookends-menu button {
     animation: none;
     transition: none;
@@ -584,7 +618,8 @@ body:has(> .session-bookends-book) .session-bookends-menu .session-bookends-part
   gap: 0.25rem;
 }
 
-.session-bookends-editor .tab:has([name="useParty"]:checked) .session-bookends-ticks {
+.session-bookends-editor .tab:has([name="useParty"]:checked) .session-bookends-ticks,
+.session-bookends-editor .tab:has([name="useParty"]:not(:checked)) .session-bookends-party-source {
   display: none;
 }
 
@@ -595,134 +630,140 @@ body:has(> .session-bookends-book) .session-bookends-menu .session-bookends-part
   align-items: center;
 }
 
-/* The open book, over the menu's picture. The menu stays usable beside it. */
-.session-bookends-book {
-  /* The height left over holds the ribbons, the buttons and the border around the menu. */
-  --session-bookends-book-width: min(55vw, (100vh - max(14rem, 7.1rem + 14.5vh)) * 1.36);
-  --session-bookends-book-type: calc(var(--session-bookends-book-width) / 58);
+/* A journal, in the picture's place. The menu stays usable beside it. */
+.session-bookends-journal {
+  --session-bookends-split: 63%;
+  --session-bookends-dark: color-mix(in srgb, var(--session-bookends-background) 55%, #000);
   position: fixed;
-  inset: 0 37% 0 3%;
+  inset: 0;
   z-index: calc(var(--z-index-window, 100) - 1) !important;
   pointer-events: none;
-  outline: none;
-  color: #2b1a10;
-  font: 400 max(0.95rem, var(--session-bookends-book-type)) / 1.42 "Session Bookends Fell", serif;
+  color: var(--session-bookends-text);
+  font-family: "Session Bookends Fell", serif;
   animation: session-bookends-appear 0.5s ease-out;
 }
 
-.session-bookends-book .session-bookends-book-layout {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4.6rem;
-}
-
-.session-bookends-book .session-bookends-book-cover,
-.session-bookends-book .session-bookends-book-controls {
+.session-bookends-journal .session-bookends-journal-stage {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--session-bookends-split);
+  container-type: size;
   pointer-events: auto;
 }
 
-.session-bookends-book .session-bookends-book-cover {
-  position: relative;
-  width: var(--session-bookends-book-width);
-  aspect-ratio: 1236 / 910;
-  background: url("../assets/book-cover.webp") 0 0 / 100% 100% no-repeat;
-  filter: drop-shadow(0 1.2rem 2rem rgb(0 0 0 / 75%));
-  transform: perspective(2200px) rotateX(8deg) rotateZ(-3deg);
+.session-bookends-journal .session-bookends-picture {
+  width: 100%;
+  background: var(--session-bookends-dark);
 }
 
-/* Both sides are the same sheet of paper, turned round. Isolated so ink only blends with it. */
-.session-bookends-book .session-bookends-book-pages {
+.session-bookends-journal .session-bookends-arriving {
+  animation: session-bookends-appear 0.4s ease-out;
+}
+
+/* The menu's own picture keeps the GM's framing. The others are in the middle. */
+.session-bookends-journal :is(.session-bookends-journal-wide, .session-bookends-journal-portrait, .session-bookends-journal-blurred) {
+  --session-bookends-picture-x: 50%;
+  --session-bookends-picture-y: 50%;
+  --session-bookends-picture-zoom: 1;
+}
+
+/* Dark behind the words and the names, clear on the left where the picture shows. */
+.session-bookends-journal .session-bookends-journal-shade {
+  --shade: color-mix(in srgb, var(--session-bookends-dark) 84%, transparent);
   position: absolute;
-  inset: 2.6% 2.4% 3%;
-  isolation: isolate;
-  perspective: 250vw;
+  inset: 0;
+  background:
+    linear-gradient(transparent 78%, color-mix(in srgb, var(--session-bookends-dark) 90%, transparent) 92%),
+    linear-gradient(to right, transparent 12%, var(--shade) 40% 75%, color-mix(in srgb, var(--session-bookends-dark) 56%, transparent));
 }
 
-/* A few sheets, each a slightly different size, so that their rough edges show as a stack. */
-.session-bookends-book .session-bookends-book-pages::before,
-.session-bookends-book .session-bookends-book-pages::after {
-  content: "";
+/* Tall pictures and portraits stand on the left and fade into the dark. Faces are near the top. */
+.session-bookends-journal .session-bookends-journal-portrait {
+  --session-bookends-picture-y: 20%;
+}
+
+.session-bookends-journal .session-bookends-journal-portrait img {
+  width: 66%;
+  mask: linear-gradient(to right, #000 55%, transparent 97%);
+}
+
+.session-bookends-journal .session-bookends-journal-portrait .session-bookends-journal-shade {
+  background:
+    linear-gradient(transparent 78%, color-mix(in srgb, var(--session-bookends-dark) 90%, transparent) 92%),
+    linear-gradient(to right, transparent 25%, color-mix(in srgb, var(--session-bookends-dark) 75%, transparent) 52%, transparent);
+}
+
+/* Behind an image page is the same image, too blurred to compete with it. */
+.session-bookends-journal .session-bookends-journal-blurred img {
+  filter: blur(1.4vw) brightness(0.45);
+  transform: scale(1.15);
+}
+
+.session-bookends-journal .session-bookends-journal-blurred .session-bookends-journal-shade {
+  background: linear-gradient(transparent 78%, color-mix(in srgb, var(--session-bookends-dark) 90%, transparent) 92%);
+}
+
+/* The part of the picture that no words lie on. Clicking it shows the whole picture. */
+.session-bookends-journal .session-bookends-journal-see {
   position: absolute;
-  z-index: -1;
-  inset: 0 0 0 50%;
-  background-image: url("../assets/book-page.webp"), url("../assets/book-page.webp"), url("../assets/book-page.webp"), url("../assets/book-page.webp");
-  background-position: 0 0, 0 100%, 0 40%, 0 70%;
-  background-size: 98% 98.6%, 98.9% 98.4%, 99.5% 98.2%, 100% 97.6%;
-  background-repeat: no-repeat;
+  inset: 0 auto 14cqh 0;
+  width: 33%;
+  cursor: zoom-in;
 }
 
-.session-bookends-book .session-bookends-book-pages::before {
-  inset: 0 50% 0 0;
-  transform: scale(-1);
-}
-
-/* Inked borders down the outer edges. */
-.session-bookends-book .session-bookends-book-viewport::before,
-.session-bookends-book .session-bookends-book-viewport::after {
-  content: "";
+/* The right edge stays clear of the picture's fading edge. */
+.session-bookends-journal .session-bookends-journal-text {
   position: absolute;
-  inset: 0 auto 0 0;
-  aspect-ratio: 105 / 750;
-  background: url("../assets/book-border.webp") 0 0 / 100% 100%;
-  mask: linear-gradient(to right, #000 60%, transparent);
-  opacity: 0.6;
-}
-
-.session-bookends-book .session-bookends-book-viewport::after {
-  inset: 0 0 0 auto;
-  transform: scaleX(-1);
-}
-
-/* Multiplying puts words and pictures into the paper, like ink, instead of on top of it. */
-.session-bookends-book .session-bookends-book-viewport {
-  position: absolute;
-  inset: 7.5% 5% 9%;
-  overflow: hidden;
-  mix-blend-mode: multiply;
-}
-
-.session-bookends-book .session-bookends-book-text {
-  position: relative;
-  height: 100%;
-  margin: 0 9.5%;
-  columns: 2;
-  column-gap: calc(var(--session-bookends-book-width) * 0.085);
-  column-fill: auto;
+  inset: 4cqh 21cqw 12cqh 34.5cqw;
+  padding: 2.5cqh 0.75rem 9cqh 0;
+  overflow: hidden auto;
+  outline: none;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--session-bookends-accent) 55%, transparent) transparent;
+  font-size: clamp(1.05rem, min(1.9cqw, 2.3cqh), 3rem);
+  line-height: 1.45;
   overflow-wrap: break-word;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 80%);
+  mask: linear-gradient(transparent, #000 2.5cqh, #000 calc(100% - 9cqh), transparent);
 }
 
-.session-bookends-book article:not(:first-child) {
-  break-before: column;
+.session-bookends-journal-portrait ~ .session-bookends-journal-text {
+  left: 44cqw;
+  right: 19cqw;
 }
 
-.session-bookends-book :is(h1, h2, h3, h4, h5, h6) {
+.session-bookends-journal .session-bookends-journal-text :is(h1, h2, h3, h4, h5, h6) {
   margin: 0.9em 0 0.3em;
   padding: 0;
   border: none;
-  color: #4a160e;
-  font: 400 1.3em / 1.15 "Session Bookends Fell", serif;
-  text-shadow: none;
-  break-after: avoid;
+  color: color-mix(in srgb, var(--session-bookends-accent) 50%, #fff);
+  font: 400 1.15em / 1.2 "Session Bookends Fell", serif;
+  text-shadow: 0 1px 3px #000;
 }
 
-.session-bookends-book h1 {
+.session-bookends-journal .session-bookends-journal-text h1 {
   margin-top: 0;
-  font-size: 2.1em;
+  color: inherit;
+  font-size: 2.4em;
+  line-height: 1.1;
   text-wrap: balance;
+  text-shadow: none;
+  filter: drop-shadow(0 0 0.35em color-mix(in srgb, var(--session-bookends-accent) 45%, transparent));
 }
 
-.session-bookends-book h2 {
-  font-size: 1.55em;
+.session-bookends-journal .session-bookends-journal-text h2 {
+  font-size: 1.35em;
 }
 
-.session-bookends-book .session-bookends-book-text p {
+.session-bookends-journal .session-bookends-journal-text p {
   margin: 0 0 0.65em;
 }
 
-.session-bookends-book blockquote {
+.session-bookends-journal .session-bookends-journal-text :is(ul, ol) {
+  margin: 0 0 0.65em;
+}
+
+.session-bookends-journal blockquote {
   margin: 1em 1.2em;
   padding: 0;
   border: none;
@@ -731,430 +772,237 @@ body:has(> .session-bookends-book) .session-bookends-menu .session-bookends-part
   font-style: italic;
 }
 
-.session-bookends-book table {
+.session-bookends-journal table {
+  border: none;
   color: inherit;
   background: none;
-  border: none;
 }
 
-.session-bookends-book :is(thead, th, tr, tr:nth-child(even)) {
+.session-bookends-journal :is(thead, th, tr, tr:nth-child(even)) {
   color: inherit;
   background: none;
   text-shadow: none;
 }
 
-.session-bookends-book :is(th, td) {
+.session-bookends-journal :is(th, td) {
   padding: 0.2em 0.8em 0.2em 0;
-  text-align: start;
   border: none;
-  border-bottom: 1px solid #8a6c4c;
+  border-bottom: 1px solid color-mix(in srgb, var(--session-bookends-accent) 45%, transparent);
+  text-align: start;
 }
 
-.session-bookends-book :is(figure, table, blockquote, li) {
-  break-inside: avoid;
-}
-
-.session-bookends-book figure {
+.session-bookends-journal figure {
   margin: 0 0 1em;
-  text-align: center;
 }
 
-.session-bookends-book figcaption {
+.session-bookends-journal figcaption {
   color: inherit;
   font-style: italic;
 }
 
-/* Brown ink, with edges that sink into the paper. */
-.session-bookends-book .session-bookends-book-text img {
+.session-bookends-journal .session-bookends-journal-text img {
   max-width: 100%;
-  max-height: calc(var(--session-bookends-book-width) * 0.48);
+  max-height: 60cqh;
   border: none;
-  filter: grayscale(1) sepia(0.55) contrast(0.85) brightness(1.4);
-  mask:
-    linear-gradient(to right, transparent, #000 7%, #000 93%, transparent),
-    linear-gradient(transparent, #000 7%, #000 93%, transparent);
-  mask-composite: intersect;
 }
 
-.session-bookends-book figure img {
-  transform: rotate(-1.3deg);
-}
-
-.session-bookends-book img[role="button"] {
+.session-bookends-journal img[role="button"] {
   cursor: zoom-in;
 }
 
-.session-bookends-book a,
-.session-bookends-book a.content-link {
+.session-bookends-journal img[role="button"]:focus-visible {
+  outline: 1px dotted var(--session-bookends-accent);
+}
+
+/* An image page has the whole width, and shows all of its image. */
+.session-bookends-journal .session-bookends-journal-image {
+  left: 8cqw;
+  right: 18cqw;
+  padding-inline: 2cqw;
+  text-align: center;
+}
+
+.session-bookends-journal .session-bookends-journal-text.session-bookends-journal-image img {
+  max-height: 66cqh;
+  box-shadow: 0 0.3rem 1rem #000;
+}
+
+.session-bookends-journal a,
+.session-bookends-journal a.content-link {
   padding: 0;
   border: none;
-  color: #7a1f12;
+  color: color-mix(in srgb, var(--session-bookends-accent) 70%, #fff);
   background: none;
   text-decoration: underline dotted 1px;
   text-underline-offset: 0.15em;
 }
 
-.session-bookends-book a.content-link i {
+.session-bookends-journal a:is(:hover, :focus-visible) {
+  color: color-mix(in srgb, var(--session-bookends-accent) 35%, #fff);
+  text-shadow: 0 0 0.35em var(--session-bookends-accent);
+}
+
+.session-bookends-journal a.content-link i {
   display: none;
 }
 
-.session-bookends-book section.secret {
+.session-bookends-journal section.secret {
   padding: 0 0 0 0.8em;
   border: none;
-  border-left: 2px solid #7a1f12;
+  border-left: 2px solid var(--session-bookends-accent);
   background: none;
 }
 
-.session-bookends-book ul:has(> li > button) {
-  margin: 0 0 1em;
+.session-bookends-journal .session-bookends-journal-text .session-bookends-journal-list {
+  margin: 0;
   padding: 0;
+  font-size: 1.1em;
   list-style: none;
 }
 
-.session-bookends-book button {
-  width: auto;
-  height: auto;
-  min-height: 0;
-  border: none;
-  border-radius: 2px;
-  color: inherit;
-  background: none;
-  box-shadow: none;
-  font: inherit;
-  text-shadow: none;
-  white-space: normal;
-  cursor: pointer;
+.session-bookends-journal .session-bookends-journal-contents {
+  columns: 2;
+  column-gap: 1.5em;
 }
 
-.session-bookends-book button[hidden] {
-  display: none;
+.session-bookends-journal .session-bookends-journal-list li {
+  margin: 0;
+  break-inside: avoid;
 }
 
-.session-bookends-book .session-bookends-book-text button {
+.session-bookends-journal .session-bookends-journal-text button {
   justify-content: start;
-  padding: 0.15em 0;
-  font-size: 1.2em;
+  min-height: 0;
+  padding: 0.25em 0;
+  line-height: 1.25;
   text-align: start;
+  white-space: normal;
 }
 
-.session-bookends-book .session-bookends-book-text :is(button, a):is(:hover, :focus-visible) {
-  color: #a32a14;
-  background: none;
-  text-shadow: none;
+.session-bookends-journal button[aria-current] {
+  color: color-mix(in srgb, var(--session-bookends-accent) 50%, #fff);
+  text-shadow: 0 0 0.35em var(--session-bookends-accent), 0 0 1em var(--session-bookends-accent);
 }
 
-.session-bookends-book .session-bookends-corner {
+/* The pages' names. Long ones are cut short, but the open one keeps the most room. */
+.session-bookends-journal nav {
   position: absolute;
-  bottom: 1%;
-  left: 1.5%;
-  width: 3em;
-  height: 2.4em;
-  justify-content: center;
-  color: #5c4027;
-}
-
-.session-bookends-book .session-bookends-corner[data-by="1"] {
-  left: auto;
-  right: 1.5%;
-}
-
-.session-bookends-book .session-bookends-corner:is(:hover, :focus-visible) {
-  color: #a32a14;
-  background: none;
-  box-shadow: none;
-}
-
-/* Ribbons hang out from under the back of the pages. */
-.session-bookends-book .session-bookends-ribbons {
-  position: absolute;
-  z-index: -1;
-  top: calc(100% - 1.2rem);
-  left: 5%;
-  right: 5%;
+  inset: auto 17cqw 3cqh 3cqw;
   display: flex;
-  justify-content: center;
-  gap: 0.6rem;
+  align-items: baseline;
+  gap: 1.5cqw;
+  font-size: clamp(1rem, min(1.8cqw, 2.2cqh), 2.6rem);
 }
 
-.session-bookends-book .session-bookends-ribbon {
-  flex: 0 1 8em;
+.session-bookends-journal nav button {
+  flex: 0 1 auto;
   min-width: 0;
-  padding: 1.6rem 0.6rem 1.3rem;
-  align-items: start;
-  border-radius: 0;
-  color: #f3dfc0;
-  background: linear-gradient(rgb(0 0 0 / 65%), transparent 45%), repeating-linear-gradient(90deg, rgb(255 220 190 / 5%) 0 1px, transparent 1px 3px), linear-gradient(to right, #3a0c10, #5b1519 20% 80%, #3a0c10);
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 0.7rem), 0 100%);
-  font-size: 0.95em;
-  line-height: 1.2;
-  transition: padding 0.25s, filter 0.25s;
+  padding: 0.25rem 0.4rem;
 }
 
-/* No two hang quite alike. */
-.session-bookends-book .session-bookends-ribbon:nth-child(3n + 1) {
-  margin-bottom: 0.7rem;
-  transform: rotate(1.6deg);
+.session-bookends-journal nav button:is([aria-current], [data-id="contents"]) {
+  flex-shrink: 0;
 }
 
-.session-bookends-book .session-bookends-ribbon:nth-child(3n + 2) {
-  transform: rotate(-1.1deg);
+.session-bookends-journal nav button[aria-current] {
+  max-width: 45%;
+  font-size: 1.6em;
 }
 
-.session-bookends-book .session-bookends-ribbon:nth-child(3n) {
-  margin-bottom: 0.35rem;
-  transform: rotate(0.7deg);
-}
-
-.session-bookends-book .session-bookends-ribbon span {
+.session-bookends-journal nav span {
   overflow: hidden;
+  padding: 0.35em;
+  margin: -0.35em;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.session-bookends-book .session-bookends-ribbon:is(:hover, :focus-visible, [aria-current]) {
-  padding-bottom: 1.8rem;
-  filter: brightness(1.35);
+/* On a pale picture, the button needs something dark behind it. */
+.session-bookends-journal .session-bookends-party-close {
+  background: radial-gradient(closest-side, rgb(0 0 0 / 60%), transparent);
 }
 
-.session-bookends-book .session-bookends-book-controls {
-  display: flex;
-  gap: 1rem;
-  color: var(--session-bookends-text, #f7e8c3);
-  font-size: 1.2rem;
-  font-style: italic;
+/* "Edit journal" takes the place of "Edit menu", which keeps its room so the music button stays put. */
+.session-bookends-journal .session-bookends-gm {
+  pointer-events: auto;
 }
 
-.session-bookends-book .session-bookends-book-controls button {
-  min-height: 2.5rem;
-  padding: 0.25rem 1rem;
-  text-shadow: 0 1px 4px #000, 0 0 12px #000;
+.session-bookends-gm [data-action="edit"] {
+  min-width: 8.5rem;
+  justify-content: end;
+  white-space: nowrap;
 }
 
-.session-bookends-book .session-bookends-book-controls button:is(:hover, :focus-visible) {
-  color: #fff;
-  background: none;
-  box-shadow: none;
-}
-
-.session-bookends-book :is(button, img):focus-visible {
-  outline: 1px dotted currentcolor;
-}
-
-/* Turning: a blank leaf swings over while the new words fade in. */
-.session-bookends-book .session-bookends-book-leaf {
-  position: absolute;
-  inset: 0 0 0 50%;
+body:has(> .session-bookends-journal) .session-bookends-menu .session-bookends-gm [data-action="edit"] {
   visibility: hidden;
-  background: url("../assets/book-page.webp") 0 0 / 98% 98.6% no-repeat;
-  transform-origin: left;
-  pointer-events: none;
 }
 
-.session-bookends-turn-next .session-bookends-book-leaf {
-  animation: session-bookends-turn 0.55s ease-in-out;
-}
-
-.session-bookends-turn-back .session-bookends-book-leaf {
-  animation: session-bookends-turn 0.55s ease-in-out reverse;
-}
-
-:is(.session-bookends-turn-next, .session-bookends-turn-back) .session-bookends-book-text {
-  animation: session-bookends-appear 0.4s 0.3s ease-out backwards;
-}
-
-@keyframes session-bookends-turn {
-  from { visibility: visible; transform: rotateY(0); }
-  to { visibility: visible; transform: rotateY(-180deg); }
-}
-
-/*
- * The border around the menu while a book is open, and its sample in the editor. The art is see-through
- * wherever it is coloured, and holds only the light and dark there, so the colour behind it shows.
- * --corner is the size of a corner in the art, --rail-start and --rail-size are where its rail lies,
- * and --px is the size of one of its pixels on screen.
- */
-body:has(> .session-bookends-book) .session-bookends-menu::after,
-.session-bookends-border-sample::after {
-  --px: calc(var(--session-bookends-border-unit, min(1vw, 1.78vh)) * 0.0175);
-  --start: calc(var(--rail-start) * var(--px));
-  --size: calc(var(--rail-size) * var(--px));
-  --long: calc(100% - 2 * var(--start));
-  --fill: linear-gradient(var(--session-bookends-border-color) 0 0) no-repeat;
-  content: "";
-  position: absolute;
-  border: 0 solid transparent;
-  border-image: var(--art) var(--corner) / calc(var(--corner) * var(--px)) round;
-  background:
-    var(--fill) 50% var(--start) / var(--long) var(--size),
-    var(--fill) 50% calc(100% - var(--start)) / var(--long) var(--size),
-    var(--fill) var(--start) 50% / var(--size) var(--long),
-    var(--fill) calc(100% - var(--start)) 50% / var(--size) var(--long);
-  filter:
-    drop-shadow(0 0 0.5rem color-mix(in srgb, var(--session-bookends-shadow) 50%, #000))
-    drop-shadow(0 0 1.3rem var(--session-bookends-shadow));
-  pointer-events: none;
-}
-
-[data-session-bookends-border="leather"] {
-  --art: url("../assets/border-leather.webp");
-  --corner: 230;
-  --rail-start: 39;
-  --rail-size: 118;
-}
-
-[data-session-bookends-border="rope"] {
-  --art: url("../assets/border-rope.webp");
-  --corner: 214;
-  --rail-start: 31;
-  --rail-size: 118;
-}
-
-[data-session-bookends-border="gilded"] {
-  --art: url("../assets/border-gilded.webp");
-  --corner: 210;
-  --rail-start: 29;
-  --rail-size: 118;
-}
-
-[data-session-bookends-border="stone"] {
-  --art: url("../assets/border-stone.webp");
-  --corner: 210;
-  --rail-start: 29;
-  --rail-size: 118;
-}
-
-/* Only the corners are coloured here. Their shape is a round end beside the rail, joined to it by a hollow curve. */
-body:has(> .session-bookends-book) .session-bookends-menu[data-session-bookends-border="carved"]::after,
-.session-bookends-border-sample[data-session-bookends-border="carved"]::after {
-  --px: calc(var(--session-bookends-border-unit, min(1vw, 1.78vh)) * 0.04);
-  --color: var(--session-bookends-border-color);
-  --top: calc(208 * var(--px)) calc(390 * var(--px)) no-repeat;
-  --bottom: calc(199 * var(--px)) calc(390 * var(--px)) no-repeat;
-  --hollow: transparent calc(277 * var(--px)), var(--color) 0;
-  --round: var(--color) calc(82 * var(--px)), transparent 0;
-  border-image: url("../assets/border-carved.webp") 681 450 / calc(454 * var(--px)) calc(300 * var(--px)) round;
-  background:
-    radial-gradient(circle at calc(300 * var(--px)) calc(434 * var(--px)), var(--hollow)) 0 0 / var(--top),
-    radial-gradient(circle at calc(-92 * var(--px)) calc(434 * var(--px)), var(--hollow)) 100% 0 / var(--top),
-    radial-gradient(circle at calc(295 * var(--px)) calc(-54 * var(--px)), var(--hollow)) 0 100% / var(--bottom),
-    radial-gradient(circle at calc(-96 * var(--px)) calc(-54 * var(--px)), var(--hollow)) 100% 100% / var(--bottom),
-    radial-gradient(circle at calc(208 * var(--px)) calc(94 * var(--px)), var(--round)),
-    radial-gradient(circle at calc(100% - 208 * var(--px)) calc(94 * var(--px)), var(--round)),
-    radial-gradient(circle at calc(199 * var(--px)) calc(100% - 102 * var(--px)), var(--round)),
-    radial-gradient(circle at calc(100% - 199 * var(--px)) calc(100% - 102 * var(--px)), var(--round));
-}
-
-body:has(> .session-bookends-book) .session-bookends-menu[data-session-bookends-border="none"]::after,
-.session-bookends-border-sample[data-session-bookends-border="none"] {
-  display: none;
-}
-
-/* With no border, the backing's own edge is soft. */
-body:has(> .session-bookends-book) .session-bookends-menu[data-session-bookends-border="none"]::before {
-  filter: blur(2rem);
-}
-
-/* The sample shows the top of the border at about half its size. */
-.session-bookends-border-sample {
-  --session-bookends-border-unit: 1.6cqw;
-  position: relative;
-  container-type: inline-size;
-  height: 10rem;
-  overflow: hidden;
-  background: var(--session-bookends-background);
-}
-
-.session-bookends-border-sample::after {
-  inset: 0.6rem 0.6rem -20rem;
-}
-
-/* While a book is open, the menu gets a border and a dark backing. */
-@media (min-width: 801px) {
-  body:has(> .session-bookends-book) .session-bookends-menu::before {
-    content: "";
-    position: absolute;
-    z-index: 1;
-    inset: 3.5vh 2.6vw;
-    background: rgb(12 8 9 / 72%);
-    box-shadow: 0 0 5rem 1rem color-mix(in srgb, color-mix(in srgb, var(--session-bookends-shadow) 70%, #000) 80%, transparent);
-    animation: session-bookends-appear 0.5s ease-out;
+/* On smaller screens the words get more of the picture's room. */
+@container (max-width: 900px) {
+  .session-bookends-journal .session-bookends-journal-text {
+    left: 25cqw;
+    right: 18cqw;
   }
 
-  body:has(> .session-bookends-book) .session-bookends-menu::after {
-    z-index: 1;
-    inset: 2.2vh 2vw;
-    animation: session-bookends-appear 0.5s ease-out;
+  .session-bookends-journal-portrait ~ .session-bookends-journal-text {
+    left: 38cqw;
   }
 
-  body:has(> .session-bookends-book) .session-bookends-menu :is(.session-bookends-panel, .session-bookends-gm) {
-    z-index: 2;
-  }
-
-  body:has(> .session-bookends-book) .session-bookends-menu .session-bookends-panel {
-    inset: 8vh 4vw 8vh 64%;
-    padding-block: 1rem;
-    gap: 1.4rem;
-  }
-
-  body:has(> .session-bookends-book) .session-bookends-menu .session-bookends-gm {
-    top: 7.6vh;
-    right: 15vw;
-  }
-
-  body:has(> .session-bookends-book) .session-bookends-menu h1 {
-    font-size: clamp(1.6rem, 3.2vw, 3.6rem);
-  }
-
-  body:has(> .session-bookends-book) .session-bookends-menu nav::after {
-    content: "";
-    width: 11rem;
-    height: 4.1rem;
-    margin-top: 1.4rem;
-    background: var(--session-bookends-accent);
-    mask: url("../assets/book-ornament.webp") 50% 100% / 100% auto no-repeat, radial-gradient(closest-side, #000 55%, transparent);
-    mask-composite: intersect;
-    opacity: 0.6;
+  .session-bookends-journal .session-bookends-journal-see {
+    width: 24%;
   }
 }
 
-/* Narrow windows: the book covers the menu, and shows one page at a time. */
+/* Narrow windows: the journal covers the menu. */
 @media (max-width: 800px) {
-  .session-bookends-book {
-    --session-bookends-book-width: 96vw;
-    inset: 0;
-    pointer-events: auto;
-    background: rgb(0 0 0 / 75%);
-    font-size: 1rem;
+  .session-bookends-journal {
+    --session-bookends-split: 100%;
+    background: var(--session-bookends-dark);
   }
 
-  .session-bookends-book .session-bookends-book-cover {
-    aspect-ratio: auto;
-    height: calc(100% - 9rem);
-    transform: none;
+  .session-bookends-journal .session-bookends-picture {
+    mask: none;
   }
 
-  .session-bookends-book .session-bookends-book-pages::before,
-  .session-bookends-book .session-bookends-book-viewport::before,
-  .session-bookends-book .session-bookends-book-viewport::after {
+  .session-bookends-journal .session-bookends-picture img {
+    width: 100%;
+    mask: none;
+  }
+
+  .session-bookends-journal .session-bookends-picture .session-bookends-journal-shade {
+    background: color-mix(in srgb, var(--session-bookends-dark) 78%, transparent);
+  }
+
+  .session-bookends-journal .session-bookends-journal-stage .session-bookends-journal-text {
+    inset: 4rem 1.25rem 5rem;
+    font-size: 1.15rem;
+  }
+
+  .session-bookends-journal .session-bookends-journal-contents {
+    columns: 1;
+  }
+
+  .session-bookends-journal .session-bookends-journal-see {
     display: none;
   }
 
-  .session-bookends-book .session-bookends-book-pages::after,
-  .session-bookends-book .session-bookends-book-leaf {
-    inset: 0;
+  .session-bookends-journal nav {
+    inset: auto 0 0.5rem;
+    padding: 0.5rem 0.75rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    font-size: 1.1rem;
   }
 
-  .session-bookends-book .session-bookends-book-text {
-    margin: 0;
-    columns: 1;
+  .session-bookends-journal nav button[data-action] {
+    flex-shrink: 0;
+    max-width: 80%;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .session-bookends-book,
-  .session-bookends-book *,
-  body:has(> .session-bookends-book) .session-bookends-menu::before,
-  body:has(> .session-bookends-book) .session-bookends-menu::after {
+  .session-bookends-journal,
+  .session-bookends-journal * {
     animation: none !important;
     transition: none !important;
   }

@@ -1,7 +1,7 @@
 import { ID } from "./constants.js";
 import { getMenu } from "./menu-data.js";
 import { describeMenu, findTarget } from "./targets.js";
-import { JournalBook } from "./journal-book.js";
+import { JournalView } from "./journal-view.js";
 import { MenuEditor } from "./menu-editor.js";
 import { ownCharacterTarget } from "./own-character.js";
 import { describeParty, hasPartyPage } from "./party.js";
@@ -21,6 +21,7 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
       openEntry: MainMenu.#onOpenEntry,
       openCharacter: MainMenu.#onOpenCharacter,
       pickOwnCharacter: MainMenu.#onPickOwnCharacter,
+      chooseParty: MainMenu.#onChooseParty,
       closeParty: MainMenu.#onCloseParty,
       toggleMusic: MainMenu.#onToggleMusic,
       edit: MainMenu.#onEdit,
@@ -98,10 +99,10 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
     this.#instance.render();
   }
 
-  /** Show the party's page or go back to the picture. If the book lies over the page, it only closes the book. */
+  /** Show the party's page or go back to the picture. If a journal lies over the page, it only closes the journal. */
   async toggleParty(show) {
-    const bookWasOpen = !!JournalBook.close();
-    this.#showsParty = show ?? (bookWasOpen || !this.#showsParty);
+    const journalWasOpen = !!JournalView.close();
+    this.#showsParty = show ?? (journalWasOpen || !this.#showsParty);
     await this.render({ parts: ["party"] });
     if (this.#showsParty) this.element?.querySelector(`.${ID}-party`).classList.add(`${ID}-arriving`);
   }
@@ -164,7 +165,7 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
   _onClose(options) {
     super._onClose(options);
     this.#showsParty = false;
-    JournalBook.close();
+    JournalView.close();
   }
 
   static async #onOpenEntry(event, button) {
@@ -189,6 +190,11 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
     await ownCharacterTarget().open?.();
   }
 
+  /** The GM's way from the page to the list of who is on it. */
+  static async #onChooseParty() {
+    await this.#openEditor("characters");
+  }
+
   static #onCloseParty() {
     return this.toggleParty(false);
   }
@@ -201,9 +207,15 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   static async #onEdit() {
+    await this.#openEditor();
+  }
+
+  async #openEditor(tab) {
     await gameReady;
     await this.close();
-    await new MenuEditor().render({ force: true });
+    const editor = new MenuEditor();
+    if (tab) editor.tabGroups.main = tab;
+    await editor.render({ force: true });
   }
 
   static async #onLeave() {

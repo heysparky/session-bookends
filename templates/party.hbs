@@ -7,12 +7,12 @@
       {{#if canOpen}}
       <button type="button" class="session-bookends-strip" data-action="openCharacter" data-id="{{id}}" style="clip-path: {{shape}}">
         <img class="session-bookends-strip-back" src="{{img}}" alt=""><img class="session-bookends-strip-front" src="{{img}}" alt="">
-        <span>{{name}}</span>
+        <span>{{name}}{{#if opinion}}<em>{{opinion}}</em>{{/if}}</span>
       </button>
       {{else}}
-      <div class="session-bookends-strip" style="clip-path: {{shape}}">
+      <div class="session-bookends-strip" style="clip-path: {{shape}}" {{#if opinion}}tabindex="0"{{/if}}>
         <img class="session-bookends-strip-back" src="{{img}}" alt=""><img class="session-bookends-strip-front" src="{{img}}" alt="">
-        <span>{{name}}</span>
+        <span>{{name}}{{#if opinion}}<em>{{opinion}}</em>{{/if}}</span>
       </div>
       {{/if}}
       {{/each}}
@@ -28,6 +28,9 @@
     {{/if}}
   </div>
   {{/with}}
+  {{#if isGM}}
+  <button type="button" class="session-bookends-party-choose" data-action="chooseParty"><i class="fa-solid fa-users" inert></i> {{localize "SESSION_BOOKENDS.Party.Choose"}}</button>
+  {{/if}}
   <button type="button" class="session-bookends-party-close" data-action="closeParty" aria-label="{{localize "SESSION_BOOKENDS.Party.Close"}}" data-tooltip><i class="fa-solid fa-xmark" inert></i></button>
   {{/if}}
 </section>
