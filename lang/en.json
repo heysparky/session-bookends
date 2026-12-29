@@ -17,17 +17,6 @@
       "OpenOnLogin": {
         "Name": "Open the menu at login",
         "Hint": "Everyone sees the menu when they log in or refresh. If this is off, open it with the book button in the token tools, or with Shift+M."
-      },
-      "SheetColor": {
-        "Name": "D&D character sheet color",
-        "Hint": "Replaces the red on the character sheets you open. Only you see your choice.",
-        "System": "D&D red",
-        "Player": "Player color",
-        "Custom": "My own color"
-      },
-      "SheetCustomColor": {
-        "Name": "My own sheet color",
-        "Hint": "Used when the setting above is on \"My own color\"."
       }
     },
     "Fade": {
