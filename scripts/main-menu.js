@@ -210,10 +210,9 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
     await game.actors.get(button.dataset.id)?.sheet.render(true);
   }
 
-  static async #onClaimCharacter(event, button) {
+  static async #onClaimCharacter() {
     await interfaceReady;
-    const actor = game.actors.get(button.dataset.id);
-    if (actor) await claim(actor);
+    await claim();
   }
 
   static async #onReleaseCharacter() {

@@ -1,4 +1,4 @@
-import { canClaim, isClaiming, releasableCharacter } from "./claim.js";
+import { claimableCharacters, isClaiming, releasableCharacter } from "./claim.js";
 import { ownCharacterTarget } from "./own-character.js";
 import { ownOpinions } from "./personal-journal.js";
 import { characterOf, findRoster } from "./roster.js";
@@ -12,15 +12,12 @@ const EDGE_POINTS = 24;
 /** Everyone the "Characters" entry shows. */
 export const findCharacters = () => findRoster().members;
 
-/** Whether the page has a character that this user can claim. */
-export const hasClaimable = () => findCharacters().some(canClaim);
-
 /** What the page offers a player without a character: choosing or creating one, or a line about why they can't. */
 function ownCharacterPrompt() {
   if (game.user.isGM || characterOf(game.user)) return null;
   const { status, open } = ownCharacterTarget();
-  // The characters to claim say enough.
-  if (!open && hasClaimable()) return null;
+  // Claiming has a button of its own.
+  if (!open && claimableCharacters().length) return null;
   return { label: status, canOpen: !!open };
 }
 
@@ -50,12 +47,12 @@ export function describeParty() {
     img: actor.img,
     opinion: actor.isOwner ? "" : opinions.get(actor.id),
     canOpen: actor.testUserPermission(game.user, "LIMITED"),
-    canClaim: canClaim(actor),
     isClaiming: isClaiming(actor),
     shape: tornShape(index)
   }));
   return {
     prompt: ownCharacterPrompt(),
+    canClaim: claimableCharacters().length > 0,
     canRelease: !!releasableCharacter(),
     isEmpty: !characters.length,
     rowCount,
