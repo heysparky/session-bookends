@@ -35,8 +35,8 @@
   animation: none;
 }
 
-.session-bookends-covered .session-bookends-panel,
-.session-bookends-covered .session-bookends-gm {
+.session-bookends-words-arriving .session-bookends-panel,
+.session-bookends-words-arriving .session-bookends-gm {
   animation: session-bookends-appear 1.2s ease-out;
 }
 
@@ -648,8 +648,8 @@ body:has(> .session-bookends-countdown) .session-bookends-menu .session-bookends
 
 @media (prefers-reduced-motion: reduce) {
   .session-bookends-menu,
-  .session-bookends-covered .session-bookends-panel,
-  .session-bookends-covered .session-bookends-gm,
+  .session-bookends-words-arriving .session-bookends-panel,
+  .session-bookends-words-arriving .session-bookends-gm,
   .session-bookends-menu .session-bookends-party.session-bookends-arriving,
   .session-bookends-menu .session-bookends-strip,
   .session-bookends-menu .session-bookends-strip:is(:hover, :focus) em,
