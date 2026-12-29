@@ -45,11 +45,9 @@ export function removeCover() {
   cover = null;
 }
 
-/** Pass the menu's colours, border, wash and picture framing to the stylesheet. */
+/** Pass the menu's colours, wash and picture framing to the stylesheet. */
 export function applyLook(element, menu) {
-  for (const name of ["background", "text", "accent", "shadow"]) element.style.setProperty(`--${ID}-${name}`, menu[name]);
-  element.style.setProperty(`--${ID}-border-color`, menu.borderColor);
-  element.setAttribute(`data-${ID}-border`, menu.border);
+  for (const name of ["background", "text", "accent"]) element.style.setProperty(`--${ID}-${name}`, menu[name]);
   element.style.setProperty(`--${ID}-wash-x`, `${menu.washX}%`);
   element.style.setProperty(`--${ID}-wash-y`, `${menu.washY}%`);
   element.style.setProperty(`--${ID}-picture-x`, `${menu.pictureX}%`);

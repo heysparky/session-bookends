@@ -1,0 +1,59 @@
+<div class="session-bookends-journal-layout">
+  <div class="session-bookends-journal-stage">
+    <div class="session-bookends-picture session-bookends-fade-{{fade}} session-bookends-journal-{{picture.kind}}">
+      {{#if picture}}<img src="{{picture.src}}" alt="" decoding="sync">{{/if}}
+      <div class="session-bookends-journal-shade"></div>
+    </div>
+    {{#if picture.canOpen}}
+    <button type="button" class="session-bookends-journal-see" data-action="showPicture" data-src="{{picture.src}}" data-alt="{{picture.alt}}" aria-label="{{localize "SESSION_BOOKENDS.Journal.SeePicture"}}"></button>
+    {{/if}}
+    <div class="session-bookends-journal-text{{#if page.image}} session-bookends-journal-image{{/if}}" tabindex="-1">
+      {{#if isList}}
+      <h1><span>{{localize "SESSION_BOOKENDS.Target.Journal"}}</span></h1>
+      {{#if journals}}
+      <ul class="session-bookends-journal-list">
+        {{#each journals}}
+        <li><button type="button" data-action="openJournal" data-id="{{id}}">{{name}}</button></li>
+        {{/each}}
+      </ul>
+      {{else}}
+      <p>{{localize "SESSION_BOOKENDS.Journal.NoJournals"}}</p>
+      {{/if}}
+      {{else if contents}}
+      <h1><span>{{journal.name}}</span></h1>
+      <ul class="session-bookends-journal-list session-bookends-journal-contents">
+        {{#each contents}}
+        <li><button type="button" data-action="openPage" data-id="{{id}}" {{#if isLast}}aria-current="true"{{/if}}>{{name}}</button></li>
+        {{/each}}
+      </ul>
+      {{else if page}}
+      {{#if page.showTitle}}<h1><span>{{page.name}}</span></h1>{{/if}}
+      {{#if page.image}}
+      <figure>
+        <img src="{{page.image}}" alt="{{#if page.caption}}{{page.caption}}{{else}}{{page.name}}{{/if}}">
+        {{#if page.caption}}<figcaption>{{page.caption}}</figcaption>{{/if}}
+      </figure>
+      {{/if}}
+      {{#if page.elsewhere}}
+      <button type="button" data-action="openElsewhere">{{localize "SESSION_BOOKENDS.Journal.OpenPage"}}</button>
+      {{/if}}
+      {{{page.text}}}
+      {{else}}
+      <p>{{localize "SESSION_BOOKENDS.Journal.Blank"}}</p>
+      {{/if}}
+    </div>
+    {{#if names}}
+    <nav>
+      {{#each names}}
+      <button type="button" data-action="openPage" data-id="{{id}}" title="{{name}}" {{#if isOpen}}aria-current="page"{{/if}}><span>{{name}}</span></button>
+      {{/each}}
+    </nav>
+    {{/if}}
+    <button type="button" class="session-bookends-party-close" data-action="closeJournal" aria-label="{{localize "SESSION_BOOKENDS.Journal.Close"}}" data-tooltip><i class="fa-solid fa-xmark" inert></i></button>
+  </div>
+  {{#if journal.canEdit}}
+  <div class="session-bookends-gm">
+    <button type="button" data-action="edit"><i class="fa-solid fa-pencil" inert></i> {{localize "SESSION_BOOKENDS.Journal.Edit"}}</button>
+  </div>
+  {{/if}}
+</div>

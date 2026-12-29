@@ -1,4 +1,4 @@
-import { ID, BORDERS, FADES, WASHES } from "./constants.js";
+import { ID, FADES, WASHES } from "./constants.js";
 import { FRAMING, getMenu } from "./menu-data.js";
 import { choosableCharacters, findCharacters } from "./party.js";
 import { isPersonal } from "./personal-journal.js";
@@ -71,11 +71,10 @@ export class MenuEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       worldTitle: game.world.title,
       fades: Object.entries(FADES).map(([value, label]) => ({ value, label, selected: value === draft.fade })),
       washes: Object.entries(WASHES).map(([value, label]) => ({ value, label, selected: value === draft.wash })),
-      borders: Object.entries(BORDERS).map(([value, label]) => ({ value, label, selected: value === draft.border })),
       screens: Object.entries(SCREENS).map(([value, { label }]) => ({ value, label, selected: value === this.#screen })),
       playlists: game.playlists.contents.map(({ id, name }) => ({ id, name, selected: id === draft.playlist })),
       characterGroups: this.#characterGroups(),
-      // The personal journals always open in the book, so they are not listed.
+      // The personal journals always open beside the menu, so they are not listed.
       journalGroups: groupByFolder(game.journal, game.journal.filter((journal) => !isPersonal(journal)), draft.journals),
       offerStarter: !game.playlists.some((playlist) => playlist.flags[ID]?.starter),
       starterSelected: draft.playlist === STARTER,
@@ -214,7 +213,6 @@ export class MenuEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     Object.assign(screen.style, { width: `${width}px`, height: `${height}px`, transform: `scale(${scale})` });
     screen.innerHTML = html;
     applyLook(screen, menu);
-    applyLook(this.element.querySelector(".session-bookends-border-sample"), menu);
     preview.classList.toggle("session-bookends-no-framing", !menu.image);
     this.element.querySelector(".session-bookends-framing").classList.toggle("session-bookends-no-picture", !menu.image);
   }

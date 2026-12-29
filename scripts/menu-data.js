@@ -1,4 +1,4 @@
-import { ID, BORDERS, FADES, WASHES } from "./constants.js";
+import { ID, FADES, WASHES } from "./constants.js";
 
 const COLORS = { background: "#140e12", text: "#f7e8c3", accent: "#dc9a48" };
 
@@ -24,16 +24,12 @@ export class MenuData extends foundry.abstract.DataModel {
       background: new f.ColorField({ required: true, nullable: false, initial: COLORS.background }),
       text: new f.ColorField({ required: true, nullable: false, initial: COLORS.text }),
       accent: new f.ColorField({ required: true, nullable: false, initial: COLORS.accent }),
-      // The frame while a book is open, the colour that shows through its art, and the glow behind it.
-      border: new f.StringField({ required: true, blank: false, choices: BORDERS, initial: "carved" }),
-      borderColor: new f.ColorField({ required: true, nullable: false, initial: "#7a2420" }),
-      shadow: new f.ColorField({ required: true, nullable: false, initial: "#560a0c" }),
       wash: new f.StringField({ required: true, blank: false, choices: WASHES, initial: "picture" }),
       // The spot in the picture that the wash is made from, in percent.
       washX: new f.NumberField({ required: true, nullable: false, min: 0, max: 100, initial: 16 }),
       washY: new f.NumberField({ required: true, nullable: false, min: 0, max: 100, initial: 56 }),
       playlist: new f.StringField(),
-      // The ids of the campaign journals, which open as the book.
+      // The ids of the campaign journals, which open beside the menu.
       journals: new f.ArrayField(new f.StringField({ required: true, blank: false })),
       // Who is on the Characters page: the party, or the actors with these ids.
       useParty: new f.BooleanField({ initial: true }),

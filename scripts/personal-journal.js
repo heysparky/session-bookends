@@ -17,6 +17,9 @@ export const isPersonal = (journal) => personal(journal)?.id === journal.id;
 /** A page about someone who has left the party. */
 export const isArchived = (page) => !!opinion(page)?.archived;
 
+/** The character that an opinion page is about, if it still exists. */
+export const aboutActor = (page) => game.actors.get(opinion(page)?.about) ?? null;
+
 /** This player's own journal: their character's, or the only one they own if they have no character assigned. */
 export function ownJournal() {
   const journals = game.journal.filter((journal) => isPersonal(journal) && journal.isOwner);
