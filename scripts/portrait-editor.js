@@ -22,6 +22,9 @@ export class PortraitEditor {
   #readMenu;
   #portraits;
 
+  /** Whether the picture field is being filled in here. Foundry's field reports that as a change, as if the GM had chosen it. */
+  #isShowing = false;
+
   /** Draws are async, so an older one must not replace a newer one. */
   #lastDraw = 0;
 
@@ -57,7 +60,13 @@ export class PortraitEditor {
     });
     this.#choice.addEventListener("change", () => this.#select(this.#choice.value));
     this.#slider.addEventListener("input", () => this.#zoom(Number(this.#slider.value)));
-    this.#file.addEventListener("change", () => this.#choosePicture(this.#file.value));
+    this.#file.addEventListener("change", () => {
+      if (!this.#isShowing) this.#choosePicture(this.#file.value);
+    });
+    // Nothing in here changes the rest of the editor, so its previews need not redraw.
+    for (const type of ["input", "change"]) {
+      root.querySelector(`.${ID}-portraits`).addEventListener(type, (event) => event.stopPropagation());
+    }
     root.querySelector(`.${ID}-portrait-reset`).addEventListener("click", () => {
       this.#remove();
       this.draw();
@@ -116,7 +125,12 @@ export class PortraitEditor {
     for (const strip of this.#preview.querySelectorAll(`.${ID}-strip`)) {
       strip.classList.toggle(`${ID}-selected`, strip.dataset.id === this.#selected);
     }
-    this.#file.value = this.#saved?.image ?? game.actors.get(this.#selected)?.img ?? "";
+    const image = this.#saved?.image ?? game.actors.get(this.#selected)?.img ?? "";
+    if (this.#file.value !== image) {
+      this.#isShowing = true;
+      this.#file.value = image;
+      this.#isShowing = false;
+    }
     this.#showSlider();
   }
 
