@@ -1,5 +1,6 @@
 import { ID, BORDERS, FADES, WASHES } from "./constants.js";
 import { FRAMING, getMenu } from "./menu-data.js";
+import { isPersonal } from "./personal-journal.js";
 import { applyLook } from "./startup.js";
 import { describeMenu, targetGroups } from "./targets.js";
 
@@ -86,11 +87,11 @@ export class MenuEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     };
   }
 
-  /** Every journal under its folder's name, with the campaign journals ticked. Loose ones come first. */
+  /** Every journal but the personal ones under its folder's name, with the campaign journals ticked. Loose ones come first. */
   #journalGroups() {
     const byName = (a, b) => a.name.localeCompare(b.name, game.i18n.lang, { numeric: true });
     const groups = new Map([null, ...game.journal.folders.contents.sort(byName)].map((folder) => [folder, []]));
-    for (const { id, name, folder } of game.journal.contents.sort(byName)) {
+    for (const { id, name, folder } of game.journal.filter((journal) => !isPersonal(journal)).sort(byName)) {
       (groups.get(folder) ?? groups.get(null)).push({ id, name, chosen: this.#draft.journals.includes(id) });
     }
     return [...groups].filter(([, journals]) => journals.length).map(([folder, journals]) => ({ name: folder?.name, journals }));

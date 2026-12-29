@@ -41,6 +41,7 @@
       "OwnCharacter": "My character",
       "Actors": "Characters",
       "Journal": "Journal",
+      "OwnJournal": "My journal",
       "Journals": "One journal",
       "Characters": "One character",
       "Scenes": "One scene"
@@ -66,6 +67,16 @@
       "OpenPage": "Open this page",
       "Blank": "These pages are blank.",
       "NoJournals": "There is nothing to read yet."
+    },
+    "Personal": {
+      "Name": "{name}'s journal",
+      "Notes": "Notes",
+      "Left": "{name} (left the party)",
+      "PlayersOnly": "Players see their own journal here",
+      "DeleteTitle": "Delete the journals too?",
+      "DeleteQuestion": "These journals have writing in them, but their characters were deleted. Deleting a journal can't be undone.",
+      "Keep": "Keep",
+      "Delete": "Delete"
     },
     "Starter": {
       "Option": "Medieval: Exploration (comes with the module)",
@@ -110,7 +121,7 @@
       "Playlist": "Playlist",
       "NoMusic": "No music",
       "PlaylistHint": "Everyone hears it. It starts when the GM first opens the menu, never over other music, and carries on until you stop it.",
-      "JournalsHint": "Tick the journals that open as the book. All others open the normal Foundry way. While none are ticked, the Journal entry opens Foundry's own list.",
+      "JournalsHint": "Tick the journals that open as the book. All others open the normal Foundry way. Personal journals always open as the book, so they are not listed. While none are ticked, the Journal entry opens Foundry's own list.",
       "NoJournals": "This world has no journals yet.",
       "EntriesHint": "Leave a name empty to use the name of what it opens. Players only see an entry if they have permission to see what it opens.",
       "EntryName": "Name on the menu",

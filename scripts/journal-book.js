@@ -1,5 +1,6 @@
 import { ID } from "./constants.js";
 import { getMenu } from "./menu-data.js";
+import { isArchived, isPersonal } from "./personal-journal.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -9,10 +10,11 @@ const MAX_RIBBONS = 6;
 const byName = (a, b) => a.name.localeCompare(b.name, game.i18n.lang, { numeric: true });
 const canRead = (doc) => doc.testUserPermission(game.user, "OBSERVER");
 
-/** The pages of a journal that this user may read, in Foundry's order. */
+/** The pages of a journal that this user may read, in Foundry's order, with archived opinion pages at the back. */
 function readablePages(journal) {
   const categoryOrder = (page) => journal.categories.get(page.category)?.sort ?? Infinity;
   return journal.pages.contents.filter(canRead).sort((a, b) => {
+    if (isArchived(a) !== isArchived(b)) return isArchived(a) ? 1 : -1;
     const [first, second] = [categoryOrder(a), categoryOrder(b)];
     return first === second ? a.sort - b.sort : first - second;
   });
@@ -24,10 +26,13 @@ export const campaignJournals = () => getMenu().journals.map((id) => game.journa
 /** Whether this user can read some of a journal, or can write in it. */
 export const canOpen = (journal) => journal.isOwner || readablePages(journal).length > 0;
 
-const isInBook = (journal) => campaignJournals().includes(journal) && canOpen(journal);
+/** Whether a journal opens in the book instead of Foundry's own window. */
+export const belongsInBook = (journal) => isPersonal(journal) || campaignJournals().includes(journal);
+
+const isInBook = (journal) => belongsInBook(journal) && canOpen(journal);
 
 /**
- * The campaign journals, which are ordinary Foundry journals, shown as an open book
+ * The campaign and personal journals, which are ordinary Foundry journals, shown as an open book
  * beside the menu. The text runs through
  * CSS columns, one per paper page, and turning the page slides it along by two.
  */
@@ -248,7 +253,7 @@ export class JournalBook extends HandlebarsApplicationMixin(ApplicationV2) {
     event.preventDefault();
   }
 
-  /** Links to other campaign journals stay in the book, and a picture opens in full colour. */
+  /** Links to other journals of the book stay in the book, and a picture opens in full colour. */
   #onClick(event) {
     const link = event.target.closest("a.content-link[data-uuid]");
     if (link) {

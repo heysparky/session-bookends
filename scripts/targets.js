@@ -1,11 +1,12 @@
-import { JournalBook, campaignJournals, canOpen } from "./journal-book.js";
+import { JournalBook, belongsInBook, campaignJournals, canOpen } from "./journal-book.js";
 import { ownCharacterTarget } from "./own-character.js";
+import { ownJournal } from "./personal-journal.js";
 
 /**
  * What a menu entry can open. A target is one of the keys below, or the UUID of
  * a journal, actor or scene. Everything here already exists in Foundry, and
  * Foundry's own permissions decide who can see it. Campaign
- * journals open in the book.
+ * and personal journals open in the book.
  */
 const BUILT_IN = {
   character: { label: "SESSION_BOOKENDS.Target.OwnCharacter", find: ownCharacterTarget },
@@ -13,7 +14,8 @@ const BUILT_IN = {
     label: "SESSION_BOOKENDS.Target.Actors",
     open: () => ui.actors.renderPopout()
   },
-  journal: { label: "SESSION_BOOKENDS.Target.Journal", find: journalTarget }
+  journal: { label: "SESSION_BOOKENDS.Target.Journal", find: journalTarget },
+  ownJournal: { label: "SESSION_BOOKENDS.Target.OwnJournal", find: ownJournalTarget }
 };
 
 /** The book, or Foundry's own list while the GM has not chosen any campaign journals. */
@@ -22,6 +24,13 @@ function journalTarget() {
   const journals = campaignJournals();
   if (!journals.length) return { name, open: () => ui.journal.renderPopout() };
   return journals.some(canOpen) ? { name, open: () => JournalBook.open() } : null;
+}
+
+/** The player's personal journal. It is left out until they have one. */
+function ownJournalTarget() {
+  if (game.user.isGM) return { status: game.i18n.localize("SESSION_BOOKENDS.Personal.PlayersOnly") };
+  const journal = ownJournal();
+  return journal && { name: game.i18n.localize("SESSION_BOOKENDS.Target.OwnJournal"), open: () => JournalBook.open(journal.id) };
 }
 
 /**
@@ -35,7 +44,7 @@ export function findTarget(target) {
   }
   const doc = target ? fromUuidSync(target) : null;
   if (!doc || !(doc.visible ?? doc.testUserPermission(game.user, "LIMITED"))) return null;
-  if (campaignJournals().includes(doc)) {
+  if (doc.documentName === "JournalEntry" && belongsInBook(doc)) {
     return canOpen(doc) ? { name: doc.name, open: () => JournalBook.open(doc.id) } : null;
   }
   const isScene = doc.documentName === "Scene";
