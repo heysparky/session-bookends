@@ -3,10 +3,10 @@ import { characterOf, findRoster } from "./roster.js";
 
 /**
  * Each player character's personal journal. It is an ordinary Foundry journal that
- * the character's players own, with an opinion page about everyone else in the party.
+ * the player who has the character owns, with an opinion page about everyone else in the party.
  *
  * The journal's `personal` flag holds what the module last set (name, owners and
- * opinion pages), so changes that people make themselves are left alone. It also
+ * opinion pages) and the players it was made for, so changes that people make themselves are left alone. It also
  * holds the journal's own id, so a copy of a personal journal is an ordinary one.
  */
 
@@ -21,12 +21,12 @@ export const isArchived = (page) => !!opinion(page)?.archived;
 /** The character that an opinion page is about, if it still exists. */
 export const aboutActor = (page) => game.actors.get(opinion(page)?.about) ?? null;
 
-/** This player's own journal: their character's, or the only one they own if they have no character assigned. */
+/** The journal of the character this player has now, or null. */
 export function ownJournal() {
-  const journals = game.journal.filter((journal) => isPersonal(journal) && journal.isOwner);
   const character = characterOf(game.user);
-  if (character) return journals.find((journal) => personal(journal).actor === character.id) ?? null;
-  return journals.length === 1 ? journals[0] : null;
+  if (!character) return null;
+  return game.journal.find((journal) => isPersonal(journal) && journal.isOwner
+    && personal(journal).actor === character.id && writersOf(journal).includes(game.user.id)) ?? null;
 }
 
 /** What this player has written about others in their own journal, as plain text under each character's id. */
@@ -41,16 +41,18 @@ function plainText(html) {
   return body.textContent.replace(/[^\S\n]+/g, " ").replace(/\s*\n\s*/g, "\n").trim();
 }
 
-/** The ids of the players who own a character. */
+/** The ids of the players who have a character as theirs. Owning it is not enough. */
 const playersOf = (actor) => game.users
-  .filter((user) => !user.isGM && actor.testUserPermission(user, "OWNER"))
+  .filter((user) => !user.isGM && characterOf(user)?.id === actor.id)
   .map((user) => user.id);
 
-/** A character that a player owns, or whatever a player has as their character. */
-const isPlayerCharacter = (actor) => (actor.type === "character" && playersOf(actor).length > 0)
-  || game.users.some((user) => !user.isGM && characterOf(user)?.id === actor.id);
+/** The players a journal was made for. It never goes to anyone else, because it is private. Older journals only noted their owners. */
+const writersOf = (journal) => personal(journal).writers ?? personal(journal).owners;
 
-const playerCharacters = () => game.actors.filter(isPlayerCharacter);
+/** The writers of a character's journal who have that character now. */
+const currentWriters = (journal, actor) => playersOf(actor).filter((user) => writersOf(journal).includes(user));
+
+const playerCharacters = () => game.actors.filter((actor) => playersOf(actor).length > 0);
 
 /** Whether nobody has written on a page. An emptied editor leaves bare paragraphs behind. */
 function isBlank(page) {
@@ -82,13 +84,14 @@ export function syncPersonalJournals() {
 }
 
 async function sync() {
-  for (const actor of playerCharacters()) await ensureJournal(actor);
+  for (const actor of playerCharacters()) await ensureJournals(actor);
   const roster = findRoster();
   for (const journal of game.journal.filter(isPersonal)) {
     const actor = game.actors.get(personal(journal).actor);
     if (!actor) continue;
     await followCharacter(journal, actor);
-    if (roster.members.length) await followParty(journal, roster);
+    // A former player's journal stays as they left it.
+    if (roster.members.length && currentWriters(journal, actor).length) await followParty(journal, roster);
   }
   const orphans = findOrphans();
   const blank = orphans.filter((journal) => journal.pages.contents.every(isBlank));
@@ -100,36 +103,58 @@ async function sync() {
 
 const journalName = (actor) => game.i18n.format("SESSION_BOOKENDS.Personal.Name", { name: actor.name });
 
-/** Make a character's journal, once. The actor's flag names the actor, so a copy of a character gets its own, and a journal the GM deleted stays gone. */
-async function ensureJournal(actor) {
-  if (actor.getFlag(ID, "journalFor") === actor.id) return;
-  if (!game.journal.some((journal) => isPersonal(journal) && personal(journal).actor === actor.id)) {
-    const id = foundry.utils.randomID();
-    const name = journalName(actor);
-    const owners = playersOf(actor);
-    const { NONE, OWNER } = CONST.DOCUMENT_OWNERSHIP_LEVELS;
-    await JournalEntry.implementation.create({
-      _id: id,
-      name,
-      ownership: { default: NONE, ...Object.fromEntries(owners.map((user) => [user, OWNER])) },
-      pages: [{ name: game.i18n.localize("SESSION_BOOKENDS.Personal.Notes"), type: "text" }],
-      flags: { [ID]: { personal: { id, actor: actor.id, name, owners, opinions: [] } } }
-    }, { keepId: true });
+/**
+ * Make each player of a character a journal, once. The actor's flags name the actor, so a copy
+ * of a character starts over, and the players, so a journal that the GM deleted stays gone.
+ */
+async function ensureJournals(actor) {
+  const journals = game.journal.filter((journal) => isPersonal(journal) && personal(journal).actor === actor.id);
+  const current = playersOf(actor);
+  let had = [];
+  if (actor.getFlag(ID, "journalFor") === actor.id) {
+    // Before players were noted, the only journal could already have been deleted.
+    had = actor.getFlag(ID, "journalPlayers") ?? (journals.length ? journals.flatMap(writersOf) : current);
   }
-  await actor.setFlag(ID, "journalFor", actor.id);
+  const added = current.filter((user) => !had.includes(user));
+  for (const user of added) {
+    if (journals.some((journal) => writersOf(journal).includes(user))) continue;
+    const unused = journals.find((journal) => !writersOf(journal).some((id) => current.includes(id)) && journal.pages.contents.every(isBlank));
+    if (unused) await unused.setFlag(ID, "personal.writers", [user]);
+    else await createJournal(actor, user);
+  }
+  if (added.length || !actor.getFlag(ID, "journalPlayers")) {
+    await actor.update({ [`flags.${ID}`]: { journalFor: actor.id, journalPlayers: [...had, ...added] } });
+  }
 }
 
-/** Pass on a character's new name or new players to its journal. */
+async function createJournal(actor, user) {
+  const id = foundry.utils.randomID();
+  const name = journalName(actor);
+  const { NONE, OWNER } = CONST.DOCUMENT_OWNERSHIP_LEVELS;
+  await JournalEntry.implementation.create({
+    _id: id,
+    name,
+    ownership: { default: NONE, [user]: OWNER },
+    pages: [{ name: game.i18n.localize("SESSION_BOOKENDS.Personal.Notes"), type: "text" }],
+    flags: { [ID]: { personal: { id, actor: actor.id, name, writers: [user], owners: [user], opinions: [] } } }
+  }, { keepId: true });
+}
+
+/** Share a journal with those of its writers who have the character now, and pass on the character's new name. */
 async function followCharacter(journal, actor) {
   const last = personal(journal);
-  const name = journalName(actor);
-  const owners = playersOf(actor);
-  if (name === last.name && sameItems(owners, last.owners)) return;
+  const writers = writersOf(journal);
+  const owners = currentWriters(journal, actor);
+  const former = owners.length ? null : game.users.get(writers[0])?.name;
+  const name = former
+    ? game.i18n.format("SESSION_BOOKENDS.Personal.FormerName", { name: actor.name, player: former })
+    : journalName(actor);
+  if (last.writers && name === last.name && sameItems(owners, last.owners)) return;
 
   const { ownership, flags } = journal.toObject();
   for (const user of last.owners) if (!owners.includes(user)) delete ownership[user];
   for (const user of owners) if (!last.owners.includes(user)) ownership[user] = CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER;
-  Object.assign(flags[ID].personal, { name, owners });
+  Object.assign(flags[ID].personal, { name, owners, writers });
   // Not recursive, because merging would keep the players who were taken out.
   await journal.update({ name: journal.name === last.name ? name : journal.name, ownership, flags }, { recursive: false });
 }
