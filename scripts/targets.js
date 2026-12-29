@@ -1,6 +1,6 @@
 import { JournalBook, belongsInBook, campaignJournals, canOpen } from "./journal-book.js";
 import { ownCharacterTarget } from "./own-character.js";
-import { findCharacters } from "./party.js";
+import { hasPartyPage } from "./party.js";
 import { ownJournal } from "./personal-journal.js";
 
 /**
@@ -16,10 +16,10 @@ const BUILT_IN = {
   ownJournal: { label: "SESSION_BOOKENDS.Target.OwnJournal", find: ownJournalTarget }
 };
 
-/** The party's page in the menu, or Foundry's own list while there are no characters to show on it. */
+/** The party's page in the menu, or Foundry's own list while there is nothing to show on it. */
 function partyTarget() {
   const name = game.i18n.localize("SESSION_BOOKENDS.Target.Actors");
-  if (!findCharacters().length) return { name, open: () => ui.actors.renderPopout() };
+  if (!hasPartyPage()) return { name, open: () => ui.actors.renderPopout() };
   return { name, open: (menu) => menu.toggleParty() };
 }
 

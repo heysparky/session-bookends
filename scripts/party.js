@@ -1,4 +1,6 @@
-import { partyMembers, playerCharacters } from "./personal-journal.js";
+import { getMenu } from "./menu-data.js";
+import { ownCharacterTarget } from "./own-character.js";
+import { partyMembers } from "./personal-journal.js";
 
 /** The most characters side by side. A larger party gets another row. */
 const MAX_IN_ROW = 6;
@@ -6,10 +8,34 @@ const MAX_IN_ROW = 6;
 /** How many points each torn edge has. */
 const EDGE_POINTS = 24;
 
-/** Everyone the "Characters" entry shows: the party, or without one, every player character. */
+/**
+ * Everyone the "Characters" entry shows: the characters the GM ticked, or the party.
+ * Without a party, that is the character each player has as theirs. One that a player
+ * only owns is not on it, so taking a character from a player takes it off the page.
+ */
 export function findCharacters() {
+  const { useParty, characters } = getMenu();
+  if (!useParty) return characters.map((id) => game.actors.get(id)).filter(Boolean);
   const members = partyMembers();
-  return members?.length ? members : playerCharacters();
+  if (members?.length) return members;
+  return game.actors.filter((actor) => game.users.some((user) => !user.isGM && user.character?.id === actor.id));
+}
+
+/** What the page offers a player without a character: choosing or creating one, or a line about why they can't. */
+function ownCharacterPrompt() {
+  if (game.user.isGM || game.user.character) return null;
+  const { status, open } = ownCharacterTarget();
+  return { label: status, canOpen: !!open };
+}
+
+/** Whether the page has anything to show this user. */
+export const hasPartyPage = () => findCharacters().length > 0 || !!ownCharacterPrompt();
+
+/** The actors a GM can tick for the page: characters, and whatever else players own, such as a companion. */
+export function choosableCharacters() {
+  const hasType = Actor.TYPES.includes("character");
+  return game.actors.filter((actor) => actor.type !== "group"
+    && (!hasType || actor.type === "character" || actor.hasPlayerOwner));
 }
 
 /**
@@ -18,7 +44,7 @@ export function findCharacters() {
  */
 export function describeParty() {
   const characters = findCharacters();
-  const rowCount = Math.ceil(characters.length / MAX_IN_ROW);
+  const rowCount = Math.max(1, Math.ceil(characters.length / MAX_IN_ROW));
   const columns = Math.ceil(characters.length / rowCount);
   const strips = characters.map((actor, index) => ({
     id: actor.id,
@@ -28,6 +54,8 @@ export function describeParty() {
     shape: tornShape(index)
   }));
   return {
+    prompt: ownCharacterPrompt(),
+    isEmpty: !characters.length,
     rowCount,
     // One character alone gets half the width, not all of it.
     columns: Math.max(2, columns),

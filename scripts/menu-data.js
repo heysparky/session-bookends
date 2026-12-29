@@ -35,6 +35,9 @@ export class MenuData extends foundry.abstract.DataModel {
       playlist: new f.StringField(),
       // The ids of the campaign journals, which open as the book.
       journals: new f.ArrayField(new f.StringField({ required: true, blank: false })),
+      // Who is on the Characters page: the party, or the actors with these ids.
+      useParty: new f.BooleanField({ initial: true }),
+      characters: new f.ArrayField(new f.StringField({ required: true, blank: false })),
       entries: new f.ArrayField(new f.SchemaField({
         label: new f.StringField(),
         target: new f.StringField()

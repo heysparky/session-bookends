@@ -112,13 +112,33 @@
     {{/each}}
     <button type="button" data-action="addEntry"><i class="fa-solid fa-plus" inert></i> {{localize "SESSION_BOOKENDS.Editor.Add"}}</button>
   </section>
+  <section class="tab {{tabs.characters.cssClass}}" data-group="main" data-tab="characters">
+    <div class="form-group">
+      <label for="session-bookends-use-party">{{localize "SESSION_BOOKENDS.Editor.UseParty"}}</label>
+      <div class="form-fields"><input type="checkbox" id="session-bookends-use-party" name="useParty" {{#if useParty}}checked{{/if}}></div>
+      <p class="hint">{{localize "SESSION_BOOKENDS.Editor.UsePartyHint"}}</p>
+    </div>
+    <div class="session-bookends-ticks">
+      {{#if characterGroups}}
+      <p class="hint">{{localize "SESSION_BOOKENDS.Editor.CharactersHint"}}</p>
+      {{#each characterGroups}}
+      {{#if name}}<strong>{{name}}</strong>{{/if}}
+      {{#each options}}
+      <label><input type="checkbox" name="characters.{{id}}" {{#if chosen}}checked{{/if}}> {{name}}</label>
+      {{/each}}
+      {{/each}}
+      {{else}}
+      <p class="hint">{{localize "SESSION_BOOKENDS.Editor.NoCharacters"}}</p>
+      {{/if}}
+    </div>
+  </section>
   <section class="tab {{tabs.journals.cssClass}}" data-group="main" data-tab="journals">
     {{#if journalGroups}}
     <p class="hint">{{localize "SESSION_BOOKENDS.Editor.JournalsHint"}}</p>
-    <div class="session-bookends-journals">
+    <div class="session-bookends-ticks">
       {{#each journalGroups}}
       {{#if name}}<strong>{{name}}</strong>{{/if}}
-      {{#each journals}}
+      {{#each options}}
       <label><input type="checkbox" name="journals.{{id}}" {{#if chosen}}checked{{/if}}> {{name}}</label>
       {{/each}}
       {{/each}}

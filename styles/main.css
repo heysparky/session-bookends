@@ -403,6 +403,36 @@ body:has(> .session-bookends-book) .session-bookends-menu .session-bookends-part
   text-shadow: 0 0 4px #000, 0 0 10px #000;
 }
 
+/* For a player without a character. It lies over the top of the strips, away from faces and names. */
+.session-bookends-menu .session-bookends-party-prompt {
+  position: absolute;
+  inset: 0 0 auto;
+  padding: 0.75rem 4rem 3rem;
+  background: linear-gradient(rgb(0 0 0 / 80%) 40%, transparent);
+  font-size: clamp(1.2rem, 1.7vw, 1.7rem);
+  text-align: center;
+  /* Only the words can be clicked, so the strips behind the shade still can too. */
+  pointer-events: none;
+}
+
+.session-bookends-menu .session-bookends-party-prompt button {
+  pointer-events: auto;
+}
+
+.session-bookends-menu .session-bookends-party-prompt p {
+  margin: 0;
+  padding: 0.5rem 1rem;
+  font-style: italic;
+}
+
+/* With nobody else on the page, it is in the middle. */
+.session-bookends-menu .session-bookends-party-prompt-alone {
+  inset: 0;
+  display: grid;
+  place-content: center;
+  background: none;
+}
+
 /* Without a pointer to bring one to life, all of them are in colour. */
 @media (hover: none) {
   .session-bookends-menu .session-bookends-strip {
@@ -548,10 +578,14 @@ body:has(> .session-bookends-book) .session-bookends-menu .session-bookends-part
   flex: none;
 }
 
-.session-bookends-editor .session-bookends-journals > * {
+.session-bookends-editor .session-bookends-ticks > :not(.hint) {
   display: flex;
   align-items: center;
   gap: 0.25rem;
+}
+
+.session-bookends-editor .tab:has([name="useParty"]:checked) .session-bookends-ticks {
+  display: none;
 }
 
 .session-bookends-editor .session-bookends-entry {

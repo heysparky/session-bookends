@@ -34,7 +34,7 @@ const playersOf = (actor) => game.users
 const isPlayerCharacter = (actor) => (actor.type === "character" && playersOf(actor).length > 0)
   || game.users.some((user) => !user.isGM && user.character?.id === actor.id);
 
-export const playerCharacters = () => game.actors.filter(isPlayerCharacter);
+const playerCharacters = () => game.actors.filter(isPlayerCharacter);
 
 /** The D&D system's primary party, or the world's only group. Null if there is no telling which group is the party. */
 function findParty() {
