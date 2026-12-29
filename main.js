@@ -6,6 +6,7 @@ import { MenuEditor } from "./scripts/menu-editor.js";
 import { addCover } from "./scripts/startup.js";
 import { JournalView } from "./scripts/journal-view.js";
 import { releaseFromFormerOwners } from "./scripts/own-character.js";
+import { followSession, joinSession } from "./scripts/session.js";
 import { syncPersonalJournals } from "./scripts/personal-journal.js";
 
 Hooks.once("init", () => {
@@ -34,6 +35,16 @@ Hooks.once("init", () => {
       // The GM may have changed who is in the party.
       syncPersonalJournals();
     }
+  });
+  // When the session starts. Its change tells every client to count down.
+  game.settings.register(ID, "start", {
+    scope: "world",
+    config: false,
+    type: new foundry.data.fields.SchemaField({
+      startsAt: new foundry.data.fields.NumberField({ required: true, nullable: false, initial: 0 }),
+      setAt: new foundry.data.fields.NumberField({ required: true, nullable: false, initial: 0 })
+    }),
+    onChange: followSession
   });
   game.keybindings.register(ID, "toggleMenu", {
     name: "SESSION_BOOKENDS.OpenMenu",
@@ -108,6 +119,8 @@ Hooks.on("updateUser", (user, changes) => {
   if ("character" in changes || "role" in changes || (user.isSelf && (chargenChanged || changes.flags?.[ID]))) MainMenu.refresh();
 });
 Hooks.on("deleteUser", () => MainMenu.refresh());
+
+Hooks.once("ready", joinSession);
 
 // Personal journals follow the characters, their players and the party.
 Hooks.once("ready", syncPersonalJournals);

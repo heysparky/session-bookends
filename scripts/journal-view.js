@@ -262,9 +262,22 @@ export class JournalView extends HandlebarsApplicationMixin(ApplicationV2) {
     this.#showPicture(button.dataset.src, button.dataset.alt);
   }
 
-  static #onEdit() {
+  /** Close the view, and open what was being read in Foundry's own window. One that is already open is left alone, as someone may be writing in it. */
+  static async moveToFoundry() {
+    const view = this.#instance;
+    if (!view.rendered) return;
+    const sheet = game.journal.get(view.#journalId)?.sheet;
+    if (sheet && !sheet.rendered) await view.#openInFoundry();
+    await this.close();
+  }
+
+  #openInFoundry() {
     const pageId = this.#pageId === CONTENTS ? this.#lastPageId : this.#pageId;
-    game.journal.get(this.#journalId)?.sheet.render(true, pageId ? { pageId } : {});
+    return game.journal.get(this.#journalId)?.sheet.render(true, pageId ? { pageId } : {});
+  }
+
+  static #onEdit() {
+    return this.#openInFoundry();
   }
 
   static #onClose() {

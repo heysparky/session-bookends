@@ -17,6 +17,7 @@
       {{/each}}
     </nav>
     {{/if}}
+    {{#if isGM}}<button type="button" class="session-bookends-begin" data-action="begin">{{localize "SESSION_BOOKENDS.Menu.Begin"}}</button>{{/if}}
     <button type="button" class="session-bookends-leave" data-action="leave">{{localize leaveLabel}}</button>
   </div>
   {{#if isGM}}

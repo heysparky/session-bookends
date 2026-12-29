@@ -6,6 +6,7 @@ import { JournalView } from "./journal-view.js";
 import { MenuEditor } from "./menu-editor.js";
 import { ownCharacterTarget } from "./own-character.js";
 import { describeParty, hasPartyPage } from "./party.js";
+import { beginSession, isBeginning } from "./session.js";
 import { applyLook, gameReady, hasCover, interfaceReady, removeCover } from "./startup.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -35,6 +36,7 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
       chooseParty: MainMenu.#onChooseParty,
       closeParty: MainMenu.#onCloseParty,
       toggleMusic: MainMenu.#onToggleMusic,
+      begin: MainMenu.#onBegin,
       edit: MainMenu.#onEdit,
       leave: MainMenu.#onLeave
     }
@@ -96,6 +98,8 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   static async #startMusic() {
+    // During the countdown the music has already made way for the intro track.
+    if (isBeginning()) return;
     const playlist = game.playlists.get(getMenu().playlist);
     if (playlist && game.users.activeGM?.isSelf && !isMusicPlaying()) {
       await playlist.playAll();
@@ -104,6 +108,11 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static toggle() {
     return this.#instance.rendered ? this.#instance.#enterGame() : this.open();
+  }
+
+  /** Take this user from the menu into the game, or only note that they are in it if the menu is closed. */
+  static async enterGame() {
+    await this.#instance.#enterGame();
   }
 
   /** Redraw the menu if it is on screen. */
@@ -125,7 +134,7 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
     MainMenu.#entered = true;
     localStorage.setItem(enteredKey(), Date.now());
     removeCover();
-    return this.close();
+    return this.rendered ? this.close() : this;
   }
 
   async _prepareContext() {
@@ -232,6 +241,13 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
     const playlist = game.playlists.get(getMenu().playlist);
     if (playlist?.playing) await playlist.stopAll();
     else await playlist?.playAll();
+  }
+
+  static async #onBegin(event, button) {
+    button.disabled = true;
+    await gameReady;
+    await beginSession();
+    button.disabled = false;
   }
 
   static async #onEdit() {
