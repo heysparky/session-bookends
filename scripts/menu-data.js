@@ -5,6 +5,9 @@ const COLORS = { background: "#140e12", text: "#f7e8c3", accent: "#dc9a48" };
 /** The colours of the first version, which menus saved back then still hold. */
 const FIRST_COLORS = { background: "#17110f", text: "#f0e4d0", accent: "#c98f5a" };
 
+/** Where a new picture starts, before the GM moves it. */
+export const FRAMING = { pictureX: 25, pictureY: 50, pictureZoom: 1 };
+
 /** Everything the GM can change about the menu, saved as one world setting. */
 export class MenuData extends foundry.abstract.DataModel {
   static defineSchema() {
@@ -13,6 +16,10 @@ export class MenuData extends foundry.abstract.DataModel {
       title: new f.StringField(),
       subtitle: new f.StringField(),
       image: new f.FilePathField({ categories: ["IMAGE"], initial: `modules/${ID}/assets/two-men-contemplating-the-moon.webp` }),
+      // How the picture sits in its place: the spot that shows, in percent, and how far it is zoomed in.
+      pictureX: new f.NumberField({ required: true, nullable: false, min: 0, max: 100, initial: FRAMING.pictureX }),
+      pictureY: new f.NumberField({ required: true, nullable: false, min: 0, max: 100, initial: FRAMING.pictureY }),
+      pictureZoom: new f.NumberField({ required: true, nullable: false, min: 1, max: 4, initial: FRAMING.pictureZoom }),
       fade: new f.StringField({ required: true, blank: false, choices: FADES, initial: "mist" }),
       background: new f.ColorField({ required: true, nullable: false, initial: COLORS.background }),
       text: new f.ColorField({ required: true, nullable: false, initial: COLORS.text }),

@@ -1,8 +1,20 @@
 import { ID, FADES, WASHES } from "./constants.js";
-import { getMenu } from "./menu-data.js";
-import { targetGroups } from "./targets.js";
+import { FRAMING, getMenu } from "./menu-data.js";
+import { applyLook } from "./startup.js";
+import { describeMenu, targetGroups } from "./targets.js";
 
 const STARTER = "starter";
+
+/** Screens to preview the menu on, as width divided by height. */
+const SCREENS = {
+  own: { label: "SESSION_BOOKENDS.Editor.ScreenOwn" },
+  ultrawide: { label: "SESSION_BOOKENDS.Editor.ScreenUltrawide", shape: 21 / 9 },
+  laptop: { label: "SESSION_BOOKENDS.Editor.ScreenLaptop", shape: 16 / 10 },
+  tablet: { label: "SESSION_BOOKENDS.Editor.ScreenTablet", shape: 4 / 3 }
+};
+
+/** The most room the preview takes, in pixels. */
+const PREVIEW = { width: 570, height: 280 };
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -18,7 +30,8 @@ export class MenuEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     actions: {
       addEntry: MenuEditor.#onAddEntry,
       removeEntry: MenuEditor.#onRemoveEntry,
-      moveEntry: MenuEditor.#onMoveEntry
+      moveEntry: MenuEditor.#onMoveEntry,
+      resetFraming: MenuEditor.#onResetFraming
     }
   };
 
@@ -44,6 +57,9 @@ export class MenuEditor extends HandlebarsApplicationMixin(ApplicationV2) {
 
   #draft = getMenu();
 
+  /** The screen in the preview. It is not saved. */
+  #screen = "own";
+
   async _prepareContext(options) {
     const draft = this.#draft;
     return {
@@ -52,6 +68,7 @@ export class MenuEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       worldTitle: game.world.title,
       fades: Object.entries(FADES).map(([value, label]) => ({ value, label, selected: value === draft.fade })),
       washes: Object.entries(WASHES).map(([value, label]) => ({ value, label, selected: value === draft.wash })),
+      screens: Object.entries(SCREENS).map(([value, { label }]) => ({ value, label, selected: value === this.#screen })),
       playlists: game.playlists.contents.map(({ id, name }) => ({ id, name, selected: id === draft.playlist })),
       journalGroups: this.#journalGroups(),
       offerStarter: !game.playlists.some((playlist) => playlist.flags[ID]?.starter),
@@ -84,6 +101,7 @@ export class MenuEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     this.element.addEventListener("invalid", (event) => {
       this.changeTab(event.target.closest(".tab").dataset.tab, "main");
     }, { capture: true });
+    for (const type of ["input", "change"]) this.element.addEventListener(type, () => this.#drawPreview());
   }
 
   async _onRender(context, options) {
@@ -110,6 +128,41 @@ export class MenuEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       this.element.querySelector(`[name="${name}"]`).addEventListener("change", () => this.#showWash());
     }
     this.#showWash();
+    this.#activateFraming();
+    await this.#drawPreview();
+  }
+
+  /** Let the GM move and zoom the picture in the preview. */
+  #activateFraming() {
+    const preview = this.element.querySelector(".session-bookends-preview");
+    const { pictureZoom } = this.element.elements;
+    preview.addEventListener("pointerdown", (event) => {
+      if (event.button !== 0) return;
+      preview.setPointerCapture(event.pointerId);
+    });
+    preview.addEventListener("pointermove", (event) => {
+      if (preview.hasPointerCapture(event.pointerId)) this.#movePicture(event.movementX, event.movementY);
+    });
+    preview.addEventListener("wheel", (event) => {
+      event.preventDefault();
+      pictureZoom.value = Number(pictureZoom.value) - Math.sign(event.deltaY) * 0.1;
+      this.#showFraming();
+    }, { passive: false });
+    preview.addEventListener("keydown", (event) => {
+      const step = { ArrowLeft: [-10, 0], ArrowRight: [10, 0], ArrowUp: [0, -10], ArrowDown: [0, 10] }[event.key];
+      if (!step) return;
+      event.preventDefault();
+      event.stopPropagation();
+      this.#movePicture(...step);
+    });
+    // A new picture has nothing to do with where the last one was.
+    this.element.querySelector('[name="image"]').addEventListener("change", () => {
+      MenuEditor.#onResetFraming.call(this);
+      this.#drawPreview();
+    });
+    this.element.querySelector("#session-bookends-screen").addEventListener("change", (event) => {
+      this.#screen = event.target.value;
+    });
   }
 
   /** Match the preview of the wash to what is in the form. */
@@ -123,9 +176,52 @@ export class MenuEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     box.style.setProperty(`--${ID}-wash-y`, `${washY}%`);
   }
 
+  /** Move the picture with the pointer, by a distance in the shrunken preview. It stops at its own edges. */
+  #movePicture(right, down) {
+    const img = this.element.querySelector(".session-bookends-preview .session-bookends-picture img");
+    if (!img?.naturalWidth) return;
+    const { pictureX, pictureY, pictureZoom } = this.element.elements;
+    const { width, height } = img.parentElement.getBoundingClientRect();
+    const size = Math.max(width / img.naturalWidth, height / img.naturalHeight) * pictureZoom.value;
+    const move = (input, distance, spare) => {
+      if (spare > 0.5) input.value = Math.clamp(input.value - (distance / spare) * 100, 0, 100).toFixed(2);
+    };
+    move(pictureX, right, img.naturalWidth * size - width);
+    move(pictureY, down, img.naturalHeight * size - height);
+    this.#showFraming();
+  }
+
+  #showFraming() {
+    applyLook(this.element.querySelector(".session-bookends-preview .session-bookends-menu"), this.#readFields());
+  }
+
+  /** Draw the real menu, as it is in the form now, at the size of the chosen screen and shrunk to fit. */
+  async #drawPreview() {
+    const menu = this.#readFields();
+    const html = await foundry.applications.handlebars.renderTemplate(`modules/${ID}/templates/main-menu.hbs`, {
+      ...describeMenu(menu),
+      leaveLabel: "SESSION_BOOKENDS.Menu.Enter"
+    });
+    const preview = this.element.querySelector(".session-bookends-preview");
+    const screen = preview.querySelector(".session-bookends-menu");
+    const height = window.innerHeight;
+    const width = height * (SCREENS[this.#screen].shape ?? window.innerWidth / height);
+    const scale = Math.min(PREVIEW.width / width, PREVIEW.height / height);
+    Object.assign(preview.style, { width: `${width * scale}px`, height: `${height * scale}px` });
+    Object.assign(screen.style, { width: `${width}px`, height: `${height}px`, transform: `scale(${scale})` });
+    screen.innerHTML = html;
+    applyLook(screen, menu);
+    preview.classList.toggle("session-bookends-no-framing", !menu.image);
+    this.element.querySelector(".session-bookends-framing").classList.toggle("session-bookends-no-picture", !menu.image);
+  }
+
+  #readFields() {
+    return readFields(new foundry.applications.ux.FormDataExtended(this.element));
+  }
+
   /** Keep what has been typed so far when the list of entries changes. */
   #readForm() {
-    const { entries, ...rest } = readFields(new foundry.applications.ux.FormDataExtended(this.element));
+    const { entries, ...rest } = this.#readFields();
     Object.assign(this.#draft, rest, { entries });
     return this.#draft.entries;
   }
@@ -146,6 +242,11 @@ export class MenuEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     const [entry] = entries.splice(from, 1);
     entries.splice(from + Number(button.dataset.by), 0, entry);
     this.render();
+  }
+
+  static #onResetFraming() {
+    Object.entries(FRAMING).forEach(([name, value]) => (this.element.elements[name].value = value));
+    this.#showFraming();
   }
 
   static async #onSave(event, form, formData) {

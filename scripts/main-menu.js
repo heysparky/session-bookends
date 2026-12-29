@@ -1,6 +1,6 @@
 import { ID } from "./constants.js";
 import { getMenu } from "./menu-data.js";
-import { findTarget } from "./targets.js";
+import { describeMenu, findTarget } from "./targets.js";
 import { JournalBook } from "./journal-book.js";
 import { MenuEditor } from "./menu-editor.js";
 import { applyLook, gameReady, hasCover, interfaceReady, removeCover } from "./startup.js";
@@ -97,14 +97,8 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
     const menu = getMenu();
     const playlist = game.playlists.get(menu.playlist);
     return {
-      ...menu,
-      title: menu.title || game.world.title,
-      entries: menu.entries.flatMap((entry, index) => {
-        const target = findTarget(entry.target);
-        return target ? [{ index, label: target.status ?? (entry.label || target.name), canOpen: !!target.open }] : [];
-      }),
+      ...describeMenu(menu),
       isGM: game.user.isGM,
-      hasWash: !!menu.image && menu.wash === "picture",
       leaveLabel: MainMenu.#entered ? "SESSION_BOOKENDS.Menu.Return" : "SESSION_BOOKENDS.Menu.Enter",
       // Other music is left alone, so the button only shows when it can't play over any.
       hasMusic: !!playlist && (playlist.playing || !isMusicPlaying()),

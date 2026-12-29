@@ -46,6 +46,19 @@ export function findTarget(target) {
   };
 }
 
+/** What the menu's template needs to draw a menu, saved or still being edited. */
+export function describeMenu(menu) {
+  return {
+    ...menu,
+    title: menu.title || game.world.title,
+    entries: menu.entries.flatMap((entry, index) => {
+      const target = findTarget(entry.target);
+      return target ? [{ index, label: target.status ?? (entry.label || target.name), canOpen: !!target.open }] : [];
+    }),
+    hasWash: !!menu.image && menu.wash === "picture"
+  };
+}
+
 /** Choices for the editor's "Opens" list, grouped, with the current one marked. */
 export function targetGroups(current) {
   const option = (value, label) => ({ value, label, selected: value === current });

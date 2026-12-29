@@ -18,24 +18,21 @@ let cover = null;
 /** Hide the screen behind the menu's picture, until the menu itself is drawn. */
 export function addCover() {
   const menu = getMenu();
-  const picture = (className) => {
+  const addPicture = (className) => {
+    const box = document.createElement("div");
+    box.className = className;
     const img = document.createElement("img");
-    img.className = className;
     img.alt = "";
     img.src = menu.image;
-    return img;
+    box.append(img);
+    cover.append(box);
   };
   cover = document.createElement("div");
   cover.className = `${ID}-menu ${ID}-cover`;
   applyLook(cover, menu);
   if (menu.image) {
-    if (menu.wash === "picture") {
-      const wash = document.createElement("div");
-      wash.className = `${ID}-wash`;
-      wash.append(picture(""));
-      cover.append(wash);
-    }
-    cover.append(picture(`${ID}-picture ${ID}-fade-${menu.fade}`));
+    if (menu.wash === "picture") addPicture(`${ID}-wash`);
+    addPicture(`${ID}-picture ${ID}-fade-${menu.fade}`);
   }
   document.body.append(cover);
   setTimeout(removeCover, COVER_LIMIT);
@@ -48,9 +45,12 @@ export function removeCover() {
   cover = null;
 }
 
-/** Pass the menu's colours and wash to the stylesheet. */
+/** Pass the menu's colours, wash and picture framing to the stylesheet. */
 export function applyLook(element, menu) {
   for (const name of ["background", "text", "accent", "shadow"]) element.style.setProperty(`--${ID}-${name}`, menu[name]);
   element.style.setProperty(`--${ID}-wash-x`, `${menu.washX}%`);
   element.style.setProperty(`--${ID}-wash-y`, `${menu.washY}%`);
+  element.style.setProperty(`--${ID}-picture-x`, `${menu.pictureX}%`);
+  element.style.setProperty(`--${ID}-picture-y`, `${menu.pictureY}%`);
+  element.style.setProperty(`--${ID}-picture-zoom`, menu.pictureZoom);
 }

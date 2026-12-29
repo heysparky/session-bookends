@@ -16,6 +16,8 @@
 
 /* The full-screen menu: above Foundry's interface, below its windows. */
 .session-bookends-menu {
+  /* Where the picture ends and the menu side begins. */
+  --session-bookends-split: 63%;
   position: fixed;
   inset: 0;
   z-index: calc(var(--z-index-window, 100) - 1) !important;
@@ -47,7 +49,7 @@
 
 .session-bookends-menu .session-bookends-wash {
   position: absolute;
-  inset: 0 0 0 45%;
+  inset: 0 0 0 40%;
 }
 
 .session-bookends-wash img {
@@ -76,34 +78,47 @@
   );
 }
 
+/* Every edge style fades inside the picture, so none of it reaches the menu side. */
 .session-bookends-menu .session-bookends-picture {
   position: absolute;
   inset: 0 auto 0 0;
-  width: 80%;
+  width: var(--session-bookends-split);
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Position and zoom share one spot, so the picture fills its place at any setting and on any screen. */
+.session-bookends-menu .session-bookends-picture img {
+  display: block;
+  width: 100%;
   height: 100%;
   max-width: none;
   border: none;
   border-radius: 0;
   object-fit: cover;
-  object-position: 25% 50%;
+  object-position: var(--session-bookends-picture-x) var(--session-bookends-picture-y);
+  transform: scale(var(--session-bookends-picture-zoom));
+  transform-origin: var(--session-bookends-picture-x) var(--session-bookends-picture-y);
 }
 
 .session-bookends-menu .session-bookends-fade-mist {
-  mask: url("../assets/mist-mask.webp") 0 0 / 100% 100% no-repeat;
+  mask: url("../assets/mist-mask.webp") 0 0 / 107% 100% no-repeat;
 }
 
 .session-bookends-menu .session-bookends-fade-soft {
-  mask-image: linear-gradient(to right, #000 58%, transparent 96%);
+  mask-image: linear-gradient(to right, #000 62%, transparent);
 }
 
-.session-bookends-menu .session-bookends-fade-clean {
-  width: 62%;
-  box-shadow: 0 0 3rem #000;
+.session-bookends-menu .session-bookends-fade-clean::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset -1.5rem 0 2rem -1rem rgb(0 0 0 / 80%);
 }
 
 .session-bookends-menu .session-bookends-panel {
   position: absolute;
-  inset: 0 0 0 63%;
+  inset: 0 0 0 var(--session-bookends-split);
   padding: 4rem 1.5rem;
   display: flex;
   flex-direction: column;
@@ -232,8 +247,11 @@
     inset: 0 0 auto;
     width: 100%;
     height: 40%;
-    border: none;
     mask: linear-gradient(to bottom, #000 55%, transparent);
+  }
+
+  .session-bookends-menu .session-bookends-fade-clean::after {
+    display: none;
   }
 
   .session-bookends-menu .session-bookends-wash {
@@ -241,7 +259,7 @@
   }
 
   .session-bookends-menu .session-bookends-panel {
-    inset: 35% 0 0;
+    inset: 40% 0 0;
     padding: 1rem;
   }
 }
@@ -303,9 +321,37 @@
   pointer-events: none;
 }
 
+/* The real menu at full size, shrunk to fit. */
+.session-bookends-editor .session-bookends-preview {
+  position: relative;
+  align-self: center;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+}
+
+.session-bookends-editor .session-bookends-preview:active {
+  cursor: grabbing;
+}
+
+.session-bookends-editor .session-bookends-preview.session-bookends-no-framing {
+  cursor: default;
+}
+
+.session-bookends-editor .session-bookends-preview:focus-visible {
+  outline: 2px solid var(--session-bookends-accent);
+}
+
+.session-bookends-editor .session-bookends-preview .session-bookends-menu {
+  position: absolute;
+  inset: 0 auto auto 0;
+  transform-origin: 0 0;
+  animation: none;
+}
+
 /* One height for every tab, so the tabs and the Save button stay put. */
 .session-bookends-editor .session-bookends-editor-body {
-  height: min(36rem, 65vh);
+  height: min(42rem, 68vh);
 }
 
 .session-bookends-editor .tab.active {
