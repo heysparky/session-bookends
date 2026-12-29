@@ -35,14 +35,6 @@
       "Soft": "Soft fade",
       "Clean": "Clean edge"
     },
-    "Border": {
-      "Carved": "Carved leather",
-      "Leather": "Studded leather",
-      "Rope": "Twisted rope",
-      "Gilded": "Gilded leaves",
-      "Stone": "Carved stone",
-      "None": "No border"
-    },
     "Wash": {
       "Picture": "Blurred from the picture",
       "Plain": "Plain colour"
@@ -67,14 +59,13 @@
       "PlayersOnly": "Players see their own character here",
       "Waiting": "Your character is waiting for your GM"
     },
-    "Book": {
-      "List": "Campaign journals",
-      "Edit": "Edit this journal",
-      "Close": "Close the book",
-      "Back": "Turn back",
-      "Next": "Turn the page",
+    "Journal": {
+      "Contents": "Contents",
+      "Edit": "Edit journal",
+      "Close": "Close the journal",
+      "SeePicture": "See the whole picture",
       "OpenPage": "Open this page",
-      "Blank": "These pages are blank.",
+      "Blank": "There is nothing written here yet.",
       "NoJournals": "There is nothing to read yet."
     },
     "Party": {
@@ -125,12 +116,6 @@
       "Background": "Shade colour",
       "Text": "Text colour",
       "Accent": "Highlight colour",
-      "Border": "Journal border",
-      "BorderHint": "Frames the screen while a journal book is open.",
-      "BorderColor": "Border colour",
-      "BorderColorHint": "The coloured parts of the border, such as the leather or the red strand of the rope.",
-      "Shadow": "Border shadow colour",
-      "ShadowHint": "Glows behind the border while a journal book is open. Choose black for a plain shadow.",
       "Playlist": "Playlist",
       "NoMusic": "No music",
       "PlaylistHint": "Everyone hears it. It starts when the GM first opens the menu, never over other music, and carries on until you stop it.",
@@ -138,7 +123,7 @@
       "UsePartyHint": "The Characters page shows the members of the primary party, or the character assigned to each player if there is no party. Turn this off to choose the characters yourself.",
       "CharactersHint": "Tick who is on the Characters page. Everyone can see who is ticked, but only opens the sheets they have permission for. While nobody is ticked, the Characters entry opens Foundry's own list.",
       "NoCharacters": "This world has no characters yet.",
-      "JournalsHint": "Tick the journals that open as the book. All others open the normal Foundry way. Personal journals always open as the book, so they are not listed. While none are ticked, the Journal entry opens Foundry's own list.",
+      "JournalsHint": "Tick the journals that open beside the menu, over a picture. All others open the normal Foundry way. Personal journals always open beside the menu, so they are not listed. While none are ticked, the Journal entry opens Foundry's own list.",
       "NoJournals": "This world has no journals yet.",
       "EntriesHint": "Leave a name empty to use the name of what it opens. Players only see an entry if they have permission to see what it opens.",
       "EntryName": "Name on the menu",

@@ -71,26 +71,6 @@
       <label>{{localize "SESSION_BOOKENDS.Editor.Accent"}}</label>
       <div class="form-fields"><color-picker name="accent" value="{{accent}}"></color-picker></div>
     </div>
-    <div class="form-group">
-      <label for="session-bookends-border">{{localize "SESSION_BOOKENDS.Editor.Border"}}</label>
-      <div class="form-fields">
-        <select id="session-bookends-border" name="border">
-          {{#each borders}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{localize label}}</option>{{/each}}
-        </select>
-      </div>
-      <p class="hint">{{localize "SESSION_BOOKENDS.Editor.BorderHint"}}</p>
-    </div>
-    <div class="session-bookends-border-sample"></div>
-    <div class="form-group">
-      <label>{{localize "SESSION_BOOKENDS.Editor.BorderColor"}}</label>
-      <div class="form-fields"><color-picker name="borderColor" value="{{borderColor}}"></color-picker></div>
-      <p class="hint">{{localize "SESSION_BOOKENDS.Editor.BorderColorHint"}}</p>
-    </div>
-    <div class="form-group">
-      <label>{{localize "SESSION_BOOKENDS.Editor.Shadow"}}</label>
-      <div class="form-fields"><color-picker name="shadow" value="{{shadow}}"></color-picker></div>
-      <p class="hint">{{localize "SESSION_BOOKENDS.Editor.ShadowHint"}}</p>
-    </div>
   </section>
   <section class="tab {{tabs.entries.cssClass}}" data-group="main" data-tab="entries">
     <p class="hint">{{localize "SESSION_BOOKENDS.Editor.EntriesHint"}}</p>
