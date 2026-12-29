@@ -118,7 +118,8 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
   /** Redraw the menu if it is on screen. */
   static refresh() {
     if (!this.#instance.rendered) return;
-    this.#instance.element.classList.remove(`${ID}-covered`);
+    // The words fade in only once. The "covered" class stays, or the whole menu would fade in again and show the map.
+    this.#instance.element.classList.remove(`${ID}-words-arriving`);
     this.#instance.render();
   }
 
@@ -167,7 +168,7 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
     this.element.focus();
     if (!hasCover()) return;
     // The cover shows the same picture, so only the words fade in. It goes once the menu's own copy is drawn.
-    this.element.classList.add(`${ID}-covered`);
+    this.element.classList.add(`${ID}-covered`, `${ID}-words-arriving`);
     const pictures = [...this.element.querySelectorAll("img")].map((img) => img.decode());
     Promise.allSettled(pictures).then(removeCover);
   }

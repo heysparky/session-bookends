@@ -5,12 +5,12 @@
     <div class="session-bookends-row">
       {{#each this}}
       {{#if canOpen}}
-      <button type="button" class="session-bookends-strip" data-action="openCharacter" data-id="{{id}}" style="clip-path: {{shape}}">
+      <button type="button" class="session-bookends-strip{{#if framing}} session-bookends-framed{{/if}}" data-action="openCharacter" data-id="{{id}}" style="clip-path: {{shape}}{{#if framing}}; {{framing}}{{/if}}">
         <img class="session-bookends-strip-back" src="{{img}}" alt=""><img class="session-bookends-strip-front" src="{{img}}" alt="">
         <span>{{name}}{{#if isClaiming}}<small>{{localize "SESSION_BOOKENDS.Claim.Waiting"}}</small>{{/if}}{{#if opinion}}<em>{{opinion}}</em>{{/if}}</span>
       </button>
       {{else}}
-      <div class="session-bookends-strip" style="clip-path: {{shape}}" {{#if opinion}}tabindex="0"{{/if}}>
+      <div data-id="{{id}}" class="session-bookends-strip{{#if framing}} session-bookends-framed{{/if}}" style="clip-path: {{shape}}{{#if framing}}; {{framing}}{{/if}}" {{#if opinion}}tabindex="0"{{/if}}>
         <img class="session-bookends-strip-back" src="{{img}}" alt=""><img class="session-bookends-strip-front" src="{{img}}" alt="">
         <span>{{name}}{{#if isClaiming}}<small>{{localize "SESSION_BOOKENDS.Claim.Waiting"}}</small>{{/if}}{{#if opinion}}<em>{{opinion}}</em>{{/if}}</span>
       </div>
@@ -19,24 +19,28 @@
     </div>
     {{/each}}
   </div>
-  {{#with party.prompt}}
-  <div class="session-bookends-party-prompt{{#if ../party.isEmpty}} session-bookends-party-prompt-alone{{/if}}">
-    {{#if canOpen}}
-    <button type="button" data-action="pickOwnCharacter">{{label}}</button>
-    {{else}}
-    <p>{{label}}</p>
+  {{#unless party.isPreview}}
+  <div class="session-bookends-party-bar">
+    {{#if isGM}}
+    <button type="button" data-action="chooseParty"><i class="fa-solid fa-users" inert></i> {{localize "SESSION_BOOKENDS.Party.Choose"}}</button>
     {{/if}}
+    {{#if party.canClaim}}
+    <button type="button" data-action="claimCharacter"><i class="fa-solid fa-hand" inert></i> {{localize "SESSION_BOOKENDS.Claim.Any"}}</button>
+    {{/if}}
+    {{#if party.canRelease}}
+    <button type="button" data-action="releaseCharacter"><i class="fa-solid fa-hand-holding" inert></i> {{localize "SESSION_BOOKENDS.Claim.Release"}}</button>
+    {{/if}}
+    {{#with party.prompt}}
+    <div class="session-bookends-party-prompt{{#if ../party.isEmpty}} session-bookends-party-prompt-alone{{/if}}">
+      {{#if canOpen}}
+      <button type="button" data-action="pickOwnCharacter"><i class="fa-solid fa-user" inert></i> {{label}}</button>
+      {{else}}
+      <p>{{label}}</p>
+      {{/if}}
+    </div>
+    {{/with}}
   </div>
-  {{/with}}
-  {{#if isGM}}
-  <button type="button" class="session-bookends-party-choose" data-action="chooseParty"><i class="fa-solid fa-users" inert></i> {{localize "SESSION_BOOKENDS.Party.Choose"}}</button>
-  {{/if}}
-  {{#if party.canClaim}}
-  <button type="button" class="session-bookends-party-choose" data-action="claimCharacter"><i class="fa-solid fa-hand" inert></i> {{localize "SESSION_BOOKENDS.Claim.Any"}}</button>
-  {{/if}}
-  {{#if party.canRelease}}
-  <button type="button" class="session-bookends-party-choose" data-action="releaseCharacter"><i class="fa-solid fa-hand-holding" inert></i> {{localize "SESSION_BOOKENDS.Claim.Release"}}</button>
-  {{/if}}
   <button type="button" class="session-bookends-party-close" data-action="closeParty" aria-label="{{localize "SESSION_BOOKENDS.Party.Close"}}" data-tooltip><i class="fa-solid fa-xmark" inert></i></button>
+  {{/unless}}
   {{/if}}
 </section>

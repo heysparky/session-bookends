@@ -1,4 +1,6 @@
+import { ID } from "./constants.js";
 import { claimableCharacters, isClaiming, releasableCharacter } from "./claim.js";
+import { getMenu } from "./menu-data.js";
 import { ownCharacterTarget } from "./own-character.js";
 import { ownOpinions } from "./personal-journal.js";
 import { characterOf, findRoster } from "./roster.js";
@@ -10,7 +12,7 @@ const MAX_IN_ROW = 6;
 const EDGE_POINTS = 24;
 
 /** Everyone the "Characters" entry shows. */
-export const findCharacters = () => findRoster().members;
+export const findCharacters = (menu) => findRoster(menu).members;
 
 /** What the page offers a player without a character: choosing or creating one, or a line about why they can't. */
 function ownCharacterPrompt() {
@@ -35,16 +37,19 @@ export function choosableCharacters() {
  * What the template needs to draw the characters as strips. Everyone sees the whole
  * party, but only sheets that Foundry lets this user open can be clicked. On a character
  * they don't control, they see what they wrote about it in their own journal.
+ * The editor passes the menu it is working on, which is not saved yet.
  */
-export function describeParty() {
-  const characters = findCharacters();
+export function describeParty(menu = getMenu()) {
+  const characters = findCharacters(menu);
+  const portraits = new Map(menu.portraits.map((portrait) => [portrait.actor, portrait]));
   const rowCount = Math.max(1, Math.ceil(characters.length / MAX_IN_ROW));
   const columns = Math.ceil(characters.length / rowCount);
   const opinions = ownOpinions();
   const strips = characters.map((actor, index) => ({
     id: actor.id,
     name: actor.name,
-    img: actor.img,
+    img: portraits.get(actor.id)?.image ?? actor.img,
+    framing: framingStyle(portraits.get(actor.id)),
     opinion: actor.isOwner ? "" : opinions.get(actor.id),
     canOpen: actor.testUserPermission(game.user, "LIMITED"),
     isClaiming: isClaiming(actor),
@@ -60,6 +65,14 @@ export function describeParty() {
     columns: Math.max(2, columns),
     rows: Array.from({ length: rowCount }, (_, row) => strips.slice(row * columns, (row + 1) * columns))
   };
+}
+
+/** The custom properties that place a picture the GM moved. Null leaves it to the stylesheet. */
+function framingStyle(portrait) {
+  if (!portrait?.ratio) return null;
+  const { x, y, zoom, ratio } = portrait;
+  return Object.entries({ x: `${x}%`, y: `${y}%`, zoom, ratio })
+    .map(([name, value]) => `--${ID}-portrait-${name}: ${value}`).join("; ");
 }
 
 /**

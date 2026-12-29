@@ -64,7 +64,7 @@
       "NoJournals": "There is nothing to read yet."
     },
     "Party": {
-      "Choose": "Choose who is here",
+      "Choose": "Edit characters",
       "Close": "Back to the picture"
     },
     "Claim": {
@@ -140,6 +140,11 @@
       "PartyFromActor": "Right now the party is everyone in the group actor \"{name}\". To take a character off the page, remove it from that group, or turn off \"Use the party\".",
       "PartyFromPlayers": "Right now there is no group actor with members, so the page shows the character assigned to each player.",
       "CharactersHint": "Tick who is on the Characters page. Everyone can see who is ticked, but only opens the sheets they have permission for. While nobody is ticked, the Characters entry opens Foundry's own list.",
+      "Portraits": "Their pictures",
+      "PortraitOf": "Character",
+      "PortraitHint": "Only for the Characters page. The character's sheet and token keep theirs. Leave it empty to use the character's own picture.",
+      "PortraitPreview": "Preview of the Characters page. Drag a character's picture or use the arrow keys to move it.",
+      "PortraitFramingHint": "Click a character above and drag their picture to move it. Use the slider or the mouse wheel to zoom. Start over brings back the character's own picture.",
       "NoCharacters": "This world has no characters yet.",
       "JournalsHint": "Tick the journals that open beside the menu, over a picture. All others open the normal Foundry way. Personal journals always open beside the menu, so they are not listed. While none are ticked, the Journal entry opens Foundry's own list.",
       "NoJournals": "This world has no journals yet.",

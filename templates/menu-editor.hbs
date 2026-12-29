@@ -112,6 +112,29 @@
       <p class="hint">{{localize "SESSION_BOOKENDS.Editor.NoCharacters"}}</p>
       {{/if}}
     </div>
+    <fieldset class="session-bookends-portraits" hidden>
+      <legend>{{localize "SESSION_BOOKENDS.Editor.Portraits"}}</legend>
+      <div class="form-group">
+        <label for="session-bookends-portrait-of">{{localize "SESSION_BOOKENDS.Editor.PortraitOf"}}</label>
+        <div class="form-fields"><select id="session-bookends-portrait-of"></select></div>
+      </div>
+      <div class="form-group">
+        <label>{{localize "SESSION_BOOKENDS.Editor.Picture"}}</label>
+        <div class="form-fields"><file-picker name="portraitImage" type="image"></file-picker></div>
+        <p class="hint">{{localize "SESSION_BOOKENDS.Editor.PortraitHint"}}</p>
+      </div>
+      <div class="session-bookends-portrait-preview" tabindex="0" role="group" aria-label="{{localize "SESSION_BOOKENDS.Editor.PortraitPreview"}}">
+        <div class="session-bookends-menu"></div>
+      </div>
+      <div class="form-group">
+        <label for="session-bookends-portrait-zoom">{{localize "SESSION_BOOKENDS.Editor.Zoom"}}</label>
+        <div class="form-fields">
+          <input type="range" id="session-bookends-portrait-zoom" min="0.3" max="4" step="0.05">
+          <button type="button" class="session-bookends-portrait-reset">{{localize "SESSION_BOOKENDS.Editor.ResetFraming"}}</button>
+        </div>
+        <p class="hint">{{localize "SESSION_BOOKENDS.Editor.PortraitFramingHint"}}</p>
+      </div>
+    </fieldset>
   </section>
   <section class="tab {{tabs.journals.cssClass}}" data-group="main" data-tab="journals">
     {{#if journalGroups}}

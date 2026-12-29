@@ -38,6 +38,17 @@ export class MenuData extends foundry.abstract.DataModel {
       // Who is on the Characters page: the party, or the actors with these ids.
       useParty: new f.BooleanField({ initial: true }),
       characters: new f.ArrayField(new f.StringField({ required: true, blank: false })),
+      // The pictures on the Characters page that the GM chose or moved. Without an image it is the actor's own.
+      // `x` and `y` are where it sits in its strip, in percent. At zoom 1 it is as high as the strip.
+      // `ratio` is its width divided by its height, or 0 if it was never moved or zoomed.
+      portraits: new f.ArrayField(new f.SchemaField({
+        actor: new f.StringField({ required: true, blank: false }),
+        image: new f.FilePathField({ categories: ["IMAGE"] }),
+        x: new f.NumberField({ required: true, nullable: false, min: 0, max: 100, initial: 50 }),
+        y: new f.NumberField({ required: true, nullable: false, min: 0, max: 100, initial: 100 }),
+        zoom: new f.NumberField({ required: true, nullable: false, min: 0.3, max: 4, initial: 1 }),
+        ratio: new f.NumberField({ required: true, nullable: false, min: 0, initial: 0 })
+      })),
       entries: new f.ArrayField(new f.SchemaField({
         label: new f.StringField(),
         target: new f.StringField()

@@ -35,8 +35,8 @@
   animation: none;
 }
 
-.session-bookends-covered .session-bookends-panel,
-.session-bookends-covered .session-bookends-gm {
+.session-bookends-words-arriving .session-bookends-panel,
+.session-bookends-words-arriving .session-bookends-gm {
   animation: session-bookends-appear 1.2s ease-out;
 }
 
@@ -343,7 +343,7 @@ body:has(> .session-bookends-journal) .session-bookends-menu :is(.session-booken
   flex-grow: 1.4;
 }
 
-.session-bookends-menu .session-bookends-strip:is(:hover, :focus-visible) {
+.session-bookends-menu .session-bookends-strip:is(:hover, :focus-visible, .session-bookends-selected) {
   flex-grow: 1.8;
   filter: none;
   outline: none;
@@ -381,6 +381,20 @@ body:has(> .session-bookends-journal) .session-bookends-menu :is(.session-booken
 
 .session-bookends-menu .session-bookends-strip:nth-child(3n) .session-bookends-strip-front {
   height: min(100%, var(--session-bookends-portrait) * 1.2);
+}
+
+/* A picture the GM moved. Zoom 1 is as high as the strip, and it always reaches both sides. */
+.session-bookends-menu .session-bookends-strip.session-bookends-framed .session-bookends-strip-front {
+  --session-bookends-portrait-width: max(
+    var(--session-bookends-share) * 1.7 + var(--session-bookends-lean),
+    100cqh / var(--session-bookends-rows) * var(--session-bookends-portrait-ratio) * var(--session-bookends-portrait-zoom)
+  );
+  inset: var(--session-bookends-portrait-y) auto auto var(--session-bookends-portrait-x);
+  width: var(--session-bookends-portrait-width);
+  height: calc(var(--session-bookends-portrait-width) / var(--session-bookends-portrait-ratio));
+  transform: translate(calc(var(--session-bookends-portrait-x) * -1), calc(var(--session-bookends-portrait-y) * -1));
+  /* It only fades at the foot when that is off the ground. */
+  mask-image: linear-gradient(transparent, #000 14%, #000 max(86%, var(--session-bookends-portrait-y)), transparent);
 }
 
 .session-bookends-menu .session-bookends-strip span {
@@ -443,12 +457,24 @@ body:has(> .session-bookends-journal) .session-bookends-menu :is(.session-booken
   background: linear-gradient(transparent, rgb(0 0 0 / 75%) 4rem);
 }
 
-.session-bookends-menu .session-bookends-party-choose {
+/* What the user can do here, side by side after the close button. What does not fit goes to the next line. */
+.session-bookends-menu .session-bookends-party-bar {
   position: absolute;
-  top: 0.75rem;
-  left: 3.75rem;
+  inset: 0.75rem 10% auto 3.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.5rem;
   font-size: 1.1rem;
   text-shadow: 0 0 4px #000, 0 0 10px #000;
+  /* Only the words can be clicked, so the strips between and below them still can too. */
+  pointer-events: none;
+}
+
+.session-bookends-menu .session-bookends-party-bar button {
+  font-size: inherit;
+  text-shadow: inherit;
+  pointer-events: auto;
 }
 
 :is(.session-bookends-menu, .session-bookends-journal) .session-bookends-party-close {
@@ -461,22 +487,6 @@ body:has(> .session-bookends-journal) .session-bookends-menu :is(.session-booken
   text-shadow: 0 0 4px #000, 0 0 10px #000;
 }
 
-/* For a player without a character. It lies over the top of the strips, away from faces and names. */
-.session-bookends-menu .session-bookends-party-prompt {
-  position: absolute;
-  inset: 0 0 auto;
-  padding: 0.75rem 4rem 3rem;
-  background: linear-gradient(rgb(0 0 0 / 80%) 40%, transparent);
-  font-size: clamp(1.2rem, 1.7vw, 1.7rem);
-  text-align: center;
-  /* Only the words can be clicked, so the strips behind the shade still can too. */
-  pointer-events: none;
-}
-
-.session-bookends-menu .session-bookends-party-prompt button {
-  pointer-events: auto;
-}
-
 .session-bookends-menu .session-bookends-party-prompt p {
   margin: 0;
   padding: 0.5rem 1rem;
@@ -484,11 +494,10 @@ body:has(> .session-bookends-journal) .session-bookends-menu :is(.session-booken
 }
 
 /* With nobody else on the page, it is in the middle. */
-.session-bookends-menu .session-bookends-party-prompt-alone {
+.session-bookends-menu .session-bookends-party-bar:has(.session-bookends-party-prompt-alone) {
   inset: 0;
-  display: grid;
-  place-content: center;
-  background: none;
+  justify-content: center;
+  font-size: clamp(1.2rem, 1.7vw, 1.7rem);
 }
 
 /* Without a pointer to bring one to life, all of them are in color. */
@@ -634,8 +643,8 @@ body:has(> .session-bookends-countdown) .session-bookends-menu .session-bookends
 
 @media (prefers-reduced-motion: reduce) {
   .session-bookends-menu,
-  .session-bookends-covered .session-bookends-panel,
-  .session-bookends-covered .session-bookends-gm,
+  .session-bookends-words-arriving .session-bookends-panel,
+  .session-bookends-words-arriving .session-bookends-gm,
   .session-bookends-menu .session-bookends-party.session-bookends-arriving,
   .session-bookends-menu .session-bookends-strip,
   .session-bookends-menu .session-bookends-strip:is(:hover, :focus) em,
@@ -720,6 +729,44 @@ body:has(> .session-bookends-countdown) .session-bookends-menu .session-bookends
   inset: 0 auto auto 0;
   transform-origin: 0 0;
   animation: none;
+}
+
+/* The Characters page at full size, shrunk to fit. */
+.session-bookends-editor .session-bookends-portrait-preview {
+  position: relative;
+  margin-inline: auto;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.session-bookends-editor .session-bookends-portrait-preview:active {
+  cursor: grabbing;
+}
+
+.session-bookends-editor .session-bookends-portrait-preview:focus-visible {
+  outline: 2px solid var(--session-bookends-accent);
+}
+
+.session-bookends-editor .session-bookends-portrait-preview .session-bookends-menu {
+  position: absolute;
+  inset: 0 auto auto 0;
+  transform-origin: 0 0;
+  animation: none;
+}
+
+/* Strips keep the width they have on the page while nobody points at them, so the GM sees what will show. */
+.session-bookends-editor .session-bookends-portrait-preview .session-bookends-strip.session-bookends-strip {
+  flex-grow: 1;
+}
+
+.session-bookends-editor .session-bookends-portrait-preview .session-bookends-strip.session-bookends-strip:first-child:not(:only-child) {
+  flex-grow: 1.4;
+}
+
+.session-bookends-editor .session-bookends-portrait-preview img {
+  pointer-events: none;
 }
 
 /* One height for every tab, so the tabs and the Save button stay put. */

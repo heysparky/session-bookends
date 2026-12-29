@@ -3,6 +3,7 @@ import { FRAMING, getMenu } from "./menu-data.js";
 import { choosableCharacters } from "./party.js";
 import { findPartyActor, findRoster } from "./roster.js";
 import { isPersonal } from "./personal-journal.js";
+import { PortraitEditor } from "./portrait-editor.js";
 import { applyLook } from "./startup.js";
 import { describeMenu, targetGroups } from "./targets.js";
 
@@ -60,6 +61,8 @@ export class MenuEditor extends HandlebarsApplicationMixin(ApplicationV2) {
   };
 
   #draft = getMenu();
+
+  #portraits = new PortraitEditor(this.#draft.portraits, () => this.#readFields());
 
   /** The screen in the preview. It is not saved. */
   #screen = "own";
@@ -143,6 +146,10 @@ export class MenuEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       this.changeTab(event.target.closest(".tab").dataset.tab, "main");
     }, { capture: true });
     for (const type of ["input", "change"]) this.element.addEventListener(type, () => this.#drawPreview());
+    // The rest of the form decides who is on the Characters page, and in which colors.
+    this.element.addEventListener("change", (event) => {
+      if (!event.target.closest(".session-bookends-portraits")) this.#portraits.draw();
+    });
   }
 
   async _onRender(context, options) {
@@ -170,7 +177,13 @@ export class MenuEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     }
     this.#showWash();
     this.#activateFraming();
-    await this.#drawPreview();
+    this.#portraits.activate(this.element);
+    await Promise.all([this.#drawPreview(), this.#portraits.draw()]);
+  }
+
+  changeTab(...args) {
+    super.changeTab(...args);
+    this.#portraits.fit();
   }
 
   /** Let the GM move and zoom the picture in the preview. */
@@ -292,6 +305,8 @@ export class MenuEditor extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static async #onSave(event, form, formData) {
     const menu = readFields(formData);
+    const exists = (id) => game.actors.has(id) || game.actors.invalidDocumentIds.has(id);
+    menu.portraits = this.#draft.portraits.filter(({ actor }) => exists(actor));
     if (menu.playlist === STARTER) menu.playlist = (await createStarterPlaylist()).id;
     const newMusic = menu.playlist !== getMenu().playlist;
     await game.settings.set(ID, "menu", menu);
@@ -336,6 +351,8 @@ function readFields(formData) {
   // The ticks are hidden while the party is used. If they only repeat the party, nobody was picked by hand,
   // and storing them would keep that party after it changes.
   if (data.useParty && isSameParty(data.characters)) data.characters = [];
+  // The preview of the Characters page keeps its own list.
+  delete data.portraitImage;
   data.image ||= null;
   return data;
 }
