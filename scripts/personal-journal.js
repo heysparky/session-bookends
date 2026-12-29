@@ -1,4 +1,5 @@
 import { ID } from "./constants.js";
+import { findRoster } from "./roster.js";
 
 /**
  * Each player character's personal journal. It is an ordinary Foundry journal that
@@ -25,6 +26,18 @@ export function ownJournal() {
   return journals.length === 1 ? journals[0] : null;
 }
 
+/** What this player has written about others in their own journal, as plain text under each character's id. */
+export function ownOpinions() {
+  const pages = ownJournal()?.pages.filter((page) => opinion(page) && !isBlank(page)) ?? [];
+  return new Map(pages.map((page) => [opinion(page).about, plainText(page.text?.content ?? "")]));
+}
+
+function plainText(html) {
+  const breaks = html.replace(/<br\b[^>]*>|<\/(p|li|h\d|blockquote|tr)>/g, "$&\n");
+  const { body } = new DOMParser().parseFromString(breaks, "text/html");
+  return body.textContent.replace(/[^\S\n]+/g, " ").replace(/\s*\n\s*/g, "\n").trim();
+}
+
 /** The ids of the players who own a character or have it as theirs. */
 const playersOf = (actor) => game.users
   .filter((user) => !user.isGM && (user.character?.id === actor.id || actor.testUserPermission(user, "OWNER")))
@@ -35,25 +48,6 @@ const isPlayerCharacter = (actor) => (actor.type === "character" && playersOf(ac
   || game.users.some((user) => !user.isGM && user.character?.id === actor.id);
 
 const playerCharacters = () => game.actors.filter(isPlayerCharacter);
-
-/** The D&D system's primary party, or the world's only group. Null if there is no telling which group is the party. */
-function findParty() {
-  const hasSetting = game.settings.settings.has(`${game.system.id}.primaryParty`);
-  const chosen = hasSetting ? game.settings.get(game.system.id, "primaryParty")?.actor : null;
-  const party = typeof chosen === "string" ? game.actors.get(chosen) : chosen;
-  if (party) return party;
-  const groups = game.actors.filter((actor) => actor.type === "group");
-  return groups.length === 1 ? groups[0] : null;
-}
-
-/** Everyone in the party, or null without a party, when opinion pages stay as they are. */
-export function partyMembers() {
-  const members = findParty()?.system.members;
-  if (!members) return null;
-  return Array.from(members, (member) => member?.actor ?? member)
-    .map((actor) => (typeof actor === "string" ? game.actors.get(actor) : actor))
-    .filter((actor) => actor?.id);
-}
 
 /** Whether nobody has written on a page. An emptied editor leaves bare paragraphs behind. */
 function isBlank(page) {
@@ -83,11 +77,11 @@ export function syncPersonalJournals() {
 
 async function sync() {
   for (const actor of playerCharacters()) await ensureJournal(actor);
-  const members = partyMembers();
+  const roster = findRoster();
   for (const journal of game.journal.filter(isPersonal)) {
     const actor = game.actors.get(personal(journal).actor);
     if (actor) await followCharacter(journal, actor);
-    if (members) await followParty(journal, members);
+    if (roster.members.length) await followParty(journal, roster);
   }
   // Not awaited, because an open question must not hold up everything else.
   removeOrphans().catch((error) => console.error(`${ID} | Personal journals could not be deleted`, error));
@@ -129,8 +123,8 @@ async function followCharacter(journal, actor) {
   await journal.update({ name: journal.name === last.name ? name : journal.name, ownership, flags }, { recursive: false });
 }
 
-/** Give a journal a page for each new party member, and archive the pages of those who left. */
-async function followParty(journal, members) {
+/** Give a journal a page for each new party member, and archive the pages of those who left, if the party is certain enough to tell. */
+async function followParty(journal, { members, isChosen }) {
   const { actor: writer, opinions } = personal(journal);
   const others = members.filter((member) => member.id !== writer);
   const inParty = others.length < members.length;
@@ -143,6 +137,7 @@ async function followParty(journal, members) {
   for (const page of pages) {
     const { about, name: lastName, archived } = opinion(page);
     const member = others.find((other) => other.id === about);
+    if (!member && !archived && !isChosen) continue;
     if (!member && !archived && isBlank(page) && page.name === lastName) {
       blank.push(page.id);
       continue;
@@ -174,6 +169,7 @@ async function followParty(journal, members) {
   }
   // Remembering who has had a page keeps one that the player deleted from coming back.
   const had = others.map(({ id }) => id).filter((id) => inParty || opinions.includes(id));
+  if (!isChosen) had.push(...opinions.filter((id) => !had.includes(id)));
   if (!sameItems(had, opinions)) await journal.update({ [`flags.${ID}.personal.opinions`]: had });
 }
 

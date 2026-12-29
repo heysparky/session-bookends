@@ -29,6 +29,8 @@ Hooks.once("init", () => {
     onChange: () => {
       MainMenu.refresh();
       JournalBook.refresh();
+      // The GM may have changed who is in the party.
+      syncPersonalJournals();
     }
   });
   game.keybindings.register(ID, "toggleMenu", {

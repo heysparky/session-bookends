@@ -1,6 +1,6 @@
-import { getMenu } from "./menu-data.js";
 import { ownCharacterTarget } from "./own-character.js";
-import { partyMembers } from "./personal-journal.js";
+import { ownOpinions } from "./personal-journal.js";
+import { findRoster } from "./roster.js";
 
 /** The most characters side by side. A larger party gets another row. */
 const MAX_IN_ROW = 6;
@@ -8,18 +8,8 @@ const MAX_IN_ROW = 6;
 /** How many points each torn edge has. */
 const EDGE_POINTS = 24;
 
-/**
- * Everyone the "Characters" entry shows: the characters the GM ticked, or the party.
- * Without a party, that is the character each player has as theirs. One that a player
- * only owns is not on it, so taking a character from a player takes it off the page.
- */
-export function findCharacters() {
-  const { useParty, characters } = getMenu();
-  if (!useParty) return characters.map((id) => game.actors.get(id)).filter(Boolean);
-  const members = partyMembers();
-  if (members?.length) return members;
-  return game.actors.filter((actor) => game.users.some((user) => !user.isGM && user.character?.id === actor.id));
-}
+/** Everyone the "Characters" entry shows. */
+export const findCharacters = () => findRoster().members;
 
 /** What the page offers a player without a character: choosing or creating one, or a line about why they can't. */
 function ownCharacterPrompt() {
@@ -40,16 +30,19 @@ export function choosableCharacters() {
 
 /**
  * What the template needs to draw the characters as strips. Everyone sees the whole
- * party, but only sheets that Foundry lets this user open can be clicked.
+ * party, but only sheets that Foundry lets this user open can be clicked. On a character
+ * they don't control, they see what they wrote about it in their own journal.
  */
 export function describeParty() {
   const characters = findCharacters();
   const rowCount = Math.max(1, Math.ceil(characters.length / MAX_IN_ROW));
   const columns = Math.ceil(characters.length / rowCount);
+  const opinions = ownOpinions();
   const strips = characters.map((actor, index) => ({
     id: actor.id,
     name: actor.name,
     img: actor.img,
+    opinion: actor.isOwner ? "" : opinions.get(actor.id),
     canOpen: actor.testUserPermission(game.user, "LIMITED"),
     shape: tornShape(index)
   }));

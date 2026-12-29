@@ -21,6 +21,7 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
       openEntry: MainMenu.#onOpenEntry,
       openCharacter: MainMenu.#onOpenCharacter,
       pickOwnCharacter: MainMenu.#onPickOwnCharacter,
+      chooseParty: MainMenu.#onChooseParty,
       closeParty: MainMenu.#onCloseParty,
       toggleMusic: MainMenu.#onToggleMusic,
       edit: MainMenu.#onEdit,
@@ -189,6 +190,11 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
     await ownCharacterTarget().open?.();
   }
 
+  /** The GM's way from the page to the list of who is on it. */
+  static async #onChooseParty() {
+    await this.#openEditor("characters");
+  }
+
   static #onCloseParty() {
     return this.toggleParty(false);
   }
@@ -201,9 +207,15 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   static async #onEdit() {
+    await this.#openEditor();
+  }
+
+  async #openEditor(tab) {
     await gameReady;
     await this.close();
-    await new MenuEditor().render({ force: true });
+    const editor = new MenuEditor();
+    if (tab) editor.tabGroups.main = tab;
+    await editor.render({ force: true });
   }
 
   static async #onLeave() {

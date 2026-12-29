@@ -1,6 +1,7 @@
 import { ID, BORDERS, FADES, WASHES } from "./constants.js";
 import { FRAMING, getMenu } from "./menu-data.js";
 import { choosableCharacters, findCharacters } from "./party.js";
+import { findPartyActor } from "./roster.js";
 import { isPersonal } from "./personal-journal.js";
 import { applyLook } from "./startup.js";
 import { describeMenu, targetGroups } from "./targets.js";
@@ -74,6 +75,7 @@ export class MenuEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       borders: Object.entries(BORDERS).map(([value, label]) => ({ value, label, selected: value === draft.border })),
       screens: Object.entries(SCREENS).map(([value, { label }]) => ({ value, label, selected: value === this.#screen })),
       playlists: game.playlists.contents.map(({ id, name }) => ({ id, name, selected: id === draft.playlist })),
+      partySource: this.#partySource(),
       characterGroups: this.#characterGroups(),
       // The personal journals always open in the book, so they are not listed.
       journalGroups: groupByFolder(game.journal, game.journal.filter((journal) => !isPersonal(journal)), draft.journals),
@@ -89,6 +91,13 @@ export class MenuEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       })),
       buttons: [{ type: "submit", icon: "fa-solid fa-floppy-disk", label: "SESSION_BOOKENDS.Editor.Save" }]
     };
+  }
+
+  /** Where the party comes from now, so the GM knows where to take someone out of it. */
+  #partySource() {
+    const party = findPartyActor();
+    if (!party) return game.i18n.localize("SESSION_BOOKENDS.Editor.PartyFromPlayers");
+    return game.i18n.format("SESSION_BOOKENDS.Editor.PartyFromActor", { name: party.name });
   }
 
   /** The actors to tick. Until the GM has picked any, those on the page now are ticked, as a start. */
