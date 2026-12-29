@@ -24,6 +24,14 @@
       "Soft": "Soft fade",
       "Clean": "Clean edge"
     },
+    "Border": {
+      "Carved": "Carved leather",
+      "Leather": "Studded leather",
+      "Rope": "Twisted rope",
+      "Gilded": "Gilded leaves",
+      "Stone": "Carved stone",
+      "None": "No border"
+    },
     "Wash": {
       "Picture": "Blurred from the picture",
       "Plain": "Plain colour"
@@ -93,8 +101,12 @@
       "Background": "Shade colour",
       "Text": "Text colour",
       "Accent": "Highlight colour",
-      "Shadow": "Frame shadow colour",
-      "ShadowHint": "Glows behind the carved frame while a journal book is open. Choose black for a plain shadow.",
+      "Border": "Journal border",
+      "BorderHint": "Frames the screen while a journal book is open.",
+      "BorderColor": "Border colour",
+      "BorderColorHint": "The coloured parts of the border, such as the leather or the red strand of the rope.",
+      "Shadow": "Border shadow colour",
+      "ShadowHint": "Glows behind the border while a journal book is open. Choose black for a plain shadow.",
       "Playlist": "Playlist",
       "NoMusic": "No music",
       "PlaylistHint": "Everyone hears it. It starts when the GM first opens the menu, never over other music, and carries on until you stop it.",

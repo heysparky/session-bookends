@@ -382,7 +382,8 @@
 
 /* The open book, over the menu's picture. The menu stays usable beside it. */
 .session-bookends-book {
-  --session-bookends-book-width: min(55vw, (100vh - 14rem) * 1.36);
+  /* The height left over holds the ribbons, the buttons and the border around the menu. */
+  --session-bookends-book-width: min(55vw, (100vh - max(14rem, 7.1rem + 14.5vh)) * 1.36);
   --session-bookends-book-type: calc(var(--session-bookends-book-width) / 58);
   position: fixed;
   inset: 0 37% 0 3%;
@@ -752,7 +753,108 @@
   to { visibility: visible; transform: rotateY(-180deg); }
 }
 
-/* While a book is open, the menu gets a carved frame and a dark backing. */
+/*
+ * The border around the menu while a book is open, and its sample in the editor. The art is see-through
+ * wherever it is coloured, and holds only the light and dark there, so the colour behind it shows.
+ * --corner is the size of a corner in the art, --rail-start and --rail-size are where its rail lies,
+ * and --px is the size of one of its pixels on screen.
+ */
+body:has(> .session-bookends-book) .session-bookends-menu::after,
+.session-bookends-border-sample::after {
+  --px: calc(var(--session-bookends-border-unit, min(1vw, 1.78vh)) * 0.0175);
+  --start: calc(var(--rail-start) * var(--px));
+  --size: calc(var(--rail-size) * var(--px));
+  --long: calc(100% - 2 * var(--start));
+  --fill: linear-gradient(var(--session-bookends-border-color) 0 0) no-repeat;
+  content: "";
+  position: absolute;
+  border: 0 solid transparent;
+  border-image: var(--art) var(--corner) / calc(var(--corner) * var(--px)) round;
+  background:
+    var(--fill) 50% var(--start) / var(--long) var(--size),
+    var(--fill) 50% calc(100% - var(--start)) / var(--long) var(--size),
+    var(--fill) var(--start) 50% / var(--size) var(--long),
+    var(--fill) calc(100% - var(--start)) 50% / var(--size) var(--long);
+  filter:
+    drop-shadow(0 0 0.5rem color-mix(in srgb, var(--session-bookends-shadow) 50%, #000))
+    drop-shadow(0 0 1.3rem var(--session-bookends-shadow));
+  pointer-events: none;
+}
+
+[data-session-bookends-border="leather"] {
+  --art: url("../assets/border-leather.webp");
+  --corner: 230;
+  --rail-start: 39;
+  --rail-size: 118;
+}
+
+[data-session-bookends-border="rope"] {
+  --art: url("../assets/border-rope.webp");
+  --corner: 214;
+  --rail-start: 31;
+  --rail-size: 118;
+}
+
+[data-session-bookends-border="gilded"] {
+  --art: url("../assets/border-gilded.webp");
+  --corner: 210;
+  --rail-start: 29;
+  --rail-size: 118;
+}
+
+[data-session-bookends-border="stone"] {
+  --art: url("../assets/border-stone.webp");
+  --corner: 210;
+  --rail-start: 29;
+  --rail-size: 118;
+}
+
+/* Only the corners are coloured here. Their shape is a round end beside the rail, joined to it by a hollow curve. */
+body:has(> .session-bookends-book) .session-bookends-menu[data-session-bookends-border="carved"]::after,
+.session-bookends-border-sample[data-session-bookends-border="carved"]::after {
+  --px: calc(var(--session-bookends-border-unit, min(1vw, 1.78vh)) * 0.04);
+  --color: var(--session-bookends-border-color);
+  --top: calc(208 * var(--px)) calc(390 * var(--px)) no-repeat;
+  --bottom: calc(199 * var(--px)) calc(390 * var(--px)) no-repeat;
+  --hollow: transparent calc(277 * var(--px)), var(--color) 0;
+  --round: var(--color) calc(82 * var(--px)), transparent 0;
+  border-image: url("../assets/border-carved.webp") 681 450 / calc(454 * var(--px)) calc(300 * var(--px)) round;
+  background:
+    radial-gradient(circle at calc(300 * var(--px)) calc(434 * var(--px)), var(--hollow)) 0 0 / var(--top),
+    radial-gradient(circle at calc(-92 * var(--px)) calc(434 * var(--px)), var(--hollow)) 100% 0 / var(--top),
+    radial-gradient(circle at calc(295 * var(--px)) calc(-54 * var(--px)), var(--hollow)) 0 100% / var(--bottom),
+    radial-gradient(circle at calc(-96 * var(--px)) calc(-54 * var(--px)), var(--hollow)) 100% 100% / var(--bottom),
+    radial-gradient(circle at calc(208 * var(--px)) calc(94 * var(--px)), var(--round)),
+    radial-gradient(circle at calc(100% - 208 * var(--px)) calc(94 * var(--px)), var(--round)),
+    radial-gradient(circle at calc(199 * var(--px)) calc(100% - 102 * var(--px)), var(--round)),
+    radial-gradient(circle at calc(100% - 199 * var(--px)) calc(100% - 102 * var(--px)), var(--round));
+}
+
+body:has(> .session-bookends-book) .session-bookends-menu[data-session-bookends-border="none"]::after,
+.session-bookends-border-sample[data-session-bookends-border="none"] {
+  display: none;
+}
+
+/* With no border, the backing's own edge is soft. */
+body:has(> .session-bookends-book) .session-bookends-menu[data-session-bookends-border="none"]::before {
+  filter: blur(2rem);
+}
+
+/* The sample shows the top of the border at about half its size. */
+.session-bookends-border-sample {
+  --session-bookends-border-unit: 1.6cqw;
+  position: relative;
+  container-type: inline-size;
+  height: 10rem;
+  overflow: hidden;
+  background: var(--session-bookends-background);
+}
+
+.session-bookends-border-sample::after {
+  inset: 0.6rem 0.6rem -20rem;
+}
+
+/* While a book is open, the menu gets a border and a dark backing. */
 @media (min-width: 801px) {
   body:has(> .session-bookends-book) .session-bookends-menu::before {
     content: "";
@@ -765,16 +867,8 @@
   }
 
   body:has(> .session-bookends-book) .session-bookends-menu::after {
-    content: "";
-    position: absolute;
     z-index: 1;
     inset: 2.2vh 2vw;
-    border: 0 solid transparent;
-    border-image: url("../assets/book-frame.webp") 681 450 / 18.16vw 12vw round;
-    filter:
-      drop-shadow(0 0 0.5rem color-mix(in srgb, var(--session-bookends-shadow) 50%, #000))
-      drop-shadow(0 0 1.3rem var(--session-bookends-shadow));
-    pointer-events: none;
     animation: session-bookends-appear 0.5s ease-out;
   }
 
@@ -789,7 +883,7 @@
   }
 
   body:has(> .session-bookends-book) .session-bookends-menu .session-bookends-gm {
-    top: 6.5vh;
+    top: 7.6vh;
     right: 15vw;
   }
 
