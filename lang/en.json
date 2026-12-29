@@ -66,6 +66,9 @@
       "Blank": "These pages are blank.",
       "NoJournals": "There is nothing to read yet."
     },
+    "Party": {
+      "Close": "Back to the picture"
+    },
     "Personal": {
       "Name": "{name}'s journal",
       "Notes": "Notes",

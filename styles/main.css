@@ -241,9 +241,179 @@
   font-size: 1.1rem;
 }
 
+/* The party's page, in the picture's place. While the book lies over it, the picture is back. */
+.session-bookends-menu .session-bookends-picture {
+  transition: visibility 0s;
+}
+
+body:not(:has(> .session-bookends-book)) .session-bookends-shows-party .session-bookends-picture {
+  visibility: hidden;
+  transition-delay: 0.5s;
+}
+
+body:has(> .session-bookends-book) .session-bookends-menu .session-bookends-party {
+  visibility: hidden;
+}
+
+.session-bookends-menu .session-bookends-party {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--session-bookends-split);
+  overflow: hidden;
+  background: color-mix(in srgb, var(--session-bookends-background) 55%, #000);
+}
+
+.session-bookends-menu .session-bookends-party[hidden] {
+  display: none;
+}
+
+.session-bookends-menu .session-bookends-party.session-bookends-arriving {
+  animation: session-bookends-appear 0.5s ease-out;
+}
+
+/* The soft edge starts later than on the picture, so it leaves the last character's face alone. */
+.session-bookends-menu .session-bookends-party.session-bookends-fade-soft {
+  mask-image: linear-gradient(to right, #000 82%, transparent);
+}
+
+.session-bookends-menu .session-bookends-party.session-bookends-fade-clean::after {
+  pointer-events: none;
+}
+
+.session-bookends-menu .session-bookends-rows {
+  /* How far each strip leans over, and the room each one has before any of them grows. */
+  --session-bookends-lean: calc(8cqh / var(--session-bookends-rows));
+  --session-bookends-share: calc(90cqw / var(--session-bookends-columns));
+  /* Wide enough for a strip that has grown, close enough to see a face, and no taller than the row. */
+  --session-bookends-portrait: max(
+    var(--session-bookends-share) * 1.7 + var(--session-bookends-lean),
+    min(var(--session-bookends-share) * 3.3, 75cqh / var(--session-bookends-rows))
+  );
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.session-bookends-menu .session-bookends-party {
+  container-type: size;
+}
+
+.session-bookends-menu .session-bookends-row {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  /* The last strip ends before the page starts to fade. */
+  padding-right: 10%;
+}
+
+.session-bookends-menu .session-bookends-fade-clean .session-bookends-row {
+  padding-right: 1.5rem;
+}
+
+.session-bookends-menu .session-bookends-strip {
+  position: relative;
+  flex: 1 1 var(--session-bookends-lean);
+  min-width: 0;
+  max-width: calc(var(--session-bookends-share) * 1.7 + var(--session-bookends-lean));
+  height: 100%;
+  margin: 0 0 0 calc(var(--session-bookends-lean) * -1);
+  padding: 0;
+  overflow: hidden;
+  border-radius: 0;
+  filter: saturate(0.4) brightness(0.8) sepia(0.2);
+  transition: flex-grow 0.35s ease-out, filter 0.35s;
+}
+
+/* The first strip's lower corner is off the screen, so it gets a little more room. */
+.session-bookends-menu .session-bookends-strip:first-child:not(:only-child) {
+  flex-grow: 1.4;
+}
+
+.session-bookends-menu .session-bookends-strip:is(:hover, :focus-visible) {
+  flex-grow: 1.8;
+  filter: none;
+  outline: none;
+}
+
+.session-bookends-menu .session-bookends-strip img {
+  position: absolute;
+  left: 50%;
+  width: var(--session-bookends-portrait);
+  max-width: none;
+  border: none;
+  border-radius: 0;
+  object-fit: cover;
+  object-position: top;
+  transform: translateX(-50%);
+}
+
+/* A blurred copy fills the strip where the portrait does not reach. */
+.session-bookends-menu .session-bookends-strip-back {
+  top: -10%;
+  height: 120%;
+  filter: blur(1.5vw) brightness(0.55);
+}
+
+/* Portraits stand at different heights, so the row does not look lined up. */
+.session-bookends-menu .session-bookends-strip-front {
+  bottom: 0;
+  height: min(100%, var(--session-bookends-portrait) * 1.35);
+  mask-image: linear-gradient(transparent, #000 14%);
+}
+
+.session-bookends-menu .session-bookends-strip:nth-child(3n + 2) .session-bookends-strip-front {
+  height: min(100%, var(--session-bookends-portrait) * 1.55);
+}
+
+.session-bookends-menu .session-bookends-strip:nth-child(3n) .session-bookends-strip-front {
+  height: min(100%, var(--session-bookends-portrait) * 1.2);
+}
+
+.session-bookends-menu .session-bookends-strip span {
+  position: absolute;
+  inset: auto 0 0;
+  /* The lean moves the strip's foot to the left, and its middle with it. */
+  padding: 4rem calc(var(--session-bookends-lean) + 0.5rem) 1.5rem 0.75rem;
+  background: linear-gradient(transparent, rgb(0 0 0 / 70%) 60%);
+  font-size: clamp(1rem, 1.35vw, 1.5rem);
+  line-height: 1.1;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  text-shadow: 0 1px 3px #000, 0 0 0.8em #000;
+}
+
+.session-bookends-menu .session-bookends-strip:first-child:not(:only-child) span {
+  padding-left: calc(var(--session-bookends-lean) + 0.5rem);
+}
+
+.session-bookends-menu .session-bookends-strip:is(:hover, :focus-visible) span {
+  color: color-mix(in srgb, var(--session-bookends-accent) 45%, #fff);
+  text-shadow: 0 1px 3px #000, 0 0 0.35em var(--session-bookends-accent), 0 0 1em var(--session-bookends-accent);
+}
+
+.session-bookends-menu .session-bookends-party-close {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  width: 2.75rem;
+  padding: 0;
+  font-size: 1.3rem;
+  text-shadow: 0 0 4px #000, 0 0 10px #000;
+}
+
+/* Without a pointer to bring one to life, all of them are in colour. */
+@media (hover: none) {
+  .session-bookends-menu .session-bookends-strip {
+    filter: none;
+  }
+}
+
 /* Narrow windows: picture on top, menu underneath. */
 @media (max-width: 800px) {
-  .session-bookends-menu .session-bookends-picture {
+  .session-bookends-menu .session-bookends-picture,
+  .session-bookends-menu .session-bookends-party.session-bookends-party {
     inset: 0 0 auto;
     width: 100%;
     height: 40%;
@@ -252,6 +422,15 @@
 
   .session-bookends-menu .session-bookends-fade-clean::after {
     display: none;
+  }
+
+  /* The names are at the bottom, so the page fades later than the picture does. */
+  .session-bookends-menu .session-bookends-party.session-bookends-party {
+    mask: linear-gradient(to bottom, #000 90%, transparent);
+  }
+
+  .session-bookends-menu .session-bookends-party .session-bookends-row {
+    padding-right: 0;
   }
 
   .session-bookends-menu .session-bookends-wash {
@@ -272,6 +451,8 @@
   .session-bookends-menu,
   .session-bookends-covered .session-bookends-panel,
   .session-bookends-covered .session-bookends-gm,
+  .session-bookends-menu .session-bookends-party.session-bookends-arriving,
+  .session-bookends-menu .session-bookends-strip,
   .session-bookends-menu button {
     animation: none;
     transition: none;

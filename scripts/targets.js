@@ -1,5 +1,6 @@
 import { JournalBook, belongsInBook, campaignJournals, canOpen } from "./journal-book.js";
 import { ownCharacterTarget } from "./own-character.js";
+import { findCharacters } from "./party.js";
 import { ownJournal } from "./personal-journal.js";
 
 /**
@@ -10,13 +11,17 @@ import { ownJournal } from "./personal-journal.js";
  */
 const BUILT_IN = {
   character: { label: "SESSION_BOOKENDS.Target.OwnCharacter", find: ownCharacterTarget },
-  actors: {
-    label: "SESSION_BOOKENDS.Target.Actors",
-    open: () => ui.actors.renderPopout()
-  },
+  actors: { label: "SESSION_BOOKENDS.Target.Actors", find: partyTarget },
   journal: { label: "SESSION_BOOKENDS.Target.Journal", find: journalTarget },
   ownJournal: { label: "SESSION_BOOKENDS.Target.OwnJournal", find: ownJournalTarget }
 };
+
+/** The party's page in the menu, or Foundry's own list while there are no characters to show on it. */
+function partyTarget() {
+  const name = game.i18n.localize("SESSION_BOOKENDS.Target.Actors");
+  if (!findCharacters().length) return { name, open: () => ui.actors.renderPopout() };
+  return { name, open: (menu) => menu.toggleParty() };
+}
 
 /** The book, or Foundry's own list while the GM has not chosen any campaign journals. */
 function journalTarget() {
@@ -35,13 +40,12 @@ function ownJournalTarget() {
 
 /**
  * Find a target. Null if it was deleted or this user may not see it. A `status`
- * replaces the entry's own name, and a target without `open` is only text.
+ * replaces the entry's own name, and a target without `open` is only text. `open`
+ * is given the menu.
  */
 export function findTarget(target) {
   const builtIn = Object.hasOwn(BUILT_IN, target) ? BUILT_IN[target] : null;
-  if (builtIn) {
-    return builtIn.find ? builtIn.find() : { name: game.i18n.localize(builtIn.label), open: builtIn.open };
-  }
+  if (builtIn) return builtIn.find();
   const doc = target ? fromUuidSync(target) : null;
   if (!doc || !(doc.visible ?? doc.testUserPermission(game.user, "LIMITED"))) return null;
   if (doc.documentName === "JournalEntry" && belongsInBook(doc)) {

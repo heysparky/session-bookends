@@ -70,7 +70,7 @@ Hooks.on(`${ID}.menuSaved`, (newMusic) => MainMenu.open(newMusic ? { music: true
 // Entries follow permissions and names, so redraw when those change or something is added or deleted.
 for (const type of ["JournalEntry", "Actor", "Scene"]) {
   Hooks.on(`update${type}`, (doc, changes) => {
-    if ("ownership" in changes || "name" in changes) MainMenu.refresh();
+    if (["ownership", "name", "img"].some((key) => key in changes)) MainMenu.refresh();
   });
   Hooks.on(`create${type}`, () => MainMenu.refresh());
   Hooks.on(`delete${type}`, () => MainMenu.refresh());
@@ -84,10 +84,15 @@ for (const type of ["JournalEntry", "JournalEntryPage"]) {
 for (const change of ["create", "update", "delete"]) {
   Hooks.on(`${change}JournalEntryPage`, () => MainMenu.refresh());
 }
+// The party's page follows who is in the party.
+Hooks.on("updateActor", (actor, changes) => {
+  if (actor.type === "group" && changes.system?.members) MainMenu.refresh();
+});
 Hooks.on("updateUser", (user, changes) => {
   // Improved Chargen notes there when a player's new character is waiting for a GM.
   const chargenChanged = !!changes.flags?.[CHARGEN];
-  if (user.isSelf && ("character" in changes || "role" in changes || chargenChanged)) MainMenu.refresh();
+  // Anyone's character can be on the party's page.
+  if ("character" in changes || (user.isSelf && ("role" in changes || chargenChanged))) MainMenu.refresh();
 });
 
 // Personal journals follow the characters, their players and the party.
@@ -102,7 +107,9 @@ Hooks.on("updateUser", (user, changes) => {
 });
 for (const change of ["create", "update"]) {
   Hooks.on(`${change}Setting`, (setting) => {
-    if (setting.key === `${game.system.id}.primaryParty`) syncPersonalJournals();
+    if (setting.key !== `${game.system.id}.primaryParty`) return;
+    syncPersonalJournals();
+    MainMenu.refresh();
   });
 }
 
