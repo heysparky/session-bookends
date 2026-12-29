@@ -1,6 +1,7 @@
 import { ID } from "./constants.js";
 import { characterType, isWaitingForCharacter } from "./own-character.js";
 import { characterOf, findRoster } from "./roster.js";
+import { interfaceReady } from "./startup.js";
 
 /**
  * Claiming and releasing a character on the Characters page. Players may not change who
@@ -68,6 +69,20 @@ function ask(title, question, { name }, buttons) {
   return foundry.applications.api.DialogV2.wait({ window: { title }, content, buttons, rejectClose: false });
 }
 
+/** Tell this player if someone else got the character they claimed. The note waits on their user, so they hear of it at their next login too. */
+export async function reportRefusal() {
+  const refused = game.user.getFlag(ID, "refused");
+  if (!refused) return;
+  // Cleared first, so the message shows once.
+  await game.user.setFlag(ID, "refused", null);
+  await interfaceReady;
+  const actor = game.actors.get(refused);
+  // A window, because the menu may cover Foundry's notifications.
+  await ask("SESSION_BOOKENDS.Claim.RefusedTitle", actor ? "SESSION_BOOKENDS.Claim.Refused" : "SESSION_BOOKENDS.Claim.Gone", actor ?? {}, [
+    { action: "ok", label: "SESSION_BOOKENDS.Claim.Understood", icon: "fa-solid fa-check", default: true }
+  ]);
+}
+
 let queue = Promise.resolve();
 
 /** Do what the players asked for. Only the active GM's client does this, one run at a time, so two players can't both get one character. */
@@ -94,6 +109,8 @@ async function answer() {
     if (actor && !characterOf(user) && isFree(actor, user)) {
       await actor.update({ [`ownership.${user.id}`]: CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER });
       changes.character = actor.id;
+    } else if (!characterOf(user)) {
+      changes[`flags.${ID}.refused`] = claim;
     }
     await user.update(changes);
   }

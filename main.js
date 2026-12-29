@@ -1,5 +1,5 @@
 import { ID, CHARGEN } from "./scripts/constants.js";
-import { answerClaims } from "./scripts/claim.js";
+import { answerClaims, reportRefusal } from "./scripts/claim.js";
 import { MenuData } from "./scripts/menu-data.js";
 import { MainMenu } from "./scripts/main-menu.js";
 import { MenuEditor } from "./scripts/menu-editor.js";
@@ -129,8 +129,10 @@ for (const change of ["create", "update"]) {
 
 // Players ask for a character through their own user, which waits there for a GM.
 Hooks.once("ready", answerClaims);
+Hooks.once("ready", reportRefusal);
 Hooks.on("updateUser", (user, changes) => {
   if (changes.flags?.[ID]) answerClaims();
+  if (user.isSelf && changes.flags?.[ID]?.refused) reportRefusal();
 });
 Hooks.on("userConnected", answerClaims);
 
