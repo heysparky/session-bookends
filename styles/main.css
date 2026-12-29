@@ -227,6 +227,22 @@
   outline: 1px dotted var(--session-bookends-accent);
 }
 
+.session-bookends-menu .session-bookends-begin {
+  font-family: "Session Bookends Fell SC", serif;
+  font-size: clamp(1.4rem, 2.1vw, 2.1rem);
+  line-height: 1.2;
+  white-space: normal;
+}
+
+.session-bookends-menu .session-bookends-begin:disabled {
+  opacity: 0.6;
+}
+
+/* The way into the game belongs with the button that takes everyone there. */
+.session-bookends-menu .session-bookends-begin + .session-bookends-leave {
+  margin-top: -1.5rem;
+}
+
 .session-bookends-menu .session-bookends-leave {
   font-size: clamp(1.2rem, 1.7vw, 1.6rem);
   font-style: italic;
@@ -390,6 +406,15 @@ body:has(> .session-bookends-journal) .session-bookends-menu :is(.session-booken
   text-shadow: 0 1px 3px #000, 0 0 0.35em var(--session-bookends-accent), 0 0 1em var(--session-bookends-accent);
 }
 
+/* What claiming a character says under its name. */
+.session-bookends-menu .session-bookends-strip small {
+  display: block;
+  margin-top: 0.35rem;
+  color: color-mix(in srgb, var(--session-bookends-accent) 60%, #fff);
+  font-size: 1.05rem;
+  font-style: italic;
+}
+
 /* What the player wrote about someone. The strip opens wider to make room for it. */
 .session-bookends-menu .session-bookends-strip em {
   display: none;
@@ -506,6 +531,103 @@ body:has(> .session-bookends-journal) .session-bookends-menu :is(.session-booken
   }
 }
 
+/* The countdown to the session. It lets clicks through, so nobody has to stop what they are doing. */
+.session-bookends-countdown {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  z-index: var(--z-index-tooltip, 9999);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.75rem 4rem 1.5rem;
+  transform: translateX(-50%);
+  color: var(--session-bookends-text);
+  background: radial-gradient(closest-side, rgb(0 0 0 / 75%) 40%, transparent);
+  font: 1.2rem/1.2 "Session Bookends Fell", serif;
+  text-align: center;
+  text-shadow: 0 1px 3px #000;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: session-bookends-appear 1.2s ease-out;
+}
+
+.session-bookends-countdown span {
+  font-style: italic;
+}
+
+.session-bookends-countdown strong {
+  font-size: 2.6rem;
+  font-weight: 400;
+}
+
+.session-bookends-countdown div {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.session-bookends-countdown button {
+  width: auto;
+  height: auto;
+  min-height: 2.25rem;
+  padding: 0.25rem 0.75rem;
+  border: none;
+  color: inherit;
+  background: none;
+  box-shadow: none;
+  font: inherit;
+  text-shadow: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.session-bookends-countdown button:is(:hover, :focus-visible) {
+  color: color-mix(in srgb, var(--session-bookends-accent) 70%, #fff);
+  text-shadow: 0 0 0.35em var(--session-bookends-accent), 0 0 1em var(--session-bookends-accent);
+}
+
+.session-bookends-countdown button:focus-visible {
+  outline: 1px dotted var(--session-bookends-accent);
+}
+
+/* While the menu is up, it is at the foot of the menu side, clear of the journal and the party. */
+body:has(> .session-bookends-menu) .session-bookends-countdown {
+  inset: auto 0 1rem 63%;
+  padding: 0;
+  transform: none;
+  background: none;
+}
+
+@media (max-width: 800px) {
+  body:has(> .session-bookends-menu) .session-bookends-countdown {
+    left: 0;
+  }
+}
+
+body:has(> .session-bookends-countdown) .session-bookends-menu .session-bookends-panel {
+  padding-bottom: 10rem;
+}
+
+body:has(> .session-bookends-countdown) .session-bookends-menu .session-bookends-begin {
+  display: none;
+}
+
+/* The dark between the menu and the game. It covers everything, open windows too. */
+.session-bookends-blackout {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-index-tooltip, 9999) + 1);
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 2.5s ease-in-out;
+}
+
+.session-bookends-blackout.session-bookends-dark {
+  opacity: 1;
+  pointer-events: auto;
+}
+
 @keyframes session-bookends-appear {
   from { opacity: 0; }
 }
@@ -517,9 +639,15 @@ body:has(> .session-bookends-journal) .session-bookends-menu :is(.session-booken
   .session-bookends-menu .session-bookends-party.session-bookends-arriving,
   .session-bookends-menu .session-bookends-strip,
   .session-bookends-menu .session-bookends-strip:is(:hover, :focus) em,
-  .session-bookends-menu button {
+  .session-bookends-menu button,
+  .session-bookends-countdown {
     animation: none;
     transition: none;
+  }
+
+  /* Without the fades, the dark would only be a flash, so the menu just goes. */
+  .session-bookends-blackout {
+    display: none;
   }
 }
 

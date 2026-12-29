@@ -29,6 +29,10 @@ export class MenuData extends foundry.abstract.DataModel {
       washX: new f.NumberField({ required: true, nullable: false, min: 0, max: 100, initial: 16 }),
       washY: new f.NumberField({ required: true, nullable: false, min: 0, max: 100, initial: 56 }),
       playlist: new f.StringField(),
+      // The UUID of the track that plays when the GM begins the session.
+      intro: new f.StringField(),
+      // How many minutes everyone sees counting down before the session starts. 0 is no countdown.
+      countdown: new f.NumberField({ required: true, nullable: false, min: 0, max: 60, initial: 2 }),
       // The ids of the campaign journals, which open beside the menu.
       journals: new f.ArrayField(new f.StringField({ required: true, blank: false })),
       // Who is on the Characters page: the party, or the actors with these ids.

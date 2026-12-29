@@ -100,6 +100,10 @@ export class MenuEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       washes: Object.entries(WASHES).map(([value, label]) => ({ value, label, selected: value === draft.wash })),
       screens: Object.entries(SCREENS).map(([value, { label }]) => ({ value, label, selected: value === this.#screen })),
       playlists: game.playlists.contents.map(({ id, name }) => ({ id, name, selected: id === draft.playlist })),
+      introGroups: game.playlists.filter(({ sounds }) => sounds.size).map(({ name, sounds }) => ({
+        name,
+        options: sounds.map((sound) => ({ value: sound.uuid, name: sound.name, selected: sound.uuid === draft.intro }))
+      })),
       partySource: this.#partySource(),
       characterGroups: this.#characterGroups(),
       // The personal journals always open beside the menu, so they are not listed.

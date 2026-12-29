@@ -2,11 +2,17 @@
   "SESSION_BOOKENDS": {
     "OpenMenu": "Open the main menu",
     "Menu": {
+      "Begin": "Begin the session",
       "Enter": "Enter the game",
       "Return": "Return to game",
       "Edit": "Edit menu",
       "PlayMusic": "Play music",
       "StopMusic": "Stop music"
+    },
+    "Session": {
+      "BeginsIn": "The session begins in",
+      "StartNow": "Start now",
+      "Cancel": "Cancel"
     },
     "Setting": {
       "Editor": {
@@ -61,6 +67,21 @@
       "Choose": "Choose who is here",
       "Close": "Back to the picture"
     },
+    "Claim": {
+      "Any": "Claim a character",
+      "Claim": "Claim this character",
+      "Question": "Do you want to play {name}? You can release them again later.",
+      "Look": "Open the sheet",
+      "Waiting": "Waiting for your GM",
+      "RefusedTitle": "Character not claimed",
+      "Understood": "OK",
+      "Refused": "{name} can't be claimed any more. Another player may have been quicker.",
+      "Gone": "The character you claimed is gone.",
+      "Release": "Release your character",
+      "ReleaseTitle": "Release your character?",
+      "ReleaseQuestion": "{name} will be free for another player to claim. Your journal is kept, and only your GM can read it. You get it back if you claim {name} again.",
+      "Keep": "Keep playing"
+    },
     "Personal": {
       "Name": "{name}'s journal",
       "Notes": "Notes",
@@ -85,7 +106,7 @@
         "entries": "Entries",
         "characters": "Characters",
         "journals": "Journals",
-        "music": "Music"
+        "music": "Music and Start"
       },
       "MenuTitle": "Title",
       "Subtitle": "Line under the title",
@@ -109,7 +130,12 @@
       "Accent": "Highlight color",
       "Playlist": "Playlist",
       "NoMusic": "No music",
-      "PlaylistHint": "Everyone hears it. It starts when the GM first opens the menu, never over other music, and carries on until you stop it.",
+      "PlaylistHint": "Everyone hears it. It starts when the GM first opens the menu, never over other music, and carries on until you stop it or begin the session.",
+      "Intro": "Intro track",
+      "NoIntro": "No intro track",
+      "IntroHint": "Plays for everyone when you press Begin the session, after all other music has faded out. To add a track to this list, put it in any playlist in Foundry's Playlists sidebar. When it ends, its playlist carries on as it is set to. If you talk over it, turn it down there too.",
+      "Countdown": "Countdown in minutes",
+      "CountdownHint": "How long everyone sees a countdown after you press Begin the session, while the intro track plays. You can start early or cancel. At the end the screen fades to black and into the game. 0 is no countdown.",
       "UseParty": "Use the party",
       "UsePartyHint": "The Characters page shows the members of the primary party, or the character assigned to each player if there is no party. Turn this off to choose the characters yourself.",
       "PartyFromActor": "Right now the party is everyone in the group actor \"{name}\". To take a character off the page, remove it from that group, or turn off \"Use the party\".",

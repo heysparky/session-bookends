@@ -1,6 +1,6 @@
 import { JournalView, belongsInView, campaignJournals, canOpen } from "./journal-view.js";
 import { ownCharacterTarget } from "./own-character.js";
-import { hasPartyPage } from "./party.js";
+import { hasClaimable, hasPartyPage } from "./party.js";
 import { ownJournal } from "./personal-journal.js";
 
 /**
@@ -10,11 +10,18 @@ import { ownJournal } from "./personal-journal.js";
  * and personal journals open beside the menu.
  */
 const BUILT_IN = {
-  character: { label: "SESSION_BOOKENDS.Target.OwnCharacter", find: ownCharacterTarget },
+  character: { label: "SESSION_BOOKENDS.Target.OwnCharacter", find: characterTarget },
   actors: { label: "SESSION_BOOKENDS.Target.Actors", find: partyTarget },
   journal: { label: "SESSION_BOOKENDS.Target.Journal", find: journalTarget },
   ownJournal: { label: "SESSION_BOOKENDS.Target.OwnJournal", find: ownJournalTarget }
 };
+
+/** The player's own character. One who would have to ask the GM for a character goes to those they can claim, if there are any. */
+function characterTarget() {
+  const target = ownCharacterTarget();
+  if (target.open || !hasClaimable()) return target;
+  return { status: game.i18n.localize("SESSION_BOOKENDS.Claim.Any"), open: (menu) => menu.toggleParty(true) };
+}
 
 /** The party's page in the menu, or Foundry's own list while there is nothing to show on it. */
 function partyTarget() {

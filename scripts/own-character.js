@@ -11,10 +11,13 @@ import { characterOf } from "./roster.js";
 /** Improved Chargen's `startWizard` and `isWaiting`, or undefined if that module is not on. */
 const chargen = () => game.modules.get(CHARGEN)?.api;
 
+/** Whether a character this player made is waiting for a GM to add it. */
+export const isWaitingForCharacter = () => !!chargen()?.isWaiting();
+
 const canCreate = () => !!chargen() || Actor.implementation.canUserCreate(game.user);
 
 /** The type a new character gets, and the only type offered in the list. */
-const characterType = () => (Actor.TYPES.includes("character") ? "character" : null);
+export const characterType = () => (Actor.TYPES.includes("character") ? "character" : null);
 
 function ownedCharacters() {
   const type = characterType();
@@ -31,7 +34,7 @@ export function ownCharacterTarget() {
     return { name: game.i18n.localize("SESSION_BOOKENDS.Target.OwnCharacter"), open: () => character.sheet.render(true) };
   }
   if (game.user.isGM) return text("SESSION_BOOKENDS.OwnCharacter.PlayersOnly");
-  if (chargen()?.isWaiting()) return text("SESSION_BOOKENDS.OwnCharacter.Waiting");
+  if (isWaitingForCharacter()) return text("SESSION_BOOKENDS.OwnCharacter.Waiting");
   if (ownedCharacters().length) return text("SESSION_BOOKENDS.OwnCharacter.Choose", { open: chooseCharacter });
   if (canCreate()) return text("SESSION_BOOKENDS.OwnCharacter.Create", { open: createCharacter });
   return text("SESSION_BOOKENDS.OwnCharacter.AskGM");
