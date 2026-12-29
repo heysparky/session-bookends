@@ -1,5 +1,5 @@
 import { ID, CHARGEN } from "./scripts/constants.js";
-import { answerClaims, reportRefusal } from "./scripts/claim.js";
+import { answerClaims, followUnassigned, noteCharacters, reportRefusal } from "./scripts/claim.js";
 import { MenuData } from "./scripts/menu-data.js";
 import { MainMenu } from "./scripts/main-menu.js";
 import { MenuEditor } from "./scripts/menu-editor.js";
@@ -107,6 +107,11 @@ Hooks.on("deleteActor", () => JournalView.refresh());
 // Taking away a player's ownership of a character also takes it away as theirs.
 Hooks.on("updateActor", (actor, changes) => {
   if ("ownership" in changes) releaseFromFormerOwners(actor);
+});
+// Leaving a player without a character also takes away their ownership of the last one.
+Hooks.once("ready", noteCharacters);
+Hooks.on("updateUser", (user, changes, options, userId) => {
+  if ("character" in changes) followUnassigned(user, game.users.get(userId));
 });
 // The party's page follows who is in the party.
 Hooks.on("updateActor", (actor, changes) => {
