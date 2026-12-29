@@ -19,6 +19,15 @@
     </div>
     {{/each}}
   </div>
+  {{#with party.prompt}}
+  <div class="session-bookends-party-prompt{{#if ../party.isEmpty}} session-bookends-party-prompt-alone{{/if}}">
+    {{#if canOpen}}
+    <button type="button" data-action="pickOwnCharacter">{{label}}</button>
+    {{else}}
+    <p>{{label}}</p>
+    {{/if}}
+  </div>
+  {{/with}}
   <button type="button" class="session-bookends-party-close" data-action="closeParty" aria-label="{{localize "SESSION_BOOKENDS.Party.Close"}}" data-tooltip><i class="fa-solid fa-xmark" inert></i></button>
   {{/if}}
 </section>

@@ -3,7 +3,8 @@ import { getMenu } from "./menu-data.js";
 import { describeMenu, findTarget } from "./targets.js";
 import { JournalBook } from "./journal-book.js";
 import { MenuEditor } from "./menu-editor.js";
-import { describeParty, findCharacters } from "./party.js";
+import { ownCharacterTarget } from "./own-character.js";
+import { describeParty, hasPartyPage } from "./party.js";
 import { applyLook, gameReady, hasCover, interfaceReady, removeCover } from "./startup.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -19,6 +20,7 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
     actions: {
       openEntry: MainMenu.#onOpenEntry,
       openCharacter: MainMenu.#onOpenCharacter,
+      pickOwnCharacter: MainMenu.#onPickOwnCharacter,
       closeParty: MainMenu.#onCloseParty,
       toggleMusic: MainMenu.#onToggleMusic,
       edit: MainMenu.#onEdit,
@@ -114,7 +116,7 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
     const menu = getMenu();
     const playlist = game.playlists.get(menu.playlist);
     // The last character may have been deleted while the page was up.
-    this.#showsParty &&= findCharacters().length > 0;
+    this.#showsParty &&= hasPartyPage();
     return {
       ...describeMenu(menu),
       party: this.#showsParty ? describeParty() : null,
@@ -179,6 +181,12 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
   static async #onOpenCharacter(event, button) {
     await interfaceReady;
     await game.actors.get(button.dataset.id)?.sheet.render(true);
+  }
+
+  /** A player without a character chooses or creates one from the party's page. */
+  static async #onPickOwnCharacter() {
+    await interfaceReady;
+    await ownCharacterTarget().open?.();
   }
 
   static #onCloseParty() {
