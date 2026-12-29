@@ -770,7 +770,7 @@
     z-index: 1;
     inset: 2.2vh 2vw;
     border: 0 solid transparent;
-    border-image: url("../assets/book-frame.webp") 380 300 / 15.2vw 12vw round;
+    border-image: url("../assets/book-frame.webp") 681 450 / 18.16vw 12vw round;
     filter:
       drop-shadow(0 0 0.5rem color-mix(in srgb, var(--session-bookends-shadow) 50%, #000))
       drop-shadow(0 0 1.3rem var(--session-bookends-shadow));
