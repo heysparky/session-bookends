@@ -1,5 +1,6 @@
 import { ID, BORDERS, FADES, WASHES } from "./constants.js";
 import { FRAMING, getMenu } from "./menu-data.js";
+import { choosableCharacters, findCharacters } from "./party.js";
 import { isPersonal } from "./personal-journal.js";
 import { applyLook } from "./startup.js";
 import { describeMenu, targetGroups } from "./targets.js";
@@ -44,6 +45,7 @@ export class MenuEditor extends HandlebarsApplicationMixin(ApplicationV2) {
         { id: "look", icon: "fa-solid fa-image" },
         { id: "colors", icon: "fa-solid fa-palette" },
         { id: "entries", icon: "fa-solid fa-list" },
+        { id: "characters", icon: "fa-solid fa-users" },
         { id: "journals", icon: "fa-solid fa-book" },
         { id: "music", icon: "fa-solid fa-music" }
       ]
@@ -72,7 +74,9 @@ export class MenuEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       borders: Object.entries(BORDERS).map(([value, label]) => ({ value, label, selected: value === draft.border })),
       screens: Object.entries(SCREENS).map(([value, { label }]) => ({ value, label, selected: value === this.#screen })),
       playlists: game.playlists.contents.map(({ id, name }) => ({ id, name, selected: id === draft.playlist })),
-      journalGroups: this.#journalGroups(),
+      characterGroups: this.#characterGroups(),
+      // The personal journals always open in the book, so they are not listed.
+      journalGroups: groupByFolder(game.journal, game.journal.filter((journal) => !isPersonal(journal)), draft.journals),
       offerStarter: !game.playlists.some((playlist) => playlist.flags[ID]?.starter),
       starterSelected: draft.playlist === STARTER,
       starter: STARTER,
@@ -87,14 +91,11 @@ export class MenuEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     };
   }
 
-  /** Every journal but the personal ones under its folder's name, with the campaign journals ticked. Loose ones come first. */
-  #journalGroups() {
-    const byName = (a, b) => a.name.localeCompare(b.name, game.i18n.lang, { numeric: true });
-    const groups = new Map([null, ...game.journal.folders.contents.sort(byName)].map((folder) => [folder, []]));
-    for (const { id, name, folder } of game.journal.filter((journal) => !isPersonal(journal)).sort(byName)) {
-      (groups.get(folder) ?? groups.get(null)).push({ id, name, chosen: this.#draft.journals.includes(id) });
-    }
-    return [...groups].filter(([, journals]) => journals.length).map(([folder, journals]) => ({ name: folder?.name, journals }));
+  /** The actors to tick. Until the GM has picked any, those on the page now are ticked, as a start. */
+  #characterGroups() {
+    const { useParty, characters } = this.#draft;
+    const chosen = useParty && !characters.length ? findCharacters().map(({ id }) => id) : characters;
+    return groupByFolder(game.actors, choosableCharacters(), chosen);
   }
 
   async _onFirstRender(context, options) {
@@ -254,6 +255,8 @@ export class MenuEditor extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static async #onSave(event, form, formData) {
     const menu = readFields(formData);
+    // The ticks are hidden while the party is used, so whoever was picked before stays picked.
+    if (menu.useParty) menu.characters = getMenu().characters;
     if (menu.playlist === STARTER) menu.playlist = (await createStarterPlaylist()).id;
     const newMusic = menu.playlist !== getMenu().playlist;
     await game.settings.set(ID, "menu", menu);
@@ -274,11 +277,22 @@ function createStarterPlaylist() {
   });
 }
 
+/** Documents to tick, under their folders' names. Those in no folder come first. */
+function groupByFolder(collection, documents, chosen) {
+  const byName = (a, b) => a.name.localeCompare(b.name, game.i18n.lang, { numeric: true });
+  const groups = new Map([null, ...collection.folders.contents.sort(byName)].map((folder) => [folder, []]));
+  for (const { id, name, folder } of documents.sort(byName)) {
+    (groups.get(folder) ?? groups.get(null)).push({ id, name, chosen: chosen.includes(id) });
+  }
+  return [...groups].filter(([, options]) => options.length).map(([folder, options]) => ({ name: folder?.name, options }));
+}
+
 /** Turn the form's flat "entries.0.label" names into a list of entries. */
 function readFields(formData) {
   const data = foundry.utils.expandObject(formData.object);
   data.entries = Object.values(data.entries ?? {}).map(({ label, target }) => ({ label, target: target ?? "" }));
   data.journals = Object.keys(data.journals ?? {}).filter((id) => data.journals[id]);
+  data.characters = Object.keys(data.characters ?? {}).filter((id) => data.characters[id]);
   data.image ||= null;
   return data;
 }

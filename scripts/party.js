@@ -1,3 +1,4 @@
+import { getMenu } from "./menu-data.js";
 import { partyMembers, playerCharacters } from "./personal-journal.js";
 
 /** The most characters side by side. A larger party gets another row. */
@@ -6,10 +7,22 @@ const MAX_IN_ROW = 6;
 /** How many points each torn edge has. */
 const EDGE_POINTS = 24;
 
-/** Everyone the "Characters" entry shows: the party, or without one, every player character. */
+/**
+ * Everyone the "Characters" entry shows: the characters the GM ticked, or the party.
+ * Without a party, that is every player character.
+ */
 export function findCharacters() {
+  const { useParty, characters } = getMenu();
+  if (!useParty) return characters.map((id) => game.actors.get(id)).filter(Boolean);
   const members = partyMembers();
   return members?.length ? members : playerCharacters();
+}
+
+/** The actors a GM can tick for the page: characters, and whatever else players own, such as a companion. */
+export function choosableCharacters() {
+  const hasType = Actor.TYPES.includes("character");
+  return game.actors.filter((actor) => actor.type !== "group"
+    && (!hasType || actor.type === "character" || actor.hasPlayerOwner));
 }
 
 /**

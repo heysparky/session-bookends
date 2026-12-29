@@ -548,10 +548,14 @@ body:has(> .session-bookends-book) .session-bookends-menu .session-bookends-part
   flex: none;
 }
 
-.session-bookends-editor .session-bookends-journals > * {
+.session-bookends-editor .session-bookends-ticks > :not(.hint) {
   display: flex;
   align-items: center;
   gap: 0.25rem;
+}
+
+.session-bookends-editor .tab:has([name="useParty"]:checked) .session-bookends-ticks {
+  display: none;
 }
 
 .session-bookends-editor .session-bookends-entry {
