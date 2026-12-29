@@ -5,7 +5,6 @@ import { MenuEditor } from "./scripts/menu-editor.js";
 import { addCover } from "./scripts/startup.js";
 import { JournalView } from "./scripts/journal-view.js";
 import { syncPersonalJournals } from "./scripts/personal-journal.js";
-import { registerSheetColor } from "./scripts/sheet-color.js";
 
 Hooks.once("init", () => {
   game.settings.registerMenu(ID, "editor", {
@@ -34,7 +33,6 @@ Hooks.once("init", () => {
       syncPersonalJournals();
     }
   });
-  registerSheetColor();
   game.keybindings.register(ID, "toggleMenu", {
     name: "SESSION_BOOKENDS.OpenMenu",
     editable: [{ key: "KeyM", modifiers: ["Shift"] }],
