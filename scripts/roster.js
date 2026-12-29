@@ -4,6 +4,15 @@ import { getMenu } from "./menu-data.js";
  * Who the party is, for the Characters page and for the opinion pages in personal journals.
  */
 
+/**
+ * The character a user has as theirs, or null. Foundry leaves a character assigned to a
+ * player when the GM takes away their ownership of it, but it is not theirs any more.
+ */
+export function characterOf(user) {
+  const { character } = user;
+  return character?.testUserPermission(user, "OWNER") ? character : null;
+}
+
 /** The D&D system's primary party, or the world's only group. Null if there is no telling which group is the party. */
 function findParty() {
   const hasSetting = game.settings.settings.has(`${game.system.id}.primaryParty`);
@@ -37,6 +46,6 @@ export function findRoster({ useParty, characters } = getMenu()) {
   }
   const party = findPartyActor();
   if (party) return { members: party.members, isChosen: true };
-  const isAssigned = (actor) => game.users.some((user) => !user.isGM && user.character?.id === actor.id);
+  const isAssigned = (actor) => game.users.some((user) => !user.isGM && characterOf(user)?.id === actor.id);
   return { members: game.actors.filter(isAssigned), isChosen: false };
 }

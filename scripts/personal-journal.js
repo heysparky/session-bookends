@@ -1,5 +1,5 @@
 import { ID } from "./constants.js";
-import { findRoster } from "./roster.js";
+import { characterOf, findRoster } from "./roster.js";
 
 /**
  * Each player character's personal journal. It is an ordinary Foundry journal that
@@ -24,7 +24,7 @@ export const aboutActor = (page) => game.actors.get(opinion(page)?.about) ?? nul
 /** This player's own journal: their character's, or the only one they own if they have no character assigned. */
 export function ownJournal() {
   const journals = game.journal.filter((journal) => isPersonal(journal) && journal.isOwner);
-  const { character } = game.user;
+  const character = characterOf(game.user);
   if (character) return journals.find((journal) => personal(journal).actor === character.id) ?? null;
   return journals.length === 1 ? journals[0] : null;
 }
@@ -41,14 +41,14 @@ function plainText(html) {
   return body.textContent.replace(/[^\S\n]+/g, " ").replace(/\s*\n\s*/g, "\n").trim();
 }
 
-/** The ids of the players who own a character or have it as theirs. */
+/** The ids of the players who own a character. */
 const playersOf = (actor) => game.users
-  .filter((user) => !user.isGM && (user.character?.id === actor.id || actor.testUserPermission(user, "OWNER")))
+  .filter((user) => !user.isGM && actor.testUserPermission(user, "OWNER"))
   .map((user) => user.id);
 
 /** A character that a player owns, or whatever a player has as their character. */
 const isPlayerCharacter = (actor) => (actor.type === "character" && playersOf(actor).length > 0)
-  || game.users.some((user) => !user.isGM && user.character?.id === actor.id);
+  || game.users.some((user) => !user.isGM && characterOf(user)?.id === actor.id);
 
 const playerCharacters = () => game.actors.filter(isPlayerCharacter);
 

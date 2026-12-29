@@ -1,6 +1,6 @@
 import { ownCharacterTarget } from "./own-character.js";
 import { ownOpinions } from "./personal-journal.js";
-import { findRoster } from "./roster.js";
+import { characterOf, findRoster } from "./roster.js";
 
 /** The most characters side by side. A larger party gets another row. */
 const MAX_IN_ROW = 6;
@@ -13,7 +13,7 @@ export const findCharacters = () => findRoster().members;
 
 /** What the page offers a player without a character: choosing or creating one, or a line about why they can't. */
 function ownCharacterPrompt() {
-  if (game.user.isGM || game.user.character) return null;
+  if (game.user.isGM || characterOf(game.user)) return null;
   const { status, open } = ownCharacterTarget();
   return { label: status, canOpen: !!open };
 }

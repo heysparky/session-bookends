@@ -4,6 +4,7 @@ import { MainMenu } from "./scripts/main-menu.js";
 import { MenuEditor } from "./scripts/menu-editor.js";
 import { addCover } from "./scripts/startup.js";
 import { JournalView } from "./scripts/journal-view.js";
+import { releaseFromFormerOwners } from "./scripts/own-character.js";
 import { syncPersonalJournals } from "./scripts/personal-journal.js";
 
 Hooks.once("init", () => {
@@ -91,6 +92,10 @@ Hooks.on("updateActor", (actor, changes) => {
   if ("img" in changes) JournalView.refresh();
 });
 Hooks.on("deleteActor", () => JournalView.refresh());
+// Taking away a player's ownership of a character also takes it away as theirs.
+Hooks.on("updateActor", (actor, changes) => {
+  if ("ownership" in changes) releaseFromFormerOwners(actor);
+});
 // The party's page follows who is in the party.
 Hooks.on("updateActor", (actor, changes) => {
   if (actor.type === "group" && changes.system?.members) MainMenu.refresh();
@@ -99,8 +104,9 @@ Hooks.on("updateUser", (user, changes) => {
   // Improved Chargen notes there when a player's new character is waiting for a GM.
   const chargenChanged = !!changes.flags?.[CHARGEN];
   // Anyone's character can be on the party's page.
-  if ("character" in changes || (user.isSelf && ("role" in changes || chargenChanged))) MainMenu.refresh();
+  if ("character" in changes || "role" in changes || (user.isSelf && chargenChanged)) MainMenu.refresh();
 });
+Hooks.on("deleteUser", () => MainMenu.refresh());
 
 // Personal journals follow the characters, their players and the party.
 Hooks.once("ready", syncPersonalJournals);
