@@ -59,6 +59,9 @@ function isBlank(page) {
   return !text.replace(/<\/?(p|br)\b[^>]*>|&nbsp;|\s/g, "");
 }
 
+/** Whether a player who can write in a journal is online. A page being typed on looks blank until it is saved. */
+const mayBeInUse = (journal) => personal(journal).owners.some((id) => game.users.get(id)?.active);
+
 const sameItems = (a, b) => a.length === b.length && a.every((item) => b.includes(item));
 
 let queue = Promise.resolve();
@@ -83,11 +86,16 @@ async function sync() {
   const roster = findRoster();
   for (const journal of game.journal.filter(isPersonal)) {
     const actor = game.actors.get(personal(journal).actor);
-    if (actor) await followCharacter(journal, actor);
+    if (!actor) continue;
+    await followCharacter(journal, actor);
     if (roster.members.length) await followParty(journal, roster);
   }
+  const orphans = findOrphans();
+  const blank = orphans.filter((journal) => journal.pages.contents.every(isBlank));
+  const unused = blank.filter((journal) => !mayBeInUse(journal));
+  if (unused.length) await JournalEntry.implementation.deleteDocuments(unused.map(({ id }) => id));
   // Not awaited, because an open question must not hold up everything else.
-  removeOrphans().catch((error) => console.error(`${ID} | Personal journals could not be deleted`, error));
+  askAboutOrphans(orphans.filter((journal) => !blank.includes(journal))).catch((error) => console.error(`${ID} | Personal journals could not be deleted`, error));
 }
 
 const journalName = (actor) => game.i18n.format("SESSION_BOOKENDS.Personal.Name", { name: actor.name });
@@ -142,7 +150,8 @@ async function followParty(journal, { members, isChosen }) {
     const member = others.find((other) => other.id === about);
     if (!member && !archived && !isChosen) continue;
     if (!member && !archived && isBlank(page) && page.name === lastName) {
-      blank.push(page.id);
+      // Someone may be typing on it, so it waits until they are offline.
+      if (!mayBeInUse(journal)) blank.push(page.id);
       continue;
     }
     // Someone who was deleted keeps the name on their page.
@@ -179,15 +188,15 @@ async function followParty(journal, { members, isChosen }) {
 /** The journals already asked about since this GM logged in. */
 const asked = new Set();
 
-/** Delete the journals of deleted characters. The GM is asked first about any with writing in them. */
-async function removeOrphans() {
-  // A character that failed to load still exists.
+/** The journals of deleted characters. A character that failed to load still exists. */
+function findOrphans() {
   const exists = (id) => game.actors.has(id) || game.actors.invalidDocumentIds.has(id);
-  const orphans = game.journal.filter((journal) => isPersonal(journal) && !exists(personal(journal).actor));
-  const blank = orphans.filter((journal) => journal.pages.contents.every(isBlank));
-  if (blank.length) await JournalEntry.implementation.deleteDocuments(blank.map(({ id }) => id));
+  return game.journal.filter((journal) => isPersonal(journal) && !exists(personal(journal).actor));
+}
 
-  const written = orphans.filter((journal) => !blank.includes(journal) && !asked.has(journal.id));
+/** Ask the GM whether to delete the journals of deleted characters that have writing in them. */
+async function askAboutOrphans(journals) {
+  const written = journals.filter(({ id }) => !asked.has(id));
   if (!written.length) return;
   for (const { id } of written) asked.add(id);
 

@@ -83,6 +83,9 @@ export class JournalView extends HandlebarsApplicationMixin(ApplicationV2) {
   #names = [];
   #order = [];
 
+  /** Whether the user still wants the view. They can leave the menu while its first picture is loading. */
+  #isWanted = false;
+
   /** What was on screen before, so that only what changes fades in. */
   #shown = {};
 
@@ -96,6 +99,7 @@ export class JournalView extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   static close() {
+    this.#instance.#isWanted = false;
     return this.#instance.rendered ? this.#instance.close() : null;
   }
 
@@ -104,9 +108,11 @@ export class JournalView extends HandlebarsApplicationMixin(ApplicationV2) {
     if (this.#instance.rendered) this.#instance.render();
   }
 
-  #goTo(pageId) {
+  async #goTo(pageId) {
+    this.#isWanted = true;
     this.#pageId = pageId;
-    return this.render({ force: true });
+    await this.render({ force: true });
+    if (!this.#isWanted && this.rendered) await this.close();
   }
 
   async _prepareContext() {
@@ -188,6 +194,7 @@ export class JournalView extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /** Foundry's closing animation shrinks a window toward its title bar. Without one, that flashes at the top of the screen. */
   close(options = {}) {
+    this.#isWanted = false;
     return super.close({ ...options, animate: false });
   }
 

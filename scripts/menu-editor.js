@@ -1,7 +1,7 @@
 import { ID, FADES, WASHES } from "./constants.js";
 import { FRAMING, getMenu } from "./menu-data.js";
-import { choosableCharacters, findCharacters } from "./party.js";
-import { findPartyActor } from "./roster.js";
+import { choosableCharacters } from "./party.js";
+import { findPartyActor, findRoster } from "./roster.js";
 import { isPersonal } from "./personal-journal.js";
 import { applyLook } from "./startup.js";
 import { describeMenu, targetGroups } from "./targets.js";
@@ -64,6 +64,32 @@ export class MenuEditor extends HandlebarsApplicationMixin(ApplicationV2) {
   /** The screen in the preview. It is not saved. */
   #screen = "own";
 
+  static get #openEditor() {
+    return foundry.applications.instances.get(MenuEditor.DEFAULT_OPTIONS.id);
+  }
+
+  /** Open the editor, on one of its tabs if given. One that is already open comes forward with its unsaved changes. */
+  static async open(tab) {
+    const editor = this.#openEditor ?? new MenuEditor();
+    if (!editor.rendered) {
+      if (tab) editor.tabGroups.main = tab;
+      return editor.render({ force: true });
+    }
+    if (editor.minimized) await editor.maximize();
+    editor.bringToFront();
+    if (tab) editor.changeTab(tab, "main");
+  }
+
+  /** Foundry's settings make a new editor each time, which would replace one with unsaved changes. */
+  _canRender(options) {
+    const editor = MenuEditor.#openEditor;
+    if (editor && editor !== this) {
+      MenuEditor.open();
+      return false;
+    }
+    return super._canRender(options);
+  }
+
   async _prepareContext(options) {
     const draft = this.#draft;
     return {
@@ -99,10 +125,10 @@ export class MenuEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     return game.i18n.format("SESSION_BOOKENDS.Editor.PartyFromActor", { name: party.name });
   }
 
-  /** The actors to tick. Until the GM has picked any, those on the page now are ticked, as a start. */
+  /** The actors to tick. Until the GM has picked any, the party is ticked, as a start. */
   #characterGroups() {
     const { useParty, characters } = this.#draft;
-    const chosen = useParty && !characters.length ? findCharacters().map(({ id }) => id) : characters;
+    const chosen = useParty && !characters.length ? partyIds() : characters;
     return groupByFolder(game.actors, choosableCharacters(), chosen);
   }
 
@@ -262,8 +288,6 @@ export class MenuEditor extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static async #onSave(event, form, formData) {
     const menu = readFields(formData);
-    // The ticks are hidden while the party is used, so whoever was picked before stays picked.
-    if (menu.useParty) menu.characters = getMenu().characters;
     if (menu.playlist === STARTER) menu.playlist = (await createStarterPlaylist()).id;
     const newMusic = menu.playlist !== getMenu().playlist;
     await game.settings.set(ID, "menu", menu);
@@ -271,9 +295,13 @@ export class MenuEditor extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 }
 
-/** Make an ordinary Foundry playlist from the track that comes with the module. */
-function createStarterPlaylist() {
-  return foundry.documents.Playlist.create({
+let creatingStarter = null;
+
+/** Make an ordinary Foundry playlist from the track that comes with the module, once, even if Save is pressed twice. */
+async function createStarterPlaylist() {
+  const existing = game.playlists.find((playlist) => playlist.flags[ID]?.starter);
+  if (existing) return existing;
+  creatingStarter ??= foundry.documents.Playlist.create({
     name: game.i18n.localize("SESSION_BOOKENDS.Starter.Playlist"),
     flags: { [ID]: { starter: true } },
     sounds: [{
@@ -281,7 +309,8 @@ function createStarterPlaylist() {
       path: `modules/${ID}/assets/medieval-exploration.ogg`,
       repeat: true
     }]
-  });
+  }).finally(() => (creatingStarter = null));
+  return creatingStarter;
 }
 
 /** Documents to tick, under their folders' names. Those in no folder come first. */
@@ -300,6 +329,20 @@ function readFields(formData) {
   data.entries = Object.values(data.entries ?? {}).map(({ label, target }) => ({ label, target: target ?? "" }));
   data.journals = Object.keys(data.journals ?? {}).filter((id) => data.journals[id]);
   data.characters = Object.keys(data.characters ?? {}).filter((id) => data.characters[id]);
+  // The ticks are hidden while the party is used. If they only repeat the party, nobody was picked by hand,
+  // and storing them would keep that party after it changes.
+  if (data.useParty && isSameParty(data.characters)) data.characters = [];
   data.image ||= null;
   return data;
+}
+
+/** The party's characters among those that can be ticked, whether or not the saved menu uses the party. */
+function partyIds() {
+  const { members } = findRoster({ useParty: true });
+  return choosableCharacters().filter((actor) => members.includes(actor)).map(({ id }) => id);
+}
+
+function isSameParty(ids) {
+  const party = partyIds();
+  return ids.length === party.length && ids.every((id) => party.includes(id));
 }

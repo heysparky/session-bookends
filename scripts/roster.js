@@ -29,9 +29,9 @@ export function findPartyActor() {
  * The characters the GM ticked, or the party actor's members. Without either, it is the
  * character each player has as theirs, not ones they only own, and `isChosen` is false,
  * because being unassigned for a while is not the same as leaving the party.
+ * The editor passes the menu it is working on, which is not saved yet.
  */
-export function findRoster() {
-  const { useParty, characters } = getMenu();
+export function findRoster({ useParty, characters } = getMenu()) {
   if (!useParty) {
     return { members: characters.map((id) => game.actors.get(id)).filter(Boolean), isChosen: true };
   }

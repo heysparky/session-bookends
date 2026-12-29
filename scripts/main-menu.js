@@ -11,6 +11,14 @@ const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
 const isMusicPlaying = () => game.playlists.some((playlist) => playlist.playing);
 
+/** How long after entering the game a refresh still belongs to the same session. */
+const SESSION_LENGTH = 12 * 60 * 60 * 1000;
+
+const enteredKey = () => `${ID}.${game.world.id}.entered`;
+
+/** Whether this browser went into the game not long ago, so refreshing it mid-game does not start the music. */
+const enteredLately = () => Date.now() - Number(localStorage.getItem(enteredKey())) < SESSION_LENGTH;
+
 /** The full-screen menu. It sits above Foundry's interface and below its windows. */
 export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
@@ -39,6 +47,9 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
   /** True once this user has gone from the menu into the game, until they refresh. */
   static #entered = false;
 
+  /** The last click on an entry. While Foundry loads, only that one counts. */
+  #lastClick = null;
+
   /** Whether the party's page covers the picture. */
   #showsParty = false;
 
@@ -66,7 +77,7 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
       await this.openEarly();
       // Other modules may only be ready now, and documents may have changed since the menu was drawn.
       this.refresh();
-      if (!this.#entered) await this.#startMusic();
+      if (!this.#entered && !enteredLately()) await this.#startMusic();
     } finally {
       if (!this.#current?.rendered) removeCover();
     }
@@ -76,7 +87,7 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
    * Open the menu. The active GM also starts its music, but only at the start of
    * the session, and never over anything that is already playing.
    */
-  static async open({ music = !this.#entered } = {}) {
+  static async open({ music = !this.#entered && !enteredLately() } = {}) {
     await this.#instance.render({ force: true });
     if (music) await this.#startMusic();
   }
@@ -109,6 +120,7 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
 
   #enterGame() {
     MainMenu.#entered = true;
+    localStorage.setItem(enteredKey(), Date.now());
     removeCover();
     return this.close();
   }
@@ -172,9 +184,11 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
     const target = findTarget(getMenu().entries[button.dataset.index]?.target);
     if (!target?.open) return this.render();
     // The menu can be up before the thing it opens is ready.
+    const click = (this.#lastClick = {});
     button.classList.add(`${ID}-waiting`);
     await (target.leavesMenu ? gameReady : interfaceReady);
     button.classList.remove(`${ID}-waiting`);
+    if (click !== this.#lastClick || !this.element?.isConnected) return;
     await target.open(this);
     if (target.leavesMenu) await this.#enterGame();
   }
@@ -213,9 +227,7 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
   async #openEditor(tab) {
     await gameReady;
     await this.close();
-    const editor = new MenuEditor();
-    if (tab) editor.tabGroups.main = tab;
-    await editor.render({ force: true });
+    await MenuEditor.open(tab);
   }
 
   static async #onLeave() {
