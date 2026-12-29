@@ -4,6 +4,7 @@ import { MainMenu } from "./scripts/main-menu.js";
 import { MenuEditor } from "./scripts/menu-editor.js";
 import { addCover } from "./scripts/startup.js";
 import { JournalBook } from "./scripts/journal-book.js";
+import { syncPersonalJournals } from "./scripts/personal-journal.js";
 
 Hooks.once("init", () => {
   game.settings.registerMenu(ID, "editor", {
@@ -88,5 +89,22 @@ Hooks.on("updateUser", (user, changes) => {
   const chargenChanged = !!changes.flags?.[CHARGEN];
   if (user.isSelf && ("character" in changes || "role" in changes || chargenChanged)) MainMenu.refresh();
 });
+
+// Personal journals follow the characters, their players and the party.
+Hooks.once("ready", syncPersonalJournals);
+Hooks.on("createActor", syncPersonalJournals);
+Hooks.on("deleteActor", syncPersonalJournals);
+Hooks.on("updateActor", (actor, changes) => {
+  if (actor.type === "group" || "ownership" in changes || "name" in changes) syncPersonalJournals();
+});
+Hooks.on("updateUser", (user, changes) => {
+  if ("character" in changes || "role" in changes) syncPersonalJournals();
+});
+for (const change of ["create", "update"]) {
+  Hooks.on(`${change}Setting`, (setting) => {
+    if (setting.key === `${game.system.id}.primaryParty`) syncPersonalJournals();
+  });
+}
+
 Hooks.on("updatePlaylist", () => MainMenu.refresh());
 Hooks.on("deletePlaylist", () => MainMenu.refresh());
