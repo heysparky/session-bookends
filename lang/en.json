@@ -64,6 +64,7 @@
     "Personal": {
       "Name": "{name}'s journal",
       "Notes": "Notes",
+      "FormerName": "{name}'s journal (kept from {player})",
       "Left": "{name} (left the party)",
       "PlayersOnly": "Players see their own journal here",
       "DeleteTitle": "Delete the journals too?",

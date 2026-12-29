@@ -1,4 +1,5 @@
 import { CHARGEN } from "./constants.js";
+import { characterOf } from "./roster.js";
 
 /**
  * The "My character" entry. Depending on the player, it opens their character,
@@ -25,8 +26,9 @@ function ownedCharacters() {
 /** What the entry shows for this user. Without `open` it is a line of text, not a button. */
 export function ownCharacterTarget() {
   const text = (key, options) => ({ status: game.i18n.localize(key), ...options });
-  if (game.user.character) {
-    return { name: game.i18n.localize("SESSION_BOOKENDS.Target.OwnCharacter"), open: () => game.user.character.sheet.render(true) };
+  const character = characterOf(game.user);
+  if (character) {
+    return { name: game.i18n.localize("SESSION_BOOKENDS.Target.OwnCharacter"), open: () => character.sheet.render(true) };
   }
   if (game.user.isGM) return text("SESSION_BOOKENDS.OwnCharacter.PlayersOnly");
   if (chargen()?.isWaiting()) return text("SESSION_BOOKENDS.OwnCharacter.Waiting");
@@ -62,6 +64,18 @@ async function chooseCharacter() {
   if (choice === "create") return createCharacter();
   const actor = game.actors.get(choice);
   if (actor) await assign(actor);
+}
+
+/**
+ * Unassign a character from the players who no longer own it, so Foundry's own list of
+ * players and the choice of a new character follow too. The active GM's client does this.
+ */
+export async function releaseFromFormerOwners(actor) {
+  if (!game.users.activeGM?.isSelf) return;
+  for (const user of game.users) {
+    if (user.isGM || user.character?.id !== actor.id || characterOf(user)) continue;
+    await user.update({ character: null });
+  }
 }
 
 let creating = false;
