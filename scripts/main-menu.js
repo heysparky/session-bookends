@@ -3,6 +3,7 @@ import { getMenu } from "./menu-data.js";
 import { describeMenu, findTarget } from "./targets.js";
 import { JournalBook } from "./journal-book.js";
 import { MenuEditor } from "./menu-editor.js";
+import { describeParty, findCharacters } from "./party.js";
 import { applyLook, gameReady, hasCover, interfaceReady, removeCover } from "./startup.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -17,18 +18,26 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
     window: { frame: false, positioned: false },
     actions: {
       openEntry: MainMenu.#onOpenEntry,
+      openCharacter: MainMenu.#onOpenCharacter,
+      closeParty: MainMenu.#onCloseParty,
       toggleMusic: MainMenu.#onToggleMusic,
       edit: MainMenu.#onEdit,
       leave: MainMenu.#onLeave
     }
   };
 
-  static PARTS = { menu: { template: `modules/${ID}/templates/main-menu.hbs` } };
+  static PARTS = {
+    menu: { template: `modules/${ID}/templates/main-menu.hbs` },
+    party: { template: `modules/${ID}/templates/party.hbs` }
+  };
 
   static #current = null;
 
   /** True once this user has gone from the menu into the game, until they refresh. */
   static #entered = false;
+
+  /** Whether the party's page covers the picture. */
+  #showsParty = false;
 
   static get #instance() {
     return (this.#current ??= new MainMenu());
@@ -87,6 +96,14 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
     this.#instance.render();
   }
 
+  /** Show the party's page or go back to the picture. If the book lies over the page, it only closes the book. */
+  async toggleParty(show) {
+    const bookWasOpen = !!JournalBook.close();
+    this.#showsParty = show ?? (bookWasOpen || !this.#showsParty);
+    await this.render({ parts: ["party"] });
+    if (this.#showsParty) this.element?.querySelector(`.${ID}-party`).classList.add(`${ID}-arriving`);
+  }
+
   #enterGame() {
     MainMenu.#entered = true;
     removeCover();
@@ -96,8 +113,11 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
   async _prepareContext() {
     const menu = getMenu();
     const playlist = game.playlists.get(menu.playlist);
+    // The last character may have been deleted while the page was up.
+    this.#showsParty &&= findCharacters().length > 0;
     return {
       ...describeMenu(menu),
+      party: this.#showsParty ? describeParty() : null,
       isGM: game.user.isGM,
       leaveLabel: MainMenu.#entered ? "SESSION_BOOKENDS.Menu.Return" : "SESSION_BOOKENDS.Menu.Enter",
       // Other music is left alone, so the button only shows when it can't play over any.
@@ -113,7 +133,9 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
     // Keep key presses from moving tokens or the map hidden behind the menu.
     this.element.addEventListener("keydown", (event) => {
       event.stopPropagation();
-      if (event.key === "Escape") this.#enterGame();
+      if (event.key !== "Escape") return;
+      if (this.#showsParty) this.toggleParty(false);
+      else this.#enterGame();
     });
     this.element.focus();
     if (!hasCover()) return;
@@ -127,6 +149,9 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
     await super._onRender(context, options);
     this.element.setAttribute("aria-label", context.title);
     applyLook(this.element, context);
+    this.element.classList.toggle(`${ID}-shows-party`, !!context.party);
+    // Redrawing drops the focus, and without it key presses would reach the map.
+    if (document.activeElement === document.body) this.element.focus();
   }
 
   /** Foundry's closing animation shrinks a window towards its title bar. Without one, that flashes at the top of the screen. */
@@ -136,6 +161,7 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
 
   _onClose(options) {
     super._onClose(options);
+    this.#showsParty = false;
     JournalBook.close();
   }
 
@@ -146,8 +172,17 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
     button.classList.add(`${ID}-waiting`);
     await (target.leavesMenu ? gameReady : interfaceReady);
     button.classList.remove(`${ID}-waiting`);
-    await target.open();
+    await target.open(this);
     if (target.leavesMenu) await this.#enterGame();
+  }
+
+  static async #onOpenCharacter(event, button) {
+    await interfaceReady;
+    await game.actors.get(button.dataset.id)?.sheet.render(true);
+  }
+
+  static #onCloseParty() {
+    return this.toggleParty(false);
   }
 
   static async #onToggleMusic() {

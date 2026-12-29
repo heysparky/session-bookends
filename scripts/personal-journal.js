@@ -34,6 +34,8 @@ const playersOf = (actor) => game.users
 const isPlayerCharacter = (actor) => (actor.type === "character" && playersOf(actor).length > 0)
   || game.users.some((user) => !user.isGM && user.character?.id === actor.id);
 
+export const playerCharacters = () => game.actors.filter(isPlayerCharacter);
+
 /** The D&D system's primary party, or the world's only group. Null if there is no telling which group is the party. */
 function findParty() {
   const hasSetting = game.settings.settings.has(`${game.system.id}.primaryParty`);
@@ -45,7 +47,7 @@ function findParty() {
 }
 
 /** Everyone in the party, or null without a party, when opinion pages stay as they are. */
-function partyMembers() {
+export function partyMembers() {
   const members = findParty()?.system.members;
   if (!members) return null;
   return Array.from(members, (member) => member?.actor ?? member)
@@ -80,7 +82,7 @@ export function syncPersonalJournals() {
 }
 
 async function sync() {
-  for (const actor of game.actors.filter(isPlayerCharacter)) await ensureJournal(actor);
+  for (const actor of playerCharacters()) await ensureJournal(actor);
   const members = partyMembers();
   for (const journal of game.journal.filter(isPersonal)) {
     const actor = game.actors.get(personal(journal).actor);

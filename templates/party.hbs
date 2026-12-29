@@ -1,0 +1,24 @@
+<section class="session-bookends-party session-bookends-fade-{{fade}}" aria-label="{{localize "SESSION_BOOKENDS.Target.Actors"}}" {{#unless party}}hidden{{/unless}}>
+  {{#if party}}
+  <div class="session-bookends-rows" style="--session-bookends-rows: {{party.rowCount}}; --session-bookends-columns: {{party.columns}}">
+    {{#each party.rows}}
+    <div class="session-bookends-row">
+      {{#each this}}
+      {{#if canOpen}}
+      <button type="button" class="session-bookends-strip" data-action="openCharacter" data-id="{{id}}" style="clip-path: {{shape}}">
+        <img class="session-bookends-strip-back" src="{{img}}" alt=""><img class="session-bookends-strip-front" src="{{img}}" alt="">
+        <span>{{name}}</span>
+      </button>
+      {{else}}
+      <div class="session-bookends-strip" style="clip-path: {{shape}}">
+        <img class="session-bookends-strip-back" src="{{img}}" alt=""><img class="session-bookends-strip-front" src="{{img}}" alt="">
+        <span>{{name}}</span>
+      </div>
+      {{/if}}
+      {{/each}}
+    </div>
+    {{/each}}
+  </div>
+  <button type="button" class="session-bookends-party-close" data-action="closeParty" aria-label="{{localize "SESSION_BOOKENDS.Party.Close"}}" data-tooltip><i class="fa-solid fa-xmark" inert></i></button>
+  {{/if}}
+</section>
