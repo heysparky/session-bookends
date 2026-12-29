@@ -70,8 +70,7 @@
     "Claim": {
       "Any": "Claim a character",
       "Claim": "Claim this character",
-      "Question": "Do you want to play {name}? You can release them again later.",
-      "Look": "Open the sheet",
+      "Question": "Which character do you want to play? You can release them again later.",
       "Waiting": "Waiting for your GM",
       "RefusedTitle": "Character not claimed",
       "Understood": "OK",

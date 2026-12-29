@@ -1,6 +1,7 @@
+import { claimableCharacters } from "./claim.js";
 import { JournalView, belongsInView, campaignJournals, canOpen } from "./journal-view.js";
 import { ownCharacterTarget } from "./own-character.js";
-import { hasClaimable, hasPartyPage } from "./party.js";
+import { hasPartyPage } from "./party.js";
 import { ownJournal } from "./personal-journal.js";
 
 /**
@@ -19,7 +20,7 @@ const BUILT_IN = {
 /** The player's own character. One who would have to ask the GM for a character goes to those they can claim, if there are any. */
 function characterTarget() {
   const target = ownCharacterTarget();
-  if (target.open || !hasClaimable()) return target;
+  if (target.open || !claimableCharacters().length) return target;
   return { status: game.i18n.localize("SESSION_BOOKENDS.Claim.Any"), open: (menu) => menu.toggleParty(true) };
 }
 

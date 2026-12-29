@@ -406,7 +406,7 @@ body:has(> .session-bookends-journal) .session-bookends-menu :is(.session-booken
   text-shadow: 0 1px 3px #000, 0 0 0.35em var(--session-bookends-accent), 0 0 1em var(--session-bookends-accent);
 }
 
-/* What claiming a character says under its name. */
+/* Says under a name that a claim is waiting. */
 .session-bookends-menu .session-bookends-strip small {
   display: block;
   margin-top: 0.35rem;

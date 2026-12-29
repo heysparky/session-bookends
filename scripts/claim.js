@@ -22,8 +22,8 @@ function isFree(actor, user) {
   return actor.testUserPermission(user, "OWNER") || !players.some((player) => actor.testUserPermission(player, "OWNER"));
 }
 
-/** Whether this user can claim a character from the page. */
-export const canClaim = (actor) => isPlayer(game.user) && !characterOf(game.user) && !isWaitingForCharacter()
+/** Whether this user can claim a character. */
+const canClaim = (actor) => isPlayer(game.user) && !characterOf(game.user) && !isWaitingForCharacter()
   && requests(game.user).claim !== actor.id && isFree(actor, game.user);
 
 /** Whether this user has claimed a character and it still waits for a GM. */
@@ -36,16 +36,27 @@ export function releasableCharacter() {
   return character && isChosen && members.some(({ id }) => id === character.id) ? character : null;
 }
 
-/** Ask the player, and claim a character for them. */
-export async function claim(actor) {
-  const buttons = [{ action: "claim", label: "SESSION_BOOKENDS.Claim.Claim", icon: "fa-solid fa-hand", default: true }];
-  if (actor.testUserPermission(game.user, "LIMITED")) {
-    buttons.push({ action: "look", label: "SESSION_BOOKENDS.Claim.Look", icon: "fa-solid fa-eye" });
-  }
-  const choice = await ask("SESSION_BOOKENDS.Claim.Claim", "SESSION_BOOKENDS.Claim.Question", actor, buttons);
-  if (choice === "look") return actor.sheet.render(true);
+/** The characters on the page that this user can claim. */
+export const claimableCharacters = () => findRoster().members.filter(canClaim);
+
+/** Let the player pick one of the characters they can claim. */
+export async function claim() {
+  const select = document.createElement("select");
+  select.name = "character";
+  select.setAttribute("aria-label", game.i18n.localize("SESSION_BOOKENDS.Claim.Any"));
+  for (const { id, name } of claimableCharacters()) select.append(new Option(name, id));
+  const question = document.createElement("p");
+  question.textContent = game.i18n.localize("SESSION_BOOKENDS.Claim.Question");
+  const choice = await ask("SESSION_BOOKENDS.Claim.Any", [question, select], [{
+    action: "claim",
+    label: "SESSION_BOOKENDS.Claim.Claim",
+    icon: "fa-solid fa-hand",
+    default: true,
+    callback: (event, button) => button.form.elements.character.value
+  }]);
   // Someone else may have been quicker.
-  if (choice !== "claim" || !canClaim(actor)) return;
+  const actor = claimableCharacters().find(({ id }) => id === choice);
+  if (!actor) return;
   if (actor.isOwner) await game.user.update({ character: actor.id });
   else await game.user.setFlag(ID, "claim", actor.id);
 }
@@ -54,7 +65,7 @@ export async function claim(actor) {
 export async function release() {
   const actor = releasableCharacter();
   if (!actor) return;
-  const choice = await ask("SESSION_BOOKENDS.Claim.ReleaseTitle", "SESSION_BOOKENDS.Claim.ReleaseQuestion", actor, [
+  const choice = await ask("SESSION_BOOKENDS.Claim.ReleaseTitle", [game.i18n.format("SESSION_BOOKENDS.Claim.ReleaseQuestion", { name: actor.name })], [
     { action: "keep", label: "SESSION_BOOKENDS.Claim.Keep", icon: "fa-solid fa-user", default: true },
     { action: "release", label: "SESSION_BOOKENDS.Claim.Release", icon: "fa-solid fa-hand-holding" }
   ]);
@@ -63,9 +74,10 @@ export async function release() {
   await game.user.update({ character: null, [`flags.${ID}.release`]: [...waiting, actor.id] });
 }
 
-function ask(title, question, { name }, buttons) {
-  const content = document.createElement("p");
-  content.textContent = game.i18n.format(question, { name });
+/** Foundry only takes a plain div as the content of a dialog, and with anything else it does not open. */
+function ask(title, parts, buttons) {
+  const content = document.createElement("div");
+  content.append(...parts);
   return foundry.applications.api.DialogV2.wait({ window: { title }, content, buttons, rejectClose: false });
 }
 
@@ -78,7 +90,10 @@ export async function reportRefusal() {
   await interfaceReady;
   const actor = game.actors.get(refused);
   // A window, because the menu may cover Foundry's notifications.
-  await ask("SESSION_BOOKENDS.Claim.RefusedTitle", actor ? "SESSION_BOOKENDS.Claim.Refused" : "SESSION_BOOKENDS.Claim.Gone", actor ?? {}, [
+  const message = actor
+    ? game.i18n.format("SESSION_BOOKENDS.Claim.Refused", { name: actor.name })
+    : game.i18n.localize("SESSION_BOOKENDS.Claim.Gone");
+  await ask("SESSION_BOOKENDS.Claim.RefusedTitle", [message], [
     { action: "ok", label: "SESSION_BOOKENDS.Claim.Understood", icon: "fa-solid fa-check", default: true }
   ]);
 }
