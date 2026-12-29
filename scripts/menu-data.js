@@ -2,7 +2,7 @@ import { ID, FADES, WASHES } from "./constants.js";
 
 const COLORS = { background: "#140e12", text: "#f7e8c3", accent: "#dc9a48" };
 
-/** The colours of the first version, which menus saved back then still hold. */
+/** The colors of the first version, which menus saved back then still hold. */
 const FIRST_COLORS = { background: "#17110f", text: "#f0e4d0", accent: "#c98f5a" };
 
 /** Where a new picture starts, before the GM moves it. */
@@ -41,7 +41,7 @@ export class MenuData extends foundry.abstract.DataModel {
     };
   }
 
-  /** Move menus that never changed the first colours on to the current ones. */
+  /** Move menus that never changed the first colors on to the current ones. */
   static migrateData(source) {
     if (Object.entries(FIRST_COLORS).every(([key, color]) => source[key] === color)) Object.assign(source, COLORS);
     return super.migrateData(source);

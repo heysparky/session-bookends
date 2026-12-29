@@ -1,7 +1,7 @@
 import { ID } from "./constants.js";
 
 const CLASS = `${ID}-sheet-color`;
-/** The D&D red, brightened, which a player's own colour starts from. */
+/** The D&D red, brightened, which a player's own color starts from. */
 const RED = "#c8202a";
 
 export function registerSheetColor() {
@@ -44,7 +44,7 @@ function recolorSheets() {
   }
 }
 
-/** Colour one open character sheet, or give it its red back. The rest is in styles/main.css. */
+/** Color one open character sheet, or give it its red back. The rest is in styles/main.css. */
 function colorSheet(sheet) {
   const element = sheet.element;
   if (sheet.document.type !== "character" || !element?.classList.contains("dnd5e2")) return;
@@ -53,11 +53,11 @@ function colorSheet(sheet) {
   if (!color) return;
   const [r, g, b] = color.rgb;
   element.style.setProperty(`--${CLASS}`, color.css);
-  // How light the colour is, by the same measure as the luminosity blend in the styles.
+  // How light the color is, by the same measure as the luminosity blend in the styles.
   element.style.setProperty(`--${CLASS}-light`, (0.3 * r + 0.59 * g + 0.11 * b).toFixed(3));
 }
 
-/** The colour this user wants on a character's sheet, or null for the system's red. */
+/** The color this user wants on a character's sheet, or null for the system's red. */
 function chosenColor(actor) {
   const { Color } = foundry.utils;
   const choice = game.settings.get(ID, "sheetColor");
