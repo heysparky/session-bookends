@@ -323,7 +323,7 @@ body:has(> .session-bookends-journal) .session-bookends-menu :is(.session-booken
 }
 
 /* The first strip's lower corner is off the screen, so it gets a little more room. */
-.session-bookends-menu .session-bookends-strip:first-child:not(:only-child) {
+.session-bookends-menu .session-bookends-strip:first-child:not(:only-child, :hover, :focus-visible) {
   flex-grow: 1.4;
 }
 
@@ -388,6 +388,42 @@ body:has(> .session-bookends-journal) .session-bookends-menu :is(.session-booken
 .session-bookends-menu .session-bookends-strip:is(:hover, :focus-visible) span {
   color: color-mix(in srgb, var(--session-bookends-accent) 45%, #fff);
   text-shadow: 0 1px 3px #000, 0 0 0.35em var(--session-bookends-accent), 0 0 1em var(--session-bookends-accent);
+}
+
+/* What the player wrote about someone. The strip opens wider to make room for it. */
+.session-bookends-menu .session-bookends-strip em {
+  display: none;
+  margin-top: 0.5rem;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 9;
+  color: var(--session-bookends-text);
+  font-size: 1.2rem;
+  line-height: 1.25;
+  text-wrap: pretty;
+  text-shadow: 0 1px 2px #000, 0 0 0.6em #000;
+  white-space: pre-line;
+}
+
+.session-bookends-menu .session-bookends-strip.session-bookends-strip:is(:hover, :focus):has(em) {
+  flex-grow: 2.4;
+}
+
+.session-bookends-menu .session-bookends-strip:is(:hover, :focus) em {
+  display: -webkit-box;
+  animation: session-bookends-appear 0.3s 0.15s ease-out backwards;
+}
+
+.session-bookends-menu .session-bookends-strip:is(:hover, :focus) span:has(em) {
+  background: linear-gradient(transparent, rgb(0 0 0 / 75%) 4rem);
+}
+
+.session-bookends-menu .session-bookends-party-choose {
+  position: absolute;
+  top: 0.75rem;
+  left: 3.75rem;
+  font-size: 1.1rem;
+  text-shadow: 0 0 4px #000, 0 0 10px #000;
 }
 
 :is(.session-bookends-menu, .session-bookends-journal) .session-bookends-party-close {
@@ -480,6 +516,7 @@ body:has(> .session-bookends-journal) .session-bookends-menu :is(.session-booken
   .session-bookends-covered .session-bookends-gm,
   .session-bookends-menu .session-bookends-party.session-bookends-arriving,
   .session-bookends-menu .session-bookends-strip,
+  .session-bookends-menu .session-bookends-strip:is(:hover, :focus) em,
   .session-bookends-menu button {
     animation: none;
     transition: none;
@@ -581,7 +618,8 @@ body:has(> .session-bookends-journal) .session-bookends-menu :is(.session-booken
   gap: 0.25rem;
 }
 
-.session-bookends-editor .tab:has([name="useParty"]:checked) .session-bookends-ticks {
+.session-bookends-editor .tab:has([name="useParty"]:checked) .session-bookends-ticks,
+.session-bookends-editor .tab:has([name="useParty"]:not(:checked)) .session-bookends-party-source {
   display: none;
 }
 

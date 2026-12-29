@@ -30,6 +30,8 @@ Hooks.once("init", () => {
     onChange: () => {
       MainMenu.refresh();
       JournalView.refresh();
+      // The GM may have changed who is in the party.
+      syncPersonalJournals();
     }
   });
   registerSheetColor();
