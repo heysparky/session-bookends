@@ -12,7 +12,7 @@
       {{#if canOpen}}
       <button type="button" data-action="openEntry" data-index="{{index}}">{{label}}</button>
       {{else}}
-      <p>{{label}}</p>
+      <p>{{label}} <small>{{reason}}</small></p>
       {{/if}}
       {{/each}}
     </nav>

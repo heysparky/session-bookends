@@ -39,17 +39,18 @@ function journalTarget() {
   return journals.some(canOpen) ? { name, open: () => JournalView.open() } : null;
 }
 
-/** The player's personal journal. It is left out until they have one. */
+/** The player's personal journal. It is grayed out until they have one. */
 function ownJournalTarget() {
-  if (game.user.isGM) return { status: game.i18n.localize("SESSION_BOOKENDS.Personal.PlayersOnly") };
-  const journal = ownJournal();
-  return journal && { name: game.i18n.localize("SESSION_BOOKENDS.Target.OwnJournal"), open: () => JournalView.open(journal.id) };
+  const name = game.i18n.localize("SESSION_BOOKENDS.Target.OwnJournal");
+  const journal = game.user.isGM ? null : ownJournal();
+  if (journal) return { name, open: () => JournalView.open(journal.id) };
+  return { name, status: game.i18n.localize(`SESSION_BOOKENDS.Personal.${game.user.isGM ? "PlayersOnly" : "None"}`) };
 }
 
 /**
- * Find a target. Null if it was deleted or this user may not see it. A `status`
- * replaces the entry's own name, and a target without `open` is only text. `open`
- * is given the menu.
+ * Find a target. Null if it was deleted or this user may not see it. `open` is given
+ * the menu, and a `status` replaces the entry's own name. A target without `open` is
+ * grayed out under its own name, with the `status` below it to say why.
  */
 export function findTarget(target) {
   const builtIn = Object.hasOwn(BUILT_IN, target) ? BUILT_IN[target] : null;
@@ -74,7 +75,10 @@ export function describeMenu(menu) {
     title: menu.title || game.world.title,
     entries: menu.entries.flatMap((entry, index) => {
       const target = findTarget(entry.target);
-      return target ? [{ index, label: target.status ?? (entry.label || target.name), canOpen: !!target.open }] : [];
+      if (!target) return [];
+      const name = entry.label || target.name;
+      if (!target.open) return [{ index, label: name, reason: target.status }];
+      return [{ index, label: target.status ?? name, canOpen: true }];
     }),
     hasWash: !!menu.image && menu.wash === "picture"
   };

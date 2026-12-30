@@ -26,13 +26,12 @@ function ownedCharacters() {
     .sort((a, b) => a.name.localeCompare(b.name, game.i18n.lang));
 }
 
-/** What the entry shows for this user. Without `open` it is a line of text, not a button. */
+/** What the entry shows for this user. Without `open` there is nothing to click, and `status` says why. */
 export function ownCharacterTarget() {
-  const text = (key, options) => ({ status: game.i18n.localize(key), ...options });
+  const name = game.i18n.localize("SESSION_BOOKENDS.Target.OwnCharacter");
+  const text = (key, options) => ({ name, status: game.i18n.localize(key), ...options });
   const character = characterOf(game.user);
-  if (character) {
-    return { name: game.i18n.localize("SESSION_BOOKENDS.Target.OwnCharacter"), open: () => character.sheet.render(true) };
-  }
+  if (character) return { name, open: () => character.sheet.render(true) };
   if (game.user.isGM) return text("SESSION_BOOKENDS.OwnCharacter.PlayersOnly");
   if (isWaitingForCharacter()) return text("SESSION_BOOKENDS.OwnCharacter.Waiting");
   if (ownedCharacters().length) return text("SESSION_BOOKENDS.OwnCharacter.Choose", { open: chooseCharacter });

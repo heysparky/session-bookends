@@ -90,6 +90,7 @@
       "FormerName": "{name}'s journal (kept from {player})",
       "Left": "{name} (left the party)",
       "PlayersOnly": "Players see their own journal here",
+      "None": "You don't have a journal yet",
       "DeleteTitle": "Delete the journals too?",
       "DeleteQuestion": "These journals have writing in them, but their characters were deleted. Deleting a journal can't be undone.",
       "Keep": "Keep",

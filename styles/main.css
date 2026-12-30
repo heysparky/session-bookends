@@ -207,7 +207,7 @@
   transition: color 0.25s, text-shadow 0.25s;
 }
 
-.session-bookends-menu nav button {
+.session-bookends-menu nav :is(button, p) {
   max-width: 100%;
   font-family: "Session Bookends Fell SC", serif;
   font-size: clamp(1.4rem, 2.1vw, 2.1rem);
@@ -216,12 +216,19 @@
   white-space: normal;
 }
 
+/* An entry with nothing to open yet, and the reason under it. */
 .session-bookends-menu nav p {
   margin: 0;
-  padding: 0.5rem 1rem;
-  font-size: 1.25rem;
+  padding: 0.25rem 1rem;
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+
+.session-bookends-menu nav p small {
+  display: block;
+  font-family: "Session Bookends Fell", serif;
+  font-size: 1.1rem;
   font-style: italic;
-  opacity: 0.8;
 }
 
 :is(.session-bookends-menu, .session-bookends-journal) button:hover,
