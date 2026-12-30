@@ -4,25 +4,18 @@
     {{#each party.rows}}
     <div class="session-bookends-row">
       {{#each this}}
-      {{#if canOpen}}
-      <button type="button" class="session-bookends-strip{{#if framing}} session-bookends-framed{{/if}}" data-action="openCharacter" data-id="{{id}}" style="clip-path: {{shape}}{{#if framing}}; {{framing}}{{/if}}">
-        <img class="session-bookends-strip-back" src="{{img}}" alt=""><img class="session-bookends-strip-front" src="{{img}}" alt="">
-        <span>{{name}}{{#if isClaiming}}<small>{{localize "SESSION_BOOKENDS.Claim.Waiting"}}</small>{{/if}}{{#if opinion}}<em>{{opinion}}</em>{{/if}}</span>
-      </button>
-      {{else}}
-      <div data-id="{{id}}" class="session-bookends-strip{{#if framing}} session-bookends-framed{{/if}}" style="clip-path: {{shape}}{{#if framing}}; {{framing}}{{/if}}" {{#if opinion}}tabindex="0"{{/if}}>
+      <div data-id="{{id}}" class="session-bookends-strip{{#if framing}} session-bookends-framed{{/if}}" style="clip-path: {{shape}}{{#if framing}}; {{framing}}{{/if}}" {{#if canOpen}}data-action="openCharacter" role="button" tabindex="0"{{else if opinion}}tabindex="0"{{/if}}>
         <img class="session-bookends-strip-back" src="{{img}}" alt=""><img class="session-bookends-strip-front" src="{{img}}" alt="">
         <span>{{name}}{{#if isClaiming}}<small>{{localize "SESSION_BOOKENDS.Claim.Waiting"}}</small>{{/if}}{{#if opinion}}<em>{{opinion}}</em>{{/if}}</span>
       </div>
-      {{/if}}
       {{/each}}
     </div>
     {{/each}}
   </div>
   {{#unless party.isPreview}}
   <div class="session-bookends-party-bar">
-    {{#if isGM}}
-    <button type="button" data-action="chooseParty"><i class="fa-solid fa-users" inert></i> {{localize "SESSION_BOOKENDS.Party.Choose"}}</button>
+    {{#if party.isUnfilled}}
+    <div class="session-bookends-party-prompt session-bookends-party-prompt-alone"><p>{{localize "SESSION_BOOKENDS.Party.Empty"}}</p></div>
     {{/if}}
     {{#if party.canClaim}}
     <button type="button" data-action="claimCharacter"><i class="fa-solid fa-hand" inert></i> {{localize "SESSION_BOOKENDS.Claim.Any"}}</button>

@@ -3,9 +3,10 @@ import { answerClaims, followUnassigned, noteCharacters, reportRefusal } from ".
 import { MenuData } from "./scripts/menu-data.js";
 import { MainMenu } from "./scripts/main-menu.js";
 import { MenuEditor } from "./scripts/menu-editor.js";
+import { placeMenuButton } from "./scripts/menu-button.js";
 import { addCover } from "./scripts/startup.js";
 import { JournalView } from "./scripts/journal-view.js";
-import { releaseFromFormerOwners } from "./scripts/own-character.js";
+import { releaseDeleted, releaseFromFormerOwners } from "./scripts/own-character.js";
 import { followSession, joinSession } from "./scripts/session.js";
 import { syncPersonalJournals } from "./scripts/personal-journal.js";
 
@@ -65,19 +66,9 @@ Hooks.once("setup", () => {
   Hooks.once("ready", () => MainMenu.finishStartup());
 });
 
-Hooks.on("getSceneControlButtons", (controls) => {
-  const tools = controls.tokens?.tools;
-  if (!tools) return;
-  tools[ID] = {
-    name: ID,
-    title: "SESSION_BOOKENDS.OpenMenu",
-    icon: "fa-solid fa-book-open",
-    order: Object.keys(tools).length,
-    button: true,
-    visible: true,
-    onChange: () => MainMenu.open()
-  };
-});
+// Foundry draws the list of players again now and then.
+Hooks.on("renderPlayers", placeMenuButton);
+Hooks.once("ready", placeMenuButton);
 
 // Show the result as soon as the GM saves.
 Hooks.on(`${ID}.menuSaved`, (newMusic) => MainMenu.open(newMusic ? { music: true } : {}));
@@ -104,6 +95,7 @@ Hooks.on("updateActor", (actor, changes) => {
   if ("img" in changes) JournalView.refresh();
 });
 Hooks.on("deleteActor", () => JournalView.refresh());
+Hooks.on("deleteActor", releaseDeleted);
 // Taking away a player's ownership of a character also takes it away as theirs.
 Hooks.on("updateActor", (actor, changes) => {
   if ("ownership" in changes) releaseFromFormerOwners(actor);
@@ -125,7 +117,8 @@ Hooks.on("updateUser", (user, changes) => {
 });
 Hooks.on("deleteUser", () => MainMenu.refresh());
 
-Hooks.once("ready", joinSession);
+// The menu can be up long before Foundry has loaded, and so can the countdown on it.
+for (const hook of ["setup", "canvasConfig", "canvasInit", "ready"]) Hooks.once(hook, joinSession);
 
 // Personal journals follow the characters, their players and the party.
 Hooks.once("ready", syncPersonalJournals);

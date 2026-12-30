@@ -6,6 +6,7 @@ import { JournalView } from "./journal-view.js";
 import { MenuEditor } from "./menu-editor.js";
 import { ownCharacterTarget } from "./own-character.js";
 import { describeParty, hasPartyPage } from "./party.js";
+import { redraw } from "./redraw.js";
 import { beginSession, isBeginning } from "./session.js";
 import { applyLook, gameReady, hasCover, interfaceReady, removeCover } from "./startup.js";
 
@@ -21,6 +22,25 @@ const enteredKey = () => `${ID}.${game.world.id}.entered`;
 /** Whether this browser went into the game not long ago, so refreshing it mid-game does not start the music. */
 const enteredLately = () => Date.now() - Number(localStorage.getItem(enteredKey())) < SESSION_LENGTH;
 
+/** Whether these are the keys that open the menu, which the user can change in Foundry's controls. */
+function isMenuKey(event) {
+  const held = { SHIFT: event.shiftKey, CONTROL: event.ctrlKey || event.metaKey, ALT: event.altKey };
+  return game.keybindings.get(ID, "toggleMenu").some(({ key, modifiers }) => {
+    const wanted = modifiers.map((name) => name.toUpperCase());
+    return key === event.code && Object.entries(held).every(([name, isHeld]) => isHeld === wanted.includes(name));
+  });
+}
+
+/** How far to the front a window is. Older windows hold their element in a list. */
+function layerOf({ element }) {
+  return Number(getComputedStyle(element instanceof HTMLElement ? element : element[0]).zIndex) || 0;
+}
+
+/** Foundry's windows that lie on top of the menu, the front one first. */
+const openWindows = () => [...foundry.applications.instances.values(), ...Object.values(ui.windows)]
+  .filter((app) => app.rendered && !app.minimized && (app.hasFrame ?? true))
+  .sort((a, b) => layerOf(b) - layerOf(a));
+
 /** The full-screen menu. It sits above Foundry's interface and below its windows. */
 export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
@@ -33,7 +53,6 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
       claimCharacter: MainMenu.#onClaimCharacter,
       releaseCharacter: MainMenu.#onReleaseCharacter,
       pickOwnCharacter: MainMenu.#onPickOwnCharacter,
-      chooseParty: MainMenu.#onChooseParty,
       closeParty: MainMenu.#onCloseParty,
       toggleMusic: MainMenu.#onToggleMusic,
       begin: MainMenu.#onBegin,
@@ -51,6 +70,9 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /** True once this user has gone from the menu into the game, until they refresh. */
   static #entered = false;
+
+  /** Whether the GM went to the editor from the party's page, to come back there after saving. */
+  static #cameFromParty = false;
 
   /** The last click on an entry. While Foundry loads, only that one counts. */
   #lastClick = null;
@@ -93,6 +115,8 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
    * the session, and never over anything that is already playing.
    */
   static async open({ music = !this.#entered && !enteredLately() } = {}) {
+    this.#instance.#showsParty ||= this.#cameFromParty;
+    this.#cameFromParty = false;
     await this.#instance.render({ force: true });
     if (music) await this.#startMusic();
   }
@@ -158,19 +182,51 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
     await super._onFirstRender(context, options);
     this.element.tabIndex = -1;
     this.element.setAttribute("role", "dialog");
-    // Keep key presses from moving tokens or the map hidden behind the menu.
-    this.element.addEventListener("keydown", (event) => {
-      event.stopPropagation();
-      if (event.key !== "Escape") return;
-      if (this.#showsParty) this.toggleParty(false);
-      else this.#enterGame();
-    });
+    window.addEventListener("keydown", this.#onKeyDown, { capture: true });
     this.element.focus();
     if (!hasCover()) return;
     // The cover shows the same picture, so only the words fade in. It goes once the menu's own copy is drawn.
     this.element.classList.add(`${ID}-covered`, `${ID}-words-arriving`);
     const pictures = [...this.element.querySelectorAll("img")].map((img) => img.decode());
     Promise.allSettled(pictures).then(removeCover);
+  }
+
+  /** Redraw what is already on screen in place, so a change elsewhere in the world does not make the page stutter. */
+  _replaceHTML(result, content, options) {
+    for (const [part, drawn] of Object.entries(result)) {
+      const shown = content.querySelector(`[data-application-part="${part}"]`);
+      if (!shown) continue;
+      redraw(shown, drawn, [`${ID}-arriving`, `${ID}-waiting`]);
+      delete result[part];
+    }
+    super._replaceHTML(result, content, options);
+  }
+
+  /**
+   * Key presses for the menu and the journal beside it. They never reach Foundry, because they would
+   * move tokens on the map behind the menu. After a click beside a button nothing has the focus, so
+   * those count too. In Foundry's own windows, keys do what they always do.
+   */
+  #onKeyDown = (event) => {
+    const { target } = event;
+    const isOurs = target === document.body || this.element?.contains(target) || JournalView.contains(target);
+    if (!isOurs) return;
+    event.stopPropagation();
+    if (event.key === "Escape") this.#goBack();
+    else if (isMenuKey(event)) {
+      if (!event.repeat) this.#enterGame();
+    } else if (["Enter", " "].includes(event.key) && target.matches("[role='button']")) target.click();
+    else if (!JournalView.handleKey(event)) return;
+    event.preventDefault();
+  };
+
+  /** One step back: from a window on top of the menu, then the journal, the party's page, and at last the menu itself. */
+  #goBack() {
+    const [onTop] = openWindows();
+    if (onTop) return onTop.close();
+    if (JournalView.isOpen) return JournalView.close();
+    if (this.#showsParty) return this.toggleParty(false);
+    return this.#enterGame();
   }
 
   async _onRender(context, options) {
@@ -189,6 +245,7 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
 
   _onClose(options) {
     super._onClose(options);
+    window.removeEventListener("keydown", this.#onKeyDown, { capture: true });
     this.#showsParty = false;
     JournalView.close();
   }
@@ -227,11 +284,6 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
     await ownCharacterTarget().open?.();
   }
 
-  /** The GM's way from the page to the list of who is on it. */
-  static async #onChooseParty() {
-    await this.#openEditor("characters");
-  }
-
   static #onCloseParty() {
     return this.toggleParty(false);
   }
@@ -250,8 +302,11 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
     button.disabled = false;
   }
 
+  /** On the party's page, the editor opens where its characters are chosen. */
   static async #onEdit() {
-    await this.#openEditor();
+    const showsParty = this.#showsParty;
+    await this.#openEditor(showsParty ? "characters" : undefined);
+    MainMenu.#cameFromParty = showsParty;
   }
 
   async #openEditor(tab) {

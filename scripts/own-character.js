@@ -81,6 +81,17 @@ export async function releaseFromFormerOwners(actor) {
   }
 }
 
+/**
+ * Unassign a character that was deleted. Foundry keeps its id on the user, and its list of
+ * players goes on showing the name until something else changes. The active GM's client does this.
+ */
+export async function releaseDeleted(actor) {
+  if (!game.users.activeGM?.isSelf) return;
+  for (const user of game.users) {
+    if (user._source.character === actor.id) await user.update({ character: null });
+  }
+}
+
 let creating = false;
 
 /** Start the wizard, or make a blank character that this player owns. A second click while it saves does nothing. */

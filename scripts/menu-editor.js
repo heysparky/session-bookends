@@ -308,6 +308,7 @@ export class MenuEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     const exists = (id) => game.actors.has(id) || game.actors.invalidDocumentIds.has(id);
     menu.portraits = this.#draft.portraits.filter(({ actor }) => exists(actor));
     if (menu.playlist === STARTER) menu.playlist = (await createStarterPlaylist()).id;
+    await this.#portraits.savePictures();
     const newMusic = menu.playlist !== getMenu().playlist;
     await game.settings.set(ID, "menu", menu);
     Hooks.callAll(`${ID}.menuSaved`, newMusic);

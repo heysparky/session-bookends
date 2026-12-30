@@ -46,9 +46,9 @@ export function beginSession() {
 
 /** The GM has begun the session, cut the countdown short or canceled it. */
 export function followSession({ startsAt }) {
-  // Someone still loading joins a countdown once they are ready.
-  if (!game.ready) return;
   const wasCounting = !!counting;
+  // Someone still loading joins a countdown as soon as they can.
+  if (!game.ready && !wasCounting) return;
   if (!startsAt) {
     if (wasCounting) cancel();
     return;
@@ -57,9 +57,9 @@ export function followSession({ startsAt }) {
   if (!wasCounting) switchMusic(playIntro);
 }
 
-/** Join a countdown that began before this user was ready. */
+/** Join a countdown that began before this user was here. This is tried a few times while Foundry loads. */
 export function joinSession() {
-  if (isBeginning()) count(game.settings.get(ID, "start").startsAt);
+  if (!counting && isBeginning()) count(game.settings.get(ID, "start").startsAt);
 }
 
 function count(startsAt) {
@@ -78,6 +78,11 @@ function tick() {
   if (!left) {
     const { element } = counting;
     counting = null;
+    // Someone still loading keeps the menu, and enters when they are ready.
+    if (!game.ready) {
+      element?.remove();
+      return;
+    }
     playTransition().finally(() => element?.remove());
     return;
   }

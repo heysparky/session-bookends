@@ -1,5 +1,5 @@
 import { ID } from "./constants.js";
-import { describeParty, findCharacters } from "./party.js";
+import { describeParty, findCharacters, fitsPicture } from "./party.js";
 import { applyLook } from "./startup.js";
 
 /** The most room the preview of the Characters page takes, in pixels. */
@@ -11,8 +11,8 @@ const ZOOM = { min: 0.3, max: 4 };
 const round = (value) => Math.round(value * 100) / 100;
 
 /**
- * The part of the editor where the GM chooses and moves the picture of each character on
- * the Characters page. The preview is the page's own template at full size, shrunk to fit.
+ * The part of the editor where the GM moves the portrait of each character on the Characters
+ * page, or gives the character another one. The preview is the page's own template at full size, shrunk to fit.
  */
 export class PortraitEditor {
   /** The id of the character whose picture is being changed. */
@@ -21,6 +21,9 @@ export class PortraitEditor {
   #root;
   #readMenu;
   #portraits;
+
+  /** The new portraits, under the characters' ids. They go to the characters themselves when the GM saves. */
+  #pictures = new Map();
 
   /** Whether the picture field is being filled in here. Foundry's field reports that as a change, as if the GM had chosen it. */
   #isShowing = false;
@@ -67,8 +70,10 @@ export class PortraitEditor {
     for (const type of ["input", "change"]) {
       root.querySelector(`.${ID}-portraits`).addEventListener(type, (event) => event.stopPropagation());
     }
+    root.querySelector(`.${ID}-portrait-flip`).addEventListener("click", () => this.#flip());
     root.querySelector(`.${ID}-portrait-reset`).addEventListener("click", () => {
       this.#remove();
+      this.#pictures.delete(this.#selected);
       this.draw();
     });
   }
@@ -82,7 +87,7 @@ export class PortraitEditor {
   /** Draw the page with the characters and colors that are in the form now. */
   async draw() {
     const draw = ++this.#lastDraw;
-    const menu = { ...this.#readMenu(), portraits: this.#portraits };
+    const menu = { ...this.#readMenu(), portraits: this.#portraits, pictures: this.#pictures };
     const characters = findCharacters(menu);
     this.#root.querySelector(`.${ID}-portraits`).hidden = !characters.length;
     if (!characters.length) return;
@@ -125,7 +130,7 @@ export class PortraitEditor {
     for (const strip of this.#preview.querySelectorAll(`.${ID}-strip`)) {
       strip.classList.toggle(`${ID}-selected`, strip.dataset.id === this.#selected);
     }
-    const image = this.#saved?.image ?? game.actors.get(this.#selected)?.img ?? "";
+    const image = this.#picture;
     if (this.#file.value !== image) {
       this.#isShowing = true;
       this.#file.value = image;
@@ -141,8 +146,14 @@ export class PortraitEditor {
     else img.addEventListener("load", () => this.#showSlider(), { once: true });
   }
 
+  /** The selected character's portrait, as it will be once the GM saves. */
+  get #picture() {
+    return this.#pictures.get(this.#selected) ?? game.actors.get(this.#selected)?.img ?? "";
+  }
+
   get #saved() {
-    return this.#portraits.find(({ actor }) => actor === this.#selected);
+    const saved = this.#portraits.find(({ actor }) => actor === this.#selected);
+    return fitsPicture(saved, this.#picture) ? saved : null;
   }
 
   #remove() {
@@ -163,7 +174,6 @@ export class PortraitEditor {
     const top = strip.offsetHeight - img.offsetHeight;
     return {
       actor: this.#selected,
-      image: saved?.image ?? null,
       x: 50,
       y: Math.abs(spare) < 1 ? 100 : round(Math.clamp((top / spare) * 100, 0, 100)),
       zoom: round(Math.clamp(width / (strip.offsetHeight * ratio), ZOOM.min, ZOOM.max)),
@@ -196,19 +206,30 @@ export class PortraitEditor {
   /** Keep a framing in the draft and show it. */
   #show(framing) {
     this.#remove();
-    this.#portraits.push(framing);
+    this.#portraits.push({ ...framing, image: this.#picture });
     const strip = this.#strip;
     strip.classList.add(`${ID}-framed`);
     for (const name of ["x", "y"]) strip.style.setProperty(`--${ID}-portrait-${name}`, `${framing[name]}%`);
     for (const name of ["zoom", "ratio"]) strip.style.setProperty(`--${ID}-portrait-${name}`, framing[name]);
+    strip.style.setProperty(`--${ID}-portrait-flip`, framing.flip ? -1 : 1);
   }
 
-  /** A new picture has nothing to do with where the last one was. Without one, the character's own is back. */
+  /** Mirror what shows in the strip, so the part the GM chose stays in sight. */
+  #flip() {
+    const framing = this.#framing();
+    if (framing) this.#show({ ...framing, x: 100 - framing.x, flip: !framing.flip });
+  }
+
+  /** A new picture has nothing to do with where the last one was. Without one, the character keeps their own. */
   #choosePicture(image) {
     this.#remove();
-    if (image && image !== game.actors.get(this.#selected)?.img) {
-      this.#portraits.push({ actor: this.#selected, image, x: 50, y: 100, zoom: 1, ratio: 0 });
-    }
+    if (image && image !== game.actors.get(this.#selected)?.img) this.#pictures.set(this.#selected, image);
+    else this.#pictures.delete(this.#selected);
     this.draw();
+  }
+
+  /** Give the characters their new portraits. */
+  async savePictures() {
+    for (const [id, img] of this.#pictures) await game.actors.get(id)?.update({ img });
   }
 }

@@ -15,16 +15,18 @@ const EDGE_POINTS = 24;
 export const findCharacters = (menu) => findRoster(menu).members;
 
 /** What the page offers a player without a character: choosing or creating one, or a line about why they can't. */
-function ownCharacterPrompt() {
+function ownCharacterPrompt({ entries } = getMenu()) {
   if (game.user.isGM || characterOf(game.user)) return null;
+  // "My character" on the menu already offers it. An empty page still says it, so that it is not blank.
+  if (entries.some(({ target }) => target === "character") && findCharacters().length) return null;
   const { status, open } = ownCharacterTarget();
   // Claiming has a button of its own.
   if (!open && claimableCharacters().length) return null;
   return { label: status, canOpen: !!open };
 }
 
-/** Whether the page has anything to show this user. */
-export const hasPartyPage = () => findCharacters().length > 0 || !!ownCharacterPrompt();
+/** Whether the page has anything to show this user. A GM can always fill it. */
+export const hasPartyPage = () => game.user.isGM || findCharacters().length > 0 || !!ownCharacterPrompt();
 
 /** The actors a GM can tick for the page: characters, and whatever else players own, such as a companion. */
 export function choosableCharacters() {
@@ -37,7 +39,8 @@ export function choosableCharacters() {
  * What the template needs to draw the characters as strips. Everyone sees the whole
  * party, but only sheets that Foundry lets this user open can be clicked. On a character
  * they don't control, they see what they wrote about it in their own journal.
- * The editor passes the menu it is working on, which is not saved yet.
+ * The editor passes the menu it is working on, which is not saved yet, with the `pictures`
+ * the GM chose there.
  */
 export function describeParty(menu = getMenu()) {
   const characters = findCharacters(menu);
@@ -45,21 +48,26 @@ export function describeParty(menu = getMenu()) {
   const rowCount = Math.max(1, Math.ceil(characters.length / MAX_IN_ROW));
   const columns = Math.ceil(characters.length / rowCount);
   const opinions = ownOpinions();
-  const strips = characters.map((actor, index) => ({
-    id: actor.id,
-    name: actor.name,
-    img: portraits.get(actor.id)?.image ?? actor.img,
-    framing: framingStyle(portraits.get(actor.id)),
-    opinion: actor.isOwner ? "" : opinions.get(actor.id),
-    canOpen: actor.testUserPermission(game.user, "LIMITED"),
-    isClaiming: isClaiming(actor),
-    shape: tornShape(index)
-  }));
+  const strips = characters.map((actor, index) => {
+    const img = menu.pictures?.get(actor.id) ?? actor.img;
+    const portrait = portraits.get(actor.id);
+    return {
+      id: actor.id,
+      name: actor.name,
+      img,
+      framing: fitsPicture(portrait, img) ? framingStyle(portrait) : null,
+      opinion: actor.isOwner ? "" : opinions.get(actor.id),
+      canOpen: actor.testUserPermission(game.user, "LIMITED"),
+      isClaiming: isClaiming(actor),
+      shape: tornShape(index)
+    };
+  });
   return {
-    prompt: ownCharacterPrompt(),
+    prompt: ownCharacterPrompt(menu),
     canClaim: claimableCharacters().length > 0,
     canRelease: !!releasableCharacter(),
     isEmpty: !characters.length,
+    isUnfilled: !characters.length && game.user.isGM,
     rowCount,
     // One character alone gets half the width, not all of it.
     columns: Math.max(2, columns),
@@ -67,11 +75,14 @@ export function describeParty(menu = getMenu()) {
   };
 }
 
+/** Whether a framing was made for this picture. Another one has nothing to do with it. */
+export const fitsPicture = (portrait, img) => !!portrait && (!portrait.image || portrait.image === img);
+
 /** The custom properties that place a picture the GM moved. Null leaves it to the stylesheet. */
 function framingStyle(portrait) {
   if (!portrait?.ratio) return null;
-  const { x, y, zoom, ratio } = portrait;
-  return Object.entries({ x: `${x}%`, y: `${y}%`, zoom, ratio })
+  const { x, y, zoom, ratio, flip } = portrait;
+  return Object.entries({ x: `${x}%`, y: `${y}%`, zoom, ratio, flip: flip ? -1 : 1 })
     .map(([name, value]) => `--${ID}-portrait-${name}: ${value}`).join("; ");
 }
 

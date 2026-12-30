@@ -24,7 +24,7 @@ function characterTarget() {
   return { status: game.i18n.localize("SESSION_BOOKENDS.Claim.Any"), open: (menu) => menu.toggleParty(true) };
 }
 
-/** The party's page in the menu, or Foundry's own list while there is nothing to show on it. */
+/** The party's page in the menu, or Foundry's own list for a player while there is nothing to show on it. */
 function partyTarget() {
   const name = game.i18n.localize("SESSION_BOOKENDS.Target.Actors");
   if (!hasPartyPage()) return { name, open: () => ui.actors.renderPopout() };

@@ -5,7 +5,7 @@
       <div class="session-bookends-journal-shade"></div>
     </div>
     {{#if picture.canOpen}}
-    <button type="button" class="session-bookends-journal-see" data-action="showPicture" data-src="{{picture.src}}" data-alt="{{picture.alt}}" aria-label="{{localize "SESSION_BOOKENDS.Journal.SeePicture"}}"></button>
+    <button type="button" class="session-bookends-journal-see" data-action="showPicture" data-src="{{picture.src}}" data-alt="{{picture.alt}}" aria-label="{{localize "SESSION_BOOKENDS.Journal.SeePicture"}}"><i class="fa-solid fa-expand" inert></i></button>
     {{/if}}
     <div class="session-bookends-journal-text{{#if page.image}} session-bookends-journal-image{{/if}}" tabindex="-1">
       {{#if isList}}
@@ -44,9 +44,11 @@
     </div>
     {{#if names}}
     <nav>
+      <button type="button" data-action="turnPage" data-by="-1" data-tooltip="SESSION_BOOKENDS.Journal.Previous" aria-label="{{localize "SESSION_BOOKENDS.Journal.Previous"}}" {{#if isFirstPage}}disabled{{/if}}><i class="fa-solid fa-arrow-left" inert></i></button>
       {{#each names}}
       <button type="button" data-action="openPage" data-id="{{id}}" title="{{name}}" {{#if isOpen}}aria-current="page"{{/if}}><span>{{name}}</span></button>
       {{/each}}
+      <button type="button" data-action="turnPage" data-by="1" data-tooltip="SESSION_BOOKENDS.Journal.Next" aria-label="{{localize "SESSION_BOOKENDS.Journal.Next"}}" {{#if isLastPage}}disabled{{/if}}><i class="fa-solid fa-arrow-right" inert></i></button>
     </nav>
     {{/if}}
     <button type="button" class="session-bookends-party-close" data-action="closeJournal" aria-label="{{localize "SESSION_BOOKENDS.Journal.Close"}}" data-tooltip><i class="fa-solid fa-xmark" inert></i></button>
