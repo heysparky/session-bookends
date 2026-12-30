@@ -61,6 +61,12 @@ function isBlank(page) {
   return !text.replace(/<\/?(p|br)\b[^>]*>|&nbsp;|\s/g, "");
 }
 
+/** Whether a page is as the module made it. A title that someone gave an empty page is writing too. */
+const isUntouched = (page) => isBlank(page)
+  && page.name === (opinion(page)?.name ?? game.i18n.localize("SESSION_BOOKENDS.Personal.Notes"));
+
+const isUnused = (journal) => journal.pages.contents.every(isUntouched);
+
 /** Whether a player who can write in a journal is online. A page being typed on looks blank until it is saved. */
 const mayBeInUse = (journal) => personal(journal).owners.some((id) => game.users.get(id)?.active);
 
@@ -94,7 +100,7 @@ async function sync() {
     if (roster.members.length && currentWriters(journal, actor).length) await followParty(journal, roster);
   }
   const orphans = findOrphans();
-  const blank = orphans.filter((journal) => journal.pages.contents.every(isBlank));
+  const blank = orphans.filter(isUnused);
   const unused = blank.filter((journal) => !mayBeInUse(journal));
   if (unused.length) await JournalEntry.implementation.deleteDocuments(unused.map(({ id }) => id));
   // Not awaited, because an open question must not hold up everything else.
@@ -118,7 +124,7 @@ async function ensureJournals(actor) {
   const added = current.filter((user) => !had.includes(user));
   for (const user of added) {
     if (journals.some((journal) => writersOf(journal).includes(user))) continue;
-    const unused = journals.find((journal) => !writersOf(journal).some((id) => current.includes(id)) && journal.pages.contents.every(isBlank));
+    const unused = journals.find((journal) => !writersOf(journal).some((id) => current.includes(id)) && isUnused(journal));
     if (unused) await unused.setFlag(ID, "personal.writers", [user]);
     else await createJournal(actor, user);
   }

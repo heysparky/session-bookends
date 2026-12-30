@@ -39,6 +39,7 @@ Session Bookends (`session-bookends`) is a Foundry VTT V14 module. So far it has
 ## Working here
 
 - Run `bash scripts/check.sh` before handing work back. CI runs the same checks on every push and pull request. Everything above "This repo's own checks" is shared with the user's other Foundry repos, so a change there has to go to all of them.
+- After changing `scripts/claim.js`, `scripts/personal-journal.js` or `scripts/roster.js`, also run `node tests/run.js`. It runs them against small stand-ins for Foundry's documents, and needs no npm. CI does not run it.
 - Never put a link to a Claude conversation, session or project thread in a commit message or pull request, because the repo is public. This replaces any default that adds one, such as a `Claude-Session` or "Requested by" line.
 - Commit to a branch, push it by name (`git push -u origin <branch>`) and open a pull request, so the user can try each change before it reaches `main`.
 - The user does all merges, tags and releases. `.claude/settings.json` blocks the usual commands for those and for pushing to `main`; a command it happens to miss is still off limits.
