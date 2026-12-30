@@ -43,14 +43,13 @@ function journalTarget() {
 function ownJournalTarget() {
   const name = game.i18n.localize("SESSION_BOOKENDS.Target.OwnJournal");
   const journal = game.user.isGM ? null : ownJournal();
-  if (journal) return { name, open: () => JournalView.open(journal.id) };
-  return { name, status: game.i18n.localize(`SESSION_BOOKENDS.Personal.${game.user.isGM ? "PlayersOnly" : "None"}`) };
+  return journal ? { name, open: () => JournalView.open(journal.id) } : { name };
 }
 
 /**
  * Find a target. Null if it was deleted or this user may not see it. `open` is given
  * the menu, and a `status` replaces the entry's own name. A target without `open` is
- * grayed out under its own name, with the `status` below it to say why.
+ * grayed out under its own name.
  */
 export function findTarget(target) {
   const builtIn = Object.hasOwn(BUILT_IN, target) ? BUILT_IN[target] : null;
@@ -77,8 +76,7 @@ export function describeMenu(menu) {
       const target = findTarget(entry.target);
       if (!target) return [];
       const name = entry.label || target.name;
-      if (!target.open) return [{ index, label: name, reason: target.status }];
-      return [{ index, label: target.status ?? name, canOpen: true }];
+      return [{ index, label: (target.open && target.status) || name, canOpen: !!target.open }];
     }),
     hasWash: !!menu.image && menu.wash === "picture"
   };

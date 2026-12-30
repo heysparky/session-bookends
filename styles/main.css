@@ -216,19 +216,12 @@
   white-space: normal;
 }
 
-/* An entry with nothing to open yet, and the reason under it. */
+/* An entry with nothing to open yet. */
 .session-bookends-menu nav p {
   margin: 0;
-  padding: 0.25rem 1rem;
+  padding: 0.5rem 1rem;
   filter: grayscale(1);
   opacity: 0.6;
-}
-
-.session-bookends-menu nav p small {
-  display: block;
-  font-family: "Session Bookends Fell", serif;
-  font-size: 1.1rem;
-  font-style: italic;
 }
 
 :is(.session-bookends-menu, .session-bookends-journal) button:hover,
