@@ -220,6 +220,23 @@
   white-space: normal;
 }
 
+/* What a player can do about their character, under "Characters" while that is open. */
+.session-bookends-menu .session-bookends-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 100%;
+  margin-bottom: 0.5rem;
+}
+
+.session-bookends-menu .session-bookends-actions :is(button, p) {
+  min-height: 2.25rem;
+  padding-block: 0.15rem;
+  font-family: "Session Bookends Fell", serif;
+  font-size: clamp(1.1rem, 1.5vw, 1.5rem);
+  font-style: italic;
+}
+
 /* An entry with nothing to open yet. */
 .session-bookends-menu nav p {
   margin: 0;
@@ -357,7 +374,7 @@ body:has(> .session-bookends-journal) .session-bookends-menu :is(.session-booken
   display: none;
 }
 
-.session-bookends-menu .session-bookends-party.session-bookends-arriving {
+.session-bookends-menu :is(.session-bookends-party, .session-bookends-actions).session-bookends-arriving {
   animation: session-bookends-appear 0.5s ease-out;
 }
 
@@ -552,7 +569,7 @@ body:has(> .session-bookends-journal) .session-bookends-menu :is(.session-booken
   text-shadow: inherit;
 }
 
-/* What the user can do here, side by side after the close button. What does not fit goes to the next line. */
+/* Lines for the GM, side by side after the close button. What does not fit goes to the next line. */
 .session-bookends-menu .session-bookends-party-bar {
   position: absolute;
   inset: 0.75rem 10% auto 3.75rem;
@@ -564,12 +581,6 @@ body:has(> .session-bookends-journal) .session-bookends-menu :is(.session-booken
   text-shadow: 0 0 4px #000, 0 0 10px #000;
   /* Only the words can be clicked, so the strips between and below them still can too. */
   pointer-events: none;
-}
-
-.session-bookends-menu .session-bookends-party-bar button {
-  font-size: inherit;
-  text-shadow: inherit;
-  pointer-events: auto;
 }
 
 :is(.session-bookends-menu, .session-bookends-journal) .session-bookends-party-close {
@@ -731,7 +742,7 @@ body:has(> .session-bookends-countdown) .session-bookends-menu .session-bookends
   .session-bookends-menu,
   .session-bookends-words-arriving .session-bookends-panel,
   .session-bookends-words-arriving .session-bookends-gm,
-  .session-bookends-menu .session-bookends-party.session-bookends-arriving,
+  .session-bookends-menu :is(.session-bookends-party, .session-bookends-actions).session-bookends-arriving,
   .session-bookends-menu .session-bookends-strip,
   .session-bookends-menu .session-bookends-strip:is(:hover, :focus) em,
   .session-bookends-menu button,

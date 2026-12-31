@@ -10,9 +10,20 @@
     <nav>
       {{#each entries}}
       {{#if canOpen}}
-      <button type="button" data-action="openEntry" data-index="{{index}}">{{label}}</button>
+      <button type="button" data-action="openEntry" data-index="{{index}}"{{#if hasActions}} aria-expanded="{{#if isOpen}}true{{else}}false{{/if}}"{{/if}}>{{label}}</button>
       {{else}}
       <p>{{label}}</p>
+      {{/if}}
+      {{#if isOpen}}
+      <div class="session-bookends-actions">
+        {{#each actions}}
+        {{#if action}}
+        <button type="button" data-action="{{action}}">{{label}}</button>
+        {{else}}
+        <p>{{label}}</p>
+        {{/if}}
+        {{/each}}
+      </div>
       {{/if}}
       {{/each}}
     </nav>

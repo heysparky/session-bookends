@@ -1,7 +1,6 @@
 import { ID } from "./constants.js";
-import { claimableCharacters, isClaiming, releasableCharacter } from "./claim.js";
+import { isClaiming } from "./claim.js";
 import { getMenu } from "./menu-data.js";
-import { ownCharacterTarget, selectableCharacters } from "./own-character.js";
 import { ownJournal, ownOpinions } from "./personal-journal.js";
 import { findRoster } from "./roster.js";
 import { describeUnowned } from "./unowned.js";
@@ -14,20 +13,6 @@ const EDGE_POINTS = 24;
 
 /** Everyone the "Characters" entry shows. */
 export const findCharacters = (menu) => findRoster(menu).members;
-
-/** What the page offers a player without a character: choosing or creating one, or a line about why they can't. */
-function ownCharacterPrompt({ entries } = getMenu()) {
-  if (game.user.isGM || game.user.character) return null;
-  // "My character" on the menu already offers it. An empty page still says it, so that it is not blank.
-  if (entries.some(({ target }) => target === "character") && findCharacters().length) return null;
-  const { status, open } = ownCharacterTarget();
-  // Claiming has a button of its own.
-  if (!open && claimableCharacters().length) return null;
-  return { label: status, canOpen: !!open };
-}
-
-/** Whether the page has anything to show this user. A GM can always fill it. */
-export const hasPartyPage = () => game.user.isGM || findCharacters().length > 0 || !!ownCharacterPrompt();
 
 /** The names of the players a character is assigned to. */
 const playersOf = (actor) => game.users.filter((user) => !user.isGM && user.character?.id === actor.id).map(({ name }) => name).join(", ");
@@ -73,15 +58,8 @@ export function describeParty(menu = getMenu()) {
       shape: tornShape(index)
     };
   });
-  const prompt = ownCharacterPrompt(menu);
   return {
-    prompt,
-    // For a player without a character, the prompt offers the same.
-    canSelect: !prompt && selectableCharacters().length > 0,
-    canClaim: claimableCharacters().length > 0,
-    canRelease: !!releasableCharacter(),
     unowned: describeUnowned(),
-    isEmpty: !characters.length,
     isUnfilled: !characters.length && game.user.isGM,
     rowCount,
     // One character alone gets half the width, not all of it.

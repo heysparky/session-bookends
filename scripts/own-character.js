@@ -13,7 +13,8 @@ const chargen = () => game.modules.get(CHARGEN)?.api;
 /** Whether a character this player made is waiting for a GM to add it. */
 export const isWaitingForCharacter = () => !!chargen()?.isWaiting();
 
-const canCreate = () => !!chargen() || Actor.implementation.canUserCreate(game.user);
+/** Whether this player may make a character. The wizard holds only one at a time for the GM to add. */
+export const canCreate = () => !isWaitingForCharacter() && (!!chargen() || Actor.implementation.canUserCreate(game.user));
 
 /** The type a new character gets, and the only type offered in the list. */
 export const characterType = () => (Actor.TYPES.includes("character") ? "character" : null);
@@ -31,7 +32,7 @@ export function selectableCharacters() {
     .sort((a, b) => a.name.localeCompare(b.name, game.i18n.lang));
 }
 
-/** What the entry shows for this user. Without `open` there is nothing to click. The party's page shows the `status`. */
+/** What the entry shows for this user in a menu without "Characters". Without `open` there is nothing to click. */
 export function ownCharacterTarget() {
   const name = game.i18n.localize("SESSION_BOOKENDS.Target.OwnCharacter");
   const text = (key, options) => ({ name, status: game.i18n.localize(key), ...options });
@@ -41,7 +42,7 @@ export function ownCharacterTarget() {
     return character.testUserPermission(game.user, "LIMITED") ? { name, open: () => character.sheet.render(true) } : { name };
   }
   if (game.user.isGM) return { name };
-  if (selectableCharacters().length) return text("SESSION_BOOKENDS.OwnCharacter.Choose", { open: () => chooseCharacter() });
+  if (selectableCharacters().length) return text("SESSION_BOOKENDS.OwnCharacter.Choose", { open: () => chooseCharacter({ isOnlyWay: true }) });
   if (isWaitingForCharacter()) return text("SESSION_BOOKENDS.OwnCharacter.Waiting");
   if (canCreate()) return text("SESSION_BOOKENDS.OwnCharacter.Create", { open: createCharacter });
   return text("SESSION_BOOKENDS.OwnCharacter.AskGM");
@@ -49,9 +50,10 @@ export function ownCharacterTarget() {
 
 /**
  * Let the player pick one of the characters they own. It becomes the one assigned to them, and
- * nobody's ownership changes. Without a character yet, they can create another one instead.
+ * nobody's ownership changes. In a menu without "Characters" this is the only way to get one,
+ * so there it also offers to create one, and it opens the sheet.
  */
-export async function chooseCharacter({ openSheet = true } = {}) {
+export async function chooseCharacter({ isOnlyWay = false } = {}) {
   const select = document.createElement("select");
   select.name = "character";
   select.setAttribute("aria-label", game.i18n.localize("SESSION_BOOKENDS.OwnCharacter.Choose"));
@@ -68,7 +70,7 @@ export async function chooseCharacter({ openSheet = true } = {}) {
     default: true,
     callback: (event, button) => button.form.elements.character.value
   }];
-  if (!game.user.character && !isWaitingForCharacter() && canCreate()) {
+  if (isOnlyWay && canCreate()) {
     buttons.push({ action: "create", label: "SESSION_BOOKENDS.OwnCharacter.CreateNew", icon: "fa-solid fa-plus", callback: () => "create" });
   }
   const choice = await foundry.applications.api.DialogV2.wait({
@@ -83,13 +85,13 @@ export async function chooseCharacter({ openSheet = true } = {}) {
   const actor = selectableCharacters().find(({ id }) => id === choice);
   if (!actor) return;
   await game.user.update({ character: actor.id });
-  if (openSheet) await actor.sheet.render(true);
+  if (isOnlyWay) await actor.sheet.render(true);
 }
 
 let creating = false;
 
 /** Start the wizard, or make a blank character that this player owns. A second click while it saves does nothing. */
-async function createCharacter() {
+export async function createCharacter() {
   if (chargen()) return chargen().startWizard();
   if (creating) return;
   creating = true;

@@ -17,27 +17,9 @@
     {{#if party.isUnfilled}}
     <div class="session-bookends-party-prompt session-bookends-party-prompt-alone"><p>{{localize "SESSION_BOOKENDS.Party.Empty"}}</p></div>
     {{/if}}
-    {{#if party.canClaim}}
-    <button type="button" data-action="claimCharacter"><i class="fa-solid fa-hand" inert></i> {{localize "SESSION_BOOKENDS.Claim.Any"}}</button>
-    {{/if}}
-    {{#if party.canSelect}}
-    <button type="button" data-action="selectCharacter"><i class="fa-solid fa-user" inert></i> {{localize "SESSION_BOOKENDS.Claim.SelectAny"}}</button>
-    {{/if}}
-    {{#if party.canRelease}}
-    <button type="button" data-action="releaseCharacter"><i class="fa-solid fa-hand-holding" inert></i> {{localize "SESSION_BOOKENDS.Claim.Release"}}</button>
-    {{/if}}
     {{#each party.unowned}}
     <div class="session-bookends-party-prompt"><p><i class="fa-solid fa-triangle-exclamation" inert></i> {{this}}</p></div>
     {{/each}}
-    {{#with party.prompt}}
-    <div class="session-bookends-party-prompt{{#if ../party.isEmpty}} session-bookends-party-prompt-alone{{/if}}">
-      {{#if canOpen}}
-      <button type="button" data-action="pickOwnCharacter"><i class="fa-solid fa-user" inert></i> {{label}}</button>
-      {{else}}
-      <p>{{label}}</p>
-      {{/if}}
-    </div>
-    {{/with}}
   </div>
   <button type="button" class="session-bookends-party-close" data-action="closeParty" aria-label="{{localize "SESSION_BOOKENDS.Party.Close"}}" data-tooltip><i class="fa-solid fa-xmark" inert></i></button>
   {{/unless}}

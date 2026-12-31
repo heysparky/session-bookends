@@ -48,7 +48,7 @@
     },
     "Does": {
       "OwnCharacter": "opens the player's character sheet.",
-      "Actors": "shows the party.",
+      "Actors": "shows the party. Players also claim, select, create or release a character there.",
       "SessionNotes": "opens the journal that everyone shares.",
       "Journals": "opens that journal.",
       "Characters": "opens that character's sheet.",

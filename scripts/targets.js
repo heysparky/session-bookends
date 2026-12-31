@@ -1,8 +1,8 @@
-import { claimableCharacters } from "./claim.js";
+import { claim, claimableCharacters } from "./claim.js";
 import { JournalView, canOpen, canOpenAs } from "./journal-view.js";
 import { groupByFolder } from "./folders.js";
 import { ownCharacterTarget } from "./own-character.js";
-import { hasPartyPage } from "./party.js";
+import { getMenu } from "./menu-data.js";
 import { findSessionNotes } from "./session-notes.js";
 
 /**
@@ -18,18 +18,18 @@ const BUILT_IN = {
   journal: { label: "SESSION_BOOKENDS.Target.SessionNotes", find: sessionNotesTarget }
 };
 
-/** The player's own character. One who would have to ask the GM for a character goes to those they can claim, if there are any. */
-function characterTarget() {
+/** The player's own character. Getting one is in the sub menu of "Characters", and only here if the menu has no such entry. */
+function characterTarget({ entries }) {
   const target = ownCharacterTarget();
+  if (game.user.character) return target;
+  if (entries.some((entry) => entry.target === "actors")) return { name: target.name };
   if (target.open || !claimableCharacters().length) return target;
-  return { status: game.i18n.localize("SESSION_BOOKENDS.Claim.Any"), open: (menu) => menu.toggleParty(true) };
+  return { name: target.name, status: game.i18n.localize("SESSION_BOOKENDS.Claim.Any"), open: claim };
 }
 
-/** The party's page in the menu, or Foundry's own list for a player while there is nothing to show on it. */
+/** The party's page in the menu, and the sub menu for players. */
 function partyTarget() {
-  const name = game.i18n.localize("SESSION_BOOKENDS.Target.Actors");
-  if (!hasPartyPage()) return { name, open: () => ui.actors.renderPopout() };
-  return { name, open: (menu) => menu.toggleParty() };
+  return { name: game.i18n.localize("SESSION_BOOKENDS.Target.Actors"), open: (menu) => menu.toggleParty() };
 }
 
 /** The session notes. They open for everyone, also before anything is written in them. */
@@ -45,9 +45,9 @@ const journalTarget = (journal) => ({ name: journal.name, open: () => JournalVie
  * the menu, and a `status` replaces the entry's own name. A target without `open` is
  * grayed out under its own name.
  */
-export function findTarget(target) {
+export function findTarget(target, menu = getMenu()) {
   const builtIn = Object.hasOwn(BUILT_IN, target) ? BUILT_IN[target] : null;
-  if (builtIn) return builtIn.find();
+  if (builtIn) return builtIn.find(menu);
   const doc = target ? fromUuidSync(target) : null;
   if (!doc || !(doc.visible ?? doc.testUserPermission(game.user, "LIMITED"))) return null;
   if (doc.documentName === "JournalEntry") {
@@ -67,10 +67,10 @@ export function describeMenu(menu) {
     ...menu,
     title: menu.title || game.world.title,
     entries: menu.entries.flatMap((entry, index) => {
-      const target = findTarget(entry.target);
+      const target = findTarget(entry.target, menu);
       if (!target) return [];
       const name = entry.label || target.name;
-      return [{ index, label: (target.open && target.status) || name, canOpen: !!target.open }];
+      return [{ index, isParty: entry.target === "actors", label: (target.open && target.status) || name, canOpen: !!target.open }];
     }),
     hasWash: !!menu.image && menu.wash === "picture"
   };

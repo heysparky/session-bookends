@@ -1,11 +1,12 @@
 import { ID } from "./constants.js";
+import { characterActions } from "./character-actions.js";
 import { claim, release } from "./claim.js";
 import { getMenu } from "./menu-data.js";
 import { describeMenu, findTarget } from "./targets.js";
 import { JournalView } from "./journal-view.js";
 import { MenuEditor } from "./menu-editor.js";
-import { chooseCharacter, ownCharacterTarget } from "./own-character.js";
-import { describeParty, hasPartyPage } from "./party.js";
+import { chooseCharacter, createCharacter } from "./own-character.js";
+import { describeParty, findCharacters } from "./party.js";
 import { ownJournal } from "./personal-journal.js";
 import { redraw } from "./redraw.js";
 import { beginSession, isBeginning } from "./session.js";
@@ -56,7 +57,7 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
       claimCharacter: MainMenu.#onClaimCharacter,
       selectCharacter: MainMenu.#onSelectCharacter,
       releaseCharacter: MainMenu.#onReleaseCharacter,
-      pickOwnCharacter: MainMenu.#onPickOwnCharacter,
+      createCharacter: MainMenu.#onCreateCharacter,
       closeParty: MainMenu.#onCloseParty,
       toggleMusic: MainMenu.#onToggleMusic,
       toggleMute,
@@ -82,7 +83,7 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
   /** The last click on an entry. While Foundry loads, only that one counts. */
   #lastClick = null;
 
-  /** Whether the party's page covers the picture. */
+  /** Whether "Characters" is open: its sub menu, and the party's page over the picture if anyone is on it. */
   #showsParty = false;
 
   static get #instance() {
@@ -161,8 +162,8 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
   async toggleParty(show) {
     const journalWasOpen = !!JournalView.close();
     this.#showsParty = show ?? (journalWasOpen || !this.#showsParty);
-    await this.render({ parts: ["party"] });
-    if (this.#showsParty) this.element?.querySelector(`.${ID}-party`).classList.add(`${ID}-arriving`);
+    await this.render();
+    if (this.#showsParty) this.element?.querySelectorAll(`.${ID}-party, .${ID}-actions`).forEach((part) => part.classList.add(`${ID}-arriving`));
   }
 
   #enterGame() {
@@ -175,11 +176,14 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
   async _prepareContext() {
     const menu = getMenu();
     const playlist = game.playlists.get(menu.playlist);
-    // The last character may have been deleted while the page was up.
-    this.#showsParty &&= hasPartyPage();
+    const { entries, ...described } = describeMenu(menu);
+    const actions = characterActions();
+    const isOpen = this.#showsParty;
     return {
-      ...describeMenu(menu),
-      party: this.#showsParty ? describeParty() : null,
+      ...described,
+      entries: entries.map((entry) => (entry.isParty && actions.length ? { ...entry, hasActions: true, isOpen, actions } : entry)),
+      // An empty page is only for the GM, who can fill it.
+      party: isOpen && (game.user.isGM || findCharacters().length) ? describeParty() : null,
       isGM: game.user.isGM,
       leaveLabel: MainMenu.#entered ? "SESSION_BOOKENDS.Menu.Return" : "SESSION_BOOKENDS.Menu.Enter",
       // Other music is left alone, so the button only shows when it can't play over any.
@@ -296,7 +300,7 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static async #onSelectCharacter() {
     await interfaceReady;
-    await chooseCharacter({ openSheet: false });
+    await chooseCharacter();
   }
 
   static async #onReleaseCharacter() {
@@ -304,10 +308,9 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
     await release();
   }
 
-  /** A player without a character chooses or creates one from the party's page. */
-  static async #onPickOwnCharacter() {
+  static async #onCreateCharacter() {
     await interfaceReady;
-    await ownCharacterTarget().open?.();
+    await createCharacter();
   }
 
   static #onCloseParty() {
