@@ -3,10 +3,9 @@ import { groupByFolder } from "./folders.js";
 import { FRAMING, getMenu } from "./menu-data.js";
 import { choosableCharacters } from "./party.js";
 import { findPartyActor, findRoster } from "./roster.js";
-import { isPersonal } from "./personal-journal.js";
 import { PortraitEditor } from "./portrait-editor.js";
 import { applyLook } from "./startup.js";
-import { describeMenu, explainTarget, targetGroups } from "./targets.js";
+import { describeMenu, describeMissing, targetGroups } from "./targets.js";
 
 const STARTER = "starter";
 
@@ -49,7 +48,6 @@ export class MenuEditor extends HandlebarsApplicationMixin(ApplicationV2) {
         { id: "colors", icon: "fa-solid fa-palette" },
         { id: "entries", icon: "fa-solid fa-list" },
         { id: "characters", icon: "fa-solid fa-users" },
-        { id: "journals", icon: "fa-solid fa-book" },
         { id: "music", icon: "fa-solid fa-music" }
       ]
     }
@@ -108,10 +106,12 @@ export class MenuEditor extends HandlebarsApplicationMixin(ApplicationV2) {
         name,
         options: sounds.map((sound) => ({ value: sound.uuid, name: sound.name, selected: sound.uuid === draft.intro }))
       })),
+      explained: ["OwnCharacter", "Actors", "Journal", "OwnJournal", "Journals", "Characters", "Scenes"].map((key) => ({
+        name: `SESSION_BOOKENDS.Target.${key}`,
+        does: `SESSION_BOOKENDS.Does.${key}`
+      })),
       partySource: this.#partySource(),
       characterGroups: this.#characterGroups(),
-      // The personal journals have an entry of their own, so they are not listed.
-      journalGroups: tickList(game.journal, game.journal.filter((journal) => !isPersonal(journal)), draft.journals),
       offerStarter: !game.playlists.some((playlist) => playlist.flags[ID]?.starter),
       starterSelected: draft.playlist === STARTER,
       starter: STARTER,
@@ -147,7 +147,7 @@ export class MenuEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       this.changeTab(event.target.closest(".tab").dataset.tab, "main");
     }, { capture: true });
     for (const type of ["input", "change"]) this.element.addEventListener(type, () => this.#drawPreview());
-    this.element.addEventListener("change", () => this.#explainEntries());
+    this.element.addEventListener("change", () => this.#showMissing());
     // The rest of the form decides who is on the Characters page, and in which colors.
     this.element.addEventListener("change", (event) => {
       if (!event.target.closest(".session-bookends-portraits")) this.#portraits.draw();
@@ -178,24 +178,16 @@ export class MenuEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       this.element.querySelector(`[name="${name}"]`).addEventListener("change", () => this.#showWash());
     }
     this.#showWash();
-    this.#explainEntries();
+    this.#showMissing();
     this.#activateFraming();
     this.#portraits.activate(this.element);
     await Promise.all([this.#drawPreview(), this.#portraits.draw()]);
   }
 
-  /** Say under each entry what it shows and where that comes from, for what is chosen in the form now. */
-  #explainEntries() {
-    const ticked = [...this.element.querySelectorAll('[name^="journals."]:checked')].map(({ name }) => name.slice("journals.".length));
+  /** Name the players under each entry who can't see what is chosen there now. */
+  #showMissing() {
     for (const row of this.element.querySelectorAll(`.${ID}-entry`)) {
-      const { text, missing } = explainTarget(row.querySelector("select").value, ticked);
-      const parts = [text];
-      if (missing) {
-        const warning = document.createElement("strong");
-        warning.textContent = missing;
-        parts.push(" ", warning);
-      }
-      row.querySelector(".hint").replaceChildren(...parts);
+      row.querySelector(".hint").textContent = describeMissing(row.querySelector("select").value);
     }
   }
 
@@ -363,7 +355,6 @@ function tickList(collection, documents, chosen) {
 function readFields(formData) {
   const data = foundry.utils.expandObject(formData.object);
   data.entries = Object.values(data.entries ?? {}).map(({ label, target }) => ({ label, target: target ?? "" }));
-  data.journals = Object.keys(data.journals ?? {}).filter((id) => data.journals[id]);
   data.characters = Object.keys(data.characters ?? {}).filter((id) => data.characters[id]);
   // The ticks are hidden while the party is used. If they only repeat the party, nobody was picked by hand,
   // and storing them would keep that party after it changes.

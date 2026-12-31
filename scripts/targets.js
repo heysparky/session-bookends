@@ -1,5 +1,5 @@
 import { claimableCharacters } from "./claim.js";
-import { JournalView, canOpen, canOpenAs, listedJournals } from "./journal-view.js";
+import { JournalView, canOpen, canOpenAs, hasJournals, openJournals } from "./journal-view.js";
 import { groupByFolder } from "./folders.js";
 import { ownCharacterTarget } from "./own-character.js";
 import { hasPartyPage } from "./party.js";
@@ -34,7 +34,7 @@ function partyTarget() {
 
 /** Foundry's journals, beside the menu. It is left out for someone who can't read any. */
 function journalTarget() {
-  if (!listedJournals().some(canOpen)) return null;
+  if (!openJournals().length) return null;
   return { name: game.i18n.localize("SESSION_BOOKENDS.Target.Journal"), open: () => JournalView.open() };
 }
 
@@ -81,40 +81,17 @@ export function describeMenu(menu) {
   };
 }
 
-/**
- * For the editor: what an entry shows, where the GM changes that, and which players it is
- * missing for. `ticked` is the ids of the journals ticked in the editor, which may not be saved yet.
- */
-export function explainTarget(target, ticked) {
-  const say = (key, data) => game.i18n.format(`SESSION_BOOKENDS.Explain.${key}`, data);
-  if (target === "journal") {
-    const journals = listedJournals(ticked);
-    const isTicked = ticked.some((id) => game.journal.has(id));
-    return {
-      text: isTicked ? say("Journals", { names: listNames(journals) }) : say("AllJournals"),
-      missing: missingFor((user) => journals.some((journal) => canOpenAs(journal, user)))
-    };
-  }
-  if (Object.hasOwn(BUILT_IN, target)) {
-    return { text: say({ character: "OwnCharacter", actors: "Characters", ownJournal: "OwnJournal" }[target]) };
-  }
-  const doc = target ? fromUuidSync(target) : null;
-  if (!doc) return { text: target ? say("Deleted") : "" };
-  if (doc.documentName === "JournalEntry") {
-    return { text: say("Journal"), missing: missingFor((user) => canOpenAs(doc, user)) };
-  }
-  return {
-    text: say({ Actor: "Character", Scene: "Scene" }[doc.documentName]),
-    missing: missingFor((user) => doc.testUserPermission(user, "LIMITED"))
+/** For the editor: a line naming the players an entry is missing for, or nothing if they all have it. */
+export function describeMissing(target) {
+  const doc = target && !Object.hasOwn(BUILT_IN, target) ? fromUuidSync(target) : null;
+  const canSee = (user) => {
+    if (target === "journal") return hasJournals(user);
+    if (!doc) return true;
+    return doc.documentName === "JournalEntry" ? canOpenAs(doc, user) : doc.testUserPermission(user, "LIMITED");
   };
-}
-
-const listNames = (documents) => new Intl.ListFormat(game.i18n.lang).format(documents.map(({ name }) => name));
-
-/** A line naming the players who can't see an entry, or nothing if they all can. */
-function missingFor(canSee) {
-  const players = game.users.filter((user) => !user.isGM && !canSee(user));
-  return players.length ? game.i18n.format("SESSION_BOOKENDS.Explain.Missing", { names: listNames(players) }) : "";
+  const names = game.users.filter((user) => !user.isGM && !canSee(user)).map(({ name }) => name);
+  if (!names.length) return "";
+  return game.i18n.format("SESSION_BOOKENDS.Editor.Missing", { names: new Intl.ListFormat(game.i18n.lang).format(names) });
 }
 
 /** Choices for the editor's "Opens" list, grouped, with the current one marked. */

@@ -92,6 +92,11 @@
     </div>
     {{/each}}
     <button type="button" data-action="addEntry"><i class="fa-solid fa-plus" inert></i> {{localize "SESSION_BOOKENDS.Editor.Add"}}</button>
+    <ul class="hint session-bookends-explained">
+      {{#each explained}}
+      <li><em>{{localize name}}</em> {{localize does}}</li>
+      {{/each}}
+    </ul>
   </section>
   <section class="tab {{tabs.characters.cssClass}}" data-group="main" data-tab="characters">
     <div class="form-group">
@@ -137,21 +142,6 @@
         <p class="hint">{{localize "SESSION_BOOKENDS.Editor.PortraitFramingHint"}}</p>
       </div>
     </fieldset>
-  </section>
-  <section class="tab {{tabs.journals.cssClass}}" data-group="main" data-tab="journals">
-    {{#if journalGroups}}
-    <p class="hint">{{localize "SESSION_BOOKENDS.Editor.JournalsHint"}}</p>
-    <div class="session-bookends-ticks">
-      {{#each journalGroups}}
-      {{#if name}}<strong>{{name}}</strong>{{/if}}
-      {{#each options}}
-      <label><input type="checkbox" name="journals.{{id}}" {{#if chosen}}checked{{/if}}> {{name}}</label>
-      {{/each}}
-      {{/each}}
-    </div>
-    {{else}}
-    <p class="hint">{{localize "SESSION_BOOKENDS.Editor.NoJournals"}}</p>
-    {{/if}}
   </section>
   <section class="tab {{tabs.music.cssClass}}" data-group="main" data-tab="music">
     <div class="form-group">

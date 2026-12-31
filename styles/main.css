@@ -881,6 +881,20 @@ body:has(> .session-bookends-countdown) .session-bookends-menu .session-bookends
   margin: 0 0 0.5rem;
 }
 
+.session-bookends-editor .session-bookends-entry .hint:empty {
+  display: none;
+}
+
+.session-bookends-editor .session-bookends-explained {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.session-bookends-editor .session-bookends-explained em {
+  font-weight: bold;
+}
+
 /* A journal, in the picture's place. The menu stays usable beside it. */
 .session-bookends-journal {
   --session-bookends-split: 63%;

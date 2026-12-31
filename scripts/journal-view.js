@@ -30,21 +30,24 @@ function readablePages(journal) {
   });
 }
 
-/** The journals behind the Journal entry: the ones the GM ticked, or all but the personal ones while none are ticked. */
-export function listedJournals(ticked = getMenu().journals) {
-  const chosen = ticked.map((id) => game.journal.get(id)).filter(Boolean);
-  return chosen.length ? chosen : game.journal.filter((journal) => !isPersonal(journal));
-}
+/** The journals behind the Journal entry. A player's personal journal has an entry of its own. */
+const listedJournals = () => game.journal.filter((journal) => !isPersonal(journal));
 
-/** Whether this user can read some of a journal, or can write in it. */
-export const canOpen = (journal) => journal.isOwner || readablePages(journal).length > 0;
+/** Whether this user can read some of a journal, or can write in it. Nobody gets to see one that Foundry hides from them. */
+export const canOpen = (journal) => journal.visible && (journal.isOwner || readablePages(journal).length > 0);
 
-/** The same for another user, for the GM's editor. */
+/** The journals this user can read, for the Journal entry. */
+export const openJournals = () => listedJournals().filter(canOpen);
+
+/** Whether another user can read some of a journal, for the GM's editor. */
 export const canOpenAs = (journal, user) => journal.testUserPermission(user, "OWNER")
   || journal.pages.contents.some((page) => page.testUserPermission(user, "OBSERVER"));
 
+/** Whether another user has anything to read behind the Journal entry. */
+export const hasJournals = (user) => listedJournals().some((journal) => canOpenAs(journal, user));
+
 /** The list of journals this user can read, under their folders. */
-const listJournals = () => groupByFolder(game.journal, listedJournals().filter(canOpen))
+const listJournals = () => groupByFolder(game.journal, openJournals())
   .map(({ name, documents }) => ({ name, journals: documents.map(({ id, name }) => ({ id, name })) }));
 
 /**
@@ -99,7 +102,7 @@ export class JournalView extends HandlebarsApplicationMixin(ApplicationV2) {
   /** Open one journal and page, or the list of journals if there are several. */
   static open(journalId = null, pageId = null) {
     const view = this.#instance;
-    const journals = listedJournals().filter(canOpen);
+    const journals = openJournals();
     view.#journalId = journalId ?? (journals.length === 1 ? journals[0].id : null);
     view.#lastPageId = null;
     return view.#goTo(pageId);
