@@ -14,6 +14,20 @@
   src: url("../assets/fonts/IMFellEnglishSC.ttf");
 }
 
+/* The button above Foundry's list of players. It has its own place in Foundry's column, so nothing lies on top of it. */
+.session-bookends-open {
+  flex: none;
+  align-self: flex-start;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  width: var(--players-width, 200px);
+  height: 2.5rem;
+  margin: 0 0 0.5rem;
+  pointer-events: auto;
+}
+
 /* The full-screen menu: above Foundry's interface, below its windows. */
 .session-bookends-menu {
   /* Where the picture ends and the menu side begins. */
@@ -333,9 +347,12 @@ body:has(> .session-bookends-journal) .session-bookends-menu :is(.session-booken
   margin: 0 0 0 calc(var(--session-bookends-lean) * -1);
   padding: 0;
   overflow: hidden;
-  border-radius: 0;
   filter: saturate(0.4) brightness(0.8) sepia(0.2);
   transition: flex-grow 0.35s ease-out, filter 0.35s;
+}
+
+.session-bookends-menu .session-bookends-strip[role="button"] {
+  cursor: pointer;
 }
 
 /* The first strip's lower corner is off the screen, so it gets a little more room. */
@@ -358,7 +375,7 @@ body:has(> .session-bookends-journal) .session-bookends-menu :is(.session-booken
   border-radius: 0;
   object-fit: cover;
   object-position: top;
-  transform: translateX(-50%);
+  transform: translateX(-50%) scaleX(var(--session-bookends-portrait-flip, 1));
 }
 
 /* A blurred copy fills the strip where the portrait does not reach. */
@@ -392,7 +409,7 @@ body:has(> .session-bookends-journal) .session-bookends-menu :is(.session-booken
   inset: var(--session-bookends-portrait-y) auto auto var(--session-bookends-portrait-x);
   width: var(--session-bookends-portrait-width);
   height: calc(var(--session-bookends-portrait-width) / var(--session-bookends-portrait-ratio));
-  transform: translate(calc(var(--session-bookends-portrait-x) * -1), calc(var(--session-bookends-portrait-y) * -1));
+  transform: translate(calc(var(--session-bookends-portrait-x) * -1), calc(var(--session-bookends-portrait-y) * -1)) scaleX(var(--session-bookends-portrait-flip, 1));
   /* It only fades at the foot when that is off the ground. */
   mask-image: linear-gradient(transparent, #000 14%, #000 max(86%, var(--session-bookends-portrait-y)), transparent);
 }
@@ -599,22 +616,13 @@ body:has(> .session-bookends-journal) .session-bookends-menu :is(.session-booken
   outline: 1px dotted var(--session-bookends-accent);
 }
 
-/* While the menu is up, it is at the foot of the menu side, clear of the journal and the party. */
-body:has(> .session-bookends-menu) .session-bookends-countdown {
-  inset: auto 0 1rem 63%;
-  padding: 0;
-  transform: none;
-  background: none;
+/* It is in the same place over the menu, so what is up there makes room for it. */
+body:has(> .session-bookends-countdown) .session-bookends-journal .session-bookends-journal-text {
+  top: 9.5rem;
 }
 
-@media (max-width: 800px) {
-  body:has(> .session-bookends-menu) .session-bookends-countdown {
-    left: 0;
-  }
-}
-
-body:has(> .session-bookends-countdown) .session-bookends-menu .session-bookends-panel {
-  padding-bottom: 10rem;
+body:has(> .session-bookends-countdown) .session-bookends-menu .session-bookends-party-bar:not(:has(.session-bookends-party-prompt-alone)) {
+  right: calc(100% - 50vw + 10rem);
 }
 
 body:has(> .session-bookends-countdown) .session-bookends-menu .session-bookends-begin {
@@ -886,6 +894,26 @@ body:has(> .session-bookends-countdown) .session-bookends-menu .session-bookends
   cursor: zoom-in;
 }
 
+/* A box around it would cut through the picture, so a small sign shows where it is instead. */
+.session-bookends-journal .session-bookends-journal-see.session-bookends-journal-see:is(:hover, :focus, :focus-visible, :active) {
+  border: none;
+  outline: none;
+  box-shadow: none;
+}
+
+.session-bookends-journal .session-bookends-journal-see i {
+  position: absolute;
+  bottom: 1rem;
+  left: 1rem;
+  font-size: 1.4rem;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+.session-bookends-journal .session-bookends-journal-see:is(:hover, :focus-visible) i {
+  opacity: 1;
+}
+
 /* The right edge stays clear of the picture's fading edge. */
 .session-bookends-journal .session-bookends-journal-text {
   position: absolute;
@@ -1084,6 +1112,16 @@ body:has(> .session-bookends-countdown) .session-bookends-menu .session-bookends
   font-size: 1.6em;
 }
 
+.session-bookends-journal nav button[data-by] {
+  flex-shrink: 0;
+  font-size: 0.8em;
+}
+
+.session-bookends-journal nav button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
 .session-bookends-journal nav span {
   overflow: hidden;
   padding: 0.35em;
@@ -1097,7 +1135,7 @@ body:has(> .session-bookends-countdown) .session-bookends-menu .session-bookends
   background: radial-gradient(closest-side, rgb(0 0 0 / 60%), transparent);
 }
 
-/* "Edit journal" takes the place of "Edit menu", which keeps its room so the music button stays put. */
+/* "Edit journal" takes the place of "Edit", which keeps its room so the music button stays put. */
 .session-bookends-journal .session-bookends-gm {
   pointer-events: auto;
 }

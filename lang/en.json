@@ -1,11 +1,12 @@
 {
   "SESSION_BOOKENDS": {
-    "OpenMenu": "Open the main menu",
+    "OpenMenu": "Open or close the main menu",
+    "MainMenu": "Main menu",
     "Menu": {
       "Begin": "Begin the session",
       "Enter": "Enter the game",
       "Return": "Return to game",
-      "Edit": "Edit menu",
+      "Edit": "Edit",
       "PlayMusic": "Play music",
       "StopMusic": "Stop music"
     },
@@ -22,7 +23,7 @@
       },
       "OpenOnLogin": {
         "Name": "Open the menu at login",
-        "Hint": "Everyone sees the menu when they log in or refresh. If this is off, open it with the book button in the token tools, or with Shift+M."
+        "Hint": "Everyone sees the menu when they log in or refresh. If this is off, open it with the Main menu button above the list of players, or with Shift+M."
       }
     },
     "Fade": {
@@ -60,11 +61,13 @@
       "Close": "Close the journal",
       "SeePicture": "See the whole picture",
       "OpenPage": "Open this page",
+      "Previous": "Previous page (left arrow key)",
+      "Next": "Next page (right arrow key)",
       "Blank": "There is nothing written here yet.",
       "NoJournals": "There is nothing to read yet."
     },
     "Party": {
-      "Choose": "Edit characters",
+      "Empty": "Nobody is here yet. Click Edit to choose the characters.",
       "Close": "Back to the picture"
     },
     "Claim": {
@@ -74,7 +77,7 @@
       "Waiting": "Waiting for your GM",
       "RefusedTitle": "Character not claimed",
       "Understood": "OK",
-      "Refused": "{name} can't be claimed any more. Another player may have been quicker.",
+      "Refused": "{name} can't be claimed anymore, because another player was quicker.",
       "Gone": "The character you claimed is gone.",
       "Release": "Release your character",
       "ReleaseTitle": "Release your character?",
@@ -115,6 +118,7 @@
       "Preview": "Preview of the menu. Drag the picture or use the arrow keys to move it.",
       "Zoom": "Zoom",
       "ResetFraming": "Start over",
+      "Flip": "Flip",
       "FramingHint": "Drag the picture above to move it. Use the slider or the mouse wheel to zoom.",
       "Screen": "Preview on",
       "ScreenOwn": "This screen",
@@ -139,12 +143,12 @@
       "UsePartyHint": "The Characters page shows the members of the primary party, or the character assigned to each player if there is no party. Turn this off to choose the characters yourself.",
       "PartyFromActor": "Right now the party is everyone in the group actor \"{name}\". To take a character off the page, remove it from that group, or turn off \"Use the party\".",
       "PartyFromPlayers": "Right now there is no group actor with members, so the page shows the character assigned to each player.",
-      "CharactersHint": "Tick who is on the Characters page. Everyone can see who is ticked, but only opens the sheets they have permission for. While nobody is ticked, the Characters entry opens Foundry's own list.",
+      "CharactersHint": "Tick who is on the Characters page. Everyone can see who is ticked, but only opens the sheets they have permission for.",
       "Portraits": "Their pictures",
       "PortraitOf": "Character",
-      "PortraitHint": "Only for the Characters page. The character's sheet and token keep theirs. Leave it empty to use the character's own picture.",
+      "PortraitHint": "This is the portrait on the character's sheet, so a new one shows there too. How you place it below is only for the Characters page.",
       "PortraitPreview": "Preview of the Characters page. Drag a character's picture or use the arrow keys to move it.",
-      "PortraitFramingHint": "Click a character above and drag their picture to move it. Use the slider or the mouse wheel to zoom. Start over brings back the character's own picture.",
+      "PortraitFramingHint": "Click a character above and drag their picture to move it. Use the slider or the mouse wheel to zoom. Flip mirrors it. Start over puts it back the way it was.",
       "NoCharacters": "This world has no characters yet.",
       "JournalsHint": "Tick the journals that open beside the menu, over a picture. All others open the normal Foundry way. Personal journals always open beside the menu, so they are not listed. While none are ticked, the Journal entry opens Foundry's own list.",
       "NoJournals": "This world has no journals yet.",

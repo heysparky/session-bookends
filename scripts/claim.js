@@ -54,9 +54,10 @@ export async function claim() {
     default: true,
     callback: (event, button) => button.form.elements.character.value
   }]);
-  // Someone else may have been quicker.
+  if (!game.actors.has(choice)) return;
+  // Someone else may have been quicker, while the question was open.
   const actor = claimableCharacters().find(({ id }) => id === choice);
-  if (!actor) return;
+  if (!actor) return tellRefused(choice);
   if (actor.isOwner) await game.user.update({ character: actor.id });
   else await game.user.setFlag(ID, "claim", actor.id);
 }
@@ -78,7 +79,7 @@ export async function release() {
 function ask(title, parts, buttons) {
   const content = document.createElement("div");
   content.append(...parts);
-  return foundry.applications.api.DialogV2.wait({ window: { title }, content, buttons, rejectClose: false });
+  return foundry.applications.api.DialogV2.wait({ window: { title }, position: { width: 420 }, content, buttons, rejectClose: false });
 }
 
 /** Tell this player if someone else got the character they claimed. The note waits on their user, so they hear of it at their next login too. */
@@ -88,11 +89,16 @@ export async function reportRefusal() {
   // Cleared first, so the message shows once.
   await game.user.setFlag(ID, "refused", null);
   await interfaceReady;
-  const actor = game.actors.get(refused);
-  // A window, because the menu may cover Foundry's notifications.
+  await tellRefused(refused);
+}
+
+/** Say it the way Foundry says things, and in a window too, because the menu may cover Foundry's messages. */
+async function tellRefused(id) {
+  const actor = game.actors.get(id);
   const message = actor
     ? game.i18n.format("SESSION_BOOKENDS.Claim.Refused", { name: actor.name })
     : game.i18n.localize("SESSION_BOOKENDS.Claim.Gone");
+  ui.notifications.warn(message);
   await ask("SESSION_BOOKENDS.Claim.RefusedTitle", [message], [
     { action: "ok", label: "SESSION_BOOKENDS.Claim.Understood", icon: "fa-solid fa-check", default: true }
   ]);

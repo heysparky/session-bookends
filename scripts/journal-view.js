@@ -53,6 +53,7 @@ export class JournalView extends HandlebarsApplicationMixin(ApplicationV2) {
     actions: {
       openJournal: JournalView.#onOpenJournal,
       openPage: JournalView.#onOpenPage,
+      turnPage: JournalView.#onTurnPage,
       openElsewhere: JournalView.#onOpenElsewhere,
       showPicture: JournalView.#onShowPicture,
       edit: JournalView.#onEdit,
@@ -98,6 +99,15 @@ export class JournalView extends HandlebarsApplicationMixin(ApplicationV2) {
     return view.#goTo(pageId);
   }
 
+  static get isOpen() {
+    return this.#instance.rendered;
+  }
+
+  /** Whether an element is part of the view. */
+  static contains(element) {
+    return !!this.#instance.element?.contains(element);
+  }
+
   static close() {
     this.#instance.#isWanted = false;
     return this.#instance.rendered ? this.#instance.close() : null;
@@ -129,8 +139,10 @@ export class JournalView extends HandlebarsApplicationMixin(ApplicationV2) {
 
     const pages = readablePages(journal);
     const hasContents = pages.length > MAX_NAMES;
-    // Long campaign journals are kept session by session, so they start at the newest.
-    const start = hasContents && !isPersonal(journal) ? pages.at(-1) : pages[0];
+    // Long campaign journals are kept session by session, so they start at the contents, with the newest marked.
+    const isLong = hasContents && !isPersonal(journal);
+    const start = isLong ? pages.at(-1) : pages[0];
+    if (isLong) this.#pageId ??= CONTENTS;
     const isContents = hasContents && this.#pageId === CONTENTS;
     const page = isContents ? null : pages.find(({ id }) => id === this.#pageId) ?? start;
     this.#pageId = isContents ? CONTENTS : page?.id ?? null;
@@ -153,7 +165,11 @@ export class JournalView extends HandlebarsApplicationMixin(ApplicationV2) {
         ...this.#names.slice(from, from + NAMES_BESIDE_CONTENTS)
       ];
     }
-    if (this.#names.length > 1) context.names = this.#names;
+    if (this.#names.length > 1) {
+      context.names = this.#names;
+      const at = this.#order.indexOf(this.#pageId);
+      Object.assign(context, { isFirstPage: at === 0, isLastPage: at === this.#order.length - 1 });
+    }
     if (page) {
       context.page = await preparePage(page);
       context.picture = context.page.picture ?? context.picture;
@@ -164,7 +180,6 @@ export class JournalView extends HandlebarsApplicationMixin(ApplicationV2) {
   async _onFirstRender(context, options) {
     await super._onFirstRender(context, options);
     this.element.setAttribute("role", "dialog");
-    this.element.addEventListener("keydown", (event) => this.#onKeyDown(event));
     this.element.addEventListener("click", (event) => this.#onClick(event));
     this.#text.focus();
   }
@@ -214,15 +229,12 @@ export class JournalView extends HandlebarsApplicationMixin(ApplicationV2) {
     if (next) this.#goTo(next);
   }
 
-  #onKeyDown(event) {
-    // Keep key presses from moving tokens or the map hidden behind the journal.
-    event.stopPropagation();
-    if (event.key === "Escape") this.close();
-    else if (event.key === "ArrowLeft") this.#step(-1);
-    else if (event.key === "ArrowRight") this.#step(1);
-    else if (["Enter", " "].includes(event.key) && event.target.matches("img[role='button']")) this.#onClick(event);
-    else return;
-    event.preventDefault();
+  /** Turn the page with the arrow keys. The menu passes key presses on, and is told whether one was used. */
+  static handleKey(event) {
+    const by = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+    if (!by || !this.isOpen) return false;
+    this.#instance.#step(by);
+    return true;
   }
 
   /** Links to other journals shown here stay here, and a picture opens at full size. */
@@ -252,6 +264,10 @@ export class JournalView extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static #onOpenPage(event, button) {
     return this.#goTo(button.dataset.id);
+  }
+
+  static #onTurnPage(event, button) {
+    this.#step(Number(button.dataset.by));
   }
 
   static #onOpenElsewhere() {
