@@ -88,6 +88,7 @@
       <button type="button" class="icon fa-solid fa-arrow-up" data-action="moveEntry" data-index="{{index}}" data-by="-1" data-tooltip="SESSION_BOOKENDS.Editor.MoveUp" aria-label="{{localize "SESSION_BOOKENDS.Editor.MoveUp"}}" {{#if isFirst}}disabled{{/if}}></button>
       <button type="button" class="icon fa-solid fa-arrow-down" data-action="moveEntry" data-index="{{index}}" data-by="1" data-tooltip="SESSION_BOOKENDS.Editor.MoveDown" aria-label="{{localize "SESSION_BOOKENDS.Editor.MoveDown"}}" {{#if isLast}}disabled{{/if}}></button>
       <button type="button" class="icon fa-solid fa-trash" data-action="removeEntry" data-index="{{index}}" data-tooltip="SESSION_BOOKENDS.Editor.Remove" aria-label="{{localize "SESSION_BOOKENDS.Editor.Remove"}}"></button>
+      <p class="hint"></p>
     </div>
     {{/each}}
     <button type="button" data-action="addEntry"><i class="fa-solid fa-plus" inert></i> {{localize "SESSION_BOOKENDS.Editor.Add"}}</button>

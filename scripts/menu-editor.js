@@ -5,7 +5,7 @@ import { findPartyActor, findRoster } from "./roster.js";
 import { isPersonal } from "./personal-journal.js";
 import { PortraitEditor } from "./portrait-editor.js";
 import { applyLook } from "./startup.js";
-import { describeMenu, targetGroups } from "./targets.js";
+import { describeMenu, explainTarget, targetGroups } from "./targets.js";
 
 const STARTER = "starter";
 
@@ -146,6 +146,7 @@ export class MenuEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       this.changeTab(event.target.closest(".tab").dataset.tab, "main");
     }, { capture: true });
     for (const type of ["input", "change"]) this.element.addEventListener(type, () => this.#drawPreview());
+    this.element.addEventListener("change", () => this.#explainEntries());
     // The rest of the form decides who is on the Characters page, and in which colors.
     this.element.addEventListener("change", (event) => {
       if (!event.target.closest(".session-bookends-portraits")) this.#portraits.draw();
@@ -176,9 +177,25 @@ export class MenuEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       this.element.querySelector(`[name="${name}"]`).addEventListener("change", () => this.#showWash());
     }
     this.#showWash();
+    this.#explainEntries();
     this.#activateFraming();
     this.#portraits.activate(this.element);
     await Promise.all([this.#drawPreview(), this.#portraits.draw()]);
+  }
+
+  /** Say under each entry what it shows and where that comes from, for what is chosen in the form now. */
+  #explainEntries() {
+    const ticked = [...this.element.querySelectorAll('[name^="journals."]:checked')].map(({ name }) => name.slice("journals.".length));
+    for (const row of this.element.querySelectorAll(`.${ID}-entry`)) {
+      const { text, missing } = explainTarget(row.querySelector("select").value, ticked);
+      const parts = [text];
+      if (missing) {
+        const warning = document.createElement("strong");
+        warning.textContent = missing;
+        parts.push(" ", warning);
+      }
+      row.querySelector(".hint").replaceChildren(...parts);
+    }
   }
 
   changeTab(...args) {

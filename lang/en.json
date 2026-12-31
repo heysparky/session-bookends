@@ -45,6 +45,19 @@
       "Characters": "One character",
       "Scenes": "One scene"
     },
+    "Explain": {
+      "OwnCharacter": "Opens the character assigned to the player. To assign one, right-click the player in Foundry's list of players and choose User Configuration. A player without a character gets one here instead.",
+      "Characters": "Shows the Characters page beside the menu. Choose who is on it in the Characters tab of this window.",
+      "Journals": "Shows beside the menu: {names}. Choose which ones in the Journals tab of this window, and write in them with Edit journal.",
+      "JournalList": "Opens Foundry's own list of journals, because none are ticked in the Journals tab of this window. Tick some there to show them beside the menu instead.",
+      "OwnJournal": "Opens the player's personal journal beside the menu. The module makes one for each player who has a character, and the player writes in it with Edit journal.",
+      "JournalBeside": "Opens this journal beside the menu, because it is ticked in the Journals tab of this window. Write in it with Edit journal.",
+      "JournalWindow": "Opens this journal in Foundry's own window. To show it beside the menu, tick it in the Journals tab of this window.",
+      "Character": "Opens this character's sheet.",
+      "Scene": "Leaves the menu and goes to this scene.",
+      "Deleted": "What this opened was deleted, so nobody sees this entry.",
+      "Missing": "Not on the menu for {names}, because they don't have permission. To change that, right-click it in Foundry's sidebar and choose Configure Ownership."
+    },
     "OwnCharacter": {
       "Choose": "Choose your character",
       "Play": "Play this character",

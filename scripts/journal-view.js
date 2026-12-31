@@ -36,6 +36,10 @@ export const campaignJournals = () => getMenu().journals.map((id) => game.journa
 /** Whether this user can read some of a journal, or can write in it. */
 export const canOpen = (journal) => journal.isOwner || readablePages(journal).length > 0;
 
+/** The same for another user, for the GM's editor. */
+export const canOpenAs = (journal, user) => journal.testUserPermission(user, "OWNER")
+  || journal.pages.contents.some((page) => page.testUserPermission(user, "OBSERVER"));
+
 /** Whether a journal opens beside the menu instead of in Foundry's own window. */
 export const belongsInView = (journal) => isPersonal(journal) || campaignJournals().includes(journal);
 

@@ -17,6 +17,12 @@
 /* The button above Foundry's list of players. It has its own place in Foundry's column, so nothing lies on top of it. */
 .session-bookends-open {
   flex: none;
+  margin: 0 0 0.5rem;
+  pointer-events: auto;
+}
+
+/* Its own look, for worlds without the D&D system's bastion button to copy. */
+.session-bookends-open:not(.dnd5e2) {
   align-self: flex-start;
   display: flex;
   align-items: center;
@@ -24,8 +30,6 @@
   gap: 0.35rem;
   width: var(--players-width, 200px);
   height: 2.5rem;
-  margin: 0 0 0.5rem;
-  pointer-events: auto;
 }
 
 /* The full-screen menu: above Foundry's interface, below its windows. */
@@ -811,6 +815,11 @@ body:has(> .session-bookends-countdown) .session-bookends-menu .session-bookends
   grid-template-columns: 1fr 1fr repeat(3, 2rem);
   gap: 0.25rem;
   align-items: center;
+}
+
+.session-bookends-editor .session-bookends-entry .hint {
+  grid-column: 1 / -1;
+  margin: 0 0 0.5rem;
 }
 
 /* A journal, in the picture's place. The menu stays usable beside it. */
