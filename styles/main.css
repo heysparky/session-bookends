@@ -275,6 +275,65 @@
   font-size: 1.1rem;
 }
 
+.session-bookends-menu .session-bookends-volume {
+  display: flex;
+  align-items: center;
+}
+
+.session-bookends-menu .session-bookends-volume button {
+  min-width: 2.75rem;
+  padding: 0.25rem;
+}
+
+.session-bookends-menu .session-bookends-volume input {
+  width: 7rem;
+  height: 2.75rem;
+  margin: 0;
+  background: none;
+  accent-color: var(--session-bookends-accent);
+  appearance: none;
+  cursor: pointer;
+}
+
+.session-bookends-menu .session-bookends-volume input::-webkit-slider-runnable-track {
+  height: 2px;
+  border: none;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--session-bookends-text) 55%, transparent);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 80%);
+}
+
+.session-bookends-menu .session-bookends-volume input::-moz-range-track {
+  height: 2px;
+  border: none;
+  background: color-mix(in srgb, var(--session-bookends-text) 55%, transparent);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 80%);
+}
+
+.session-bookends-menu .session-bookends-volume input::-webkit-slider-thumb {
+  width: 0.9rem;
+  height: 0.9rem;
+  margin-top: calc(1px - 0.45rem);
+  border: none;
+  border-radius: 50%;
+  background: var(--session-bookends-text);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 80%);
+  appearance: none;
+}
+
+.session-bookends-menu .session-bookends-volume input::-moz-range-thumb {
+  width: 0.9rem;
+  height: 0.9rem;
+  border: none;
+  border-radius: 50%;
+  background: var(--session-bookends-text);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 80%);
+}
+
+.session-bookends-menu .session-bookends-volume input:focus-visible {
+  outline: 1px dotted var(--session-bookends-accent);
+}
+
 /* The party's page and the journal lie in the picture's place, so what is under them goes once they have faded in. */
 .session-bookends-menu .session-bookends-picture {
   transition: visibility 0s;
@@ -1157,6 +1216,11 @@ body:has(> .session-bookends-countdown) .session-bookends-menu .session-bookends
 
 body:has(> .session-bookends-journal) .session-bookends-menu .session-bookends-gm [data-action="edit"] {
   visibility: hidden;
+}
+
+/* Players have no "Edit" on the menu to leave that room, so their volume moves over for it. */
+body:has(> .session-bookends-journal .session-bookends-gm) .session-bookends-menu .session-bookends-gm:not(:has([data-action="edit"])) {
+  right: 10rem;
 }
 
 /* On smaller screens the words get more of the picture's room. */

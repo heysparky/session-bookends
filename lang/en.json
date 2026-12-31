@@ -8,7 +8,9 @@
       "Return": "Return to game",
       "Edit": "Edit",
       "PlayMusic": "Play music",
-      "StopMusic": "Stop music"
+      "StopMusic": "Stop music",
+      "Mute": "Mute the music for yourself",
+      "Volume": "Your music volume"
     },
     "Session": {
       "BeginsIn": "The session begins in",

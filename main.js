@@ -147,5 +147,7 @@ Hooks.on("updateUser", (user, changes) => {
 });
 Hooks.on("userConnected", answerClaims);
 
+// Each person has their own volume, also in Foundry's sidebar.
+Hooks.on("globalPlaylistVolumeChanged", () => MainMenu.followVolume());
 Hooks.on("updatePlaylist", () => MainMenu.refresh());
 Hooks.on("deletePlaylist", () => MainMenu.refresh());

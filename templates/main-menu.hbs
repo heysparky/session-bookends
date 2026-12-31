@@ -20,8 +20,15 @@
     {{#if isGM}}<button type="button" class="session-bookends-begin" data-action="begin">{{localize "SESSION_BOOKENDS.Menu.Begin"}}</button>{{/if}}
     <button type="button" class="session-bookends-leave" data-action="leave">{{localize leaveLabel}}</button>
   </div>
-  {{#if isGM}}
+  {{#if (or isGM hasVolume)}}
   <div class="session-bookends-gm">
+    {{#if hasVolume}}
+    <div class="session-bookends-volume">
+      <button type="button" data-action="toggleMute" aria-label="{{localize "SESSION_BOOKENDS.Menu.Mute"}}" data-tooltip><i class="fa-solid fa-volume-high" inert></i></button>
+      <input type="range" min="0" max="1" step="0.05" aria-label="{{localize "SESSION_BOOKENDS.Menu.Volume"}}" data-tooltip>
+    </div>
+    {{/if}}
+    {{#if isGM}}
     {{#if hasMusic}}
     <button type="button" data-action="toggleMusic">
       {{#if musicPlaying}}
@@ -34,6 +41,7 @@
     <button type="button" data-action="edit">
       <i class="fa-solid fa-pencil" inert></i> {{localize "SESSION_BOOKENDS.Menu.Edit"}}
     </button>
+    {{/if}}
   </div>
   {{/if}}
 </div>

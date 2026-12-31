@@ -9,6 +9,7 @@ import { describeParty, hasPartyPage } from "./party.js";
 import { redraw } from "./redraw.js";
 import { beginSession, isBeginning } from "./session.js";
 import { applyLook, gameReady, hasCover, interfaceReady, removeCover } from "./startup.js";
+import { onSlide, showVolume, toggleMute } from "./volume.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -55,6 +56,7 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
       pickOwnCharacter: MainMenu.#onPickOwnCharacter,
       closeParty: MainMenu.#onCloseParty,
       toggleMusic: MainMenu.#onToggleMusic,
+      toggleMute,
       begin: MainMenu.#onBegin,
       edit: MainMenu.#onEdit,
       leave: MainMenu.#onLeave
@@ -147,6 +149,11 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
     this.#instance.render();
   }
 
+  /** Follow the music's volume, without redrawing the menu while someone moves the slider. */
+  static followVolume() {
+    showVolume(this.#instance.element);
+  }
+
   /** Show the party's page or go back to the picture. If a journal lies over the page, it only closes the journal. */
   async toggleParty(show) {
     const journalWasOpen = !!JournalView.close();
@@ -174,7 +181,8 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
       leaveLabel: MainMenu.#entered ? "SESSION_BOOKENDS.Menu.Return" : "SESSION_BOOKENDS.Menu.Enter",
       // Other music is left alone, so the button only shows when it can't play over any.
       hasMusic: !!playlist && (playlist.playing || !isMusicPlaying()),
-      musicPlaying: !!playlist?.playing
+      musicPlaying: !!playlist?.playing,
+      hasVolume: isMusicPlaying()
     };
   }
 
@@ -182,6 +190,7 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
     await super._onFirstRender(context, options);
     this.element.tabIndex = -1;
     this.element.setAttribute("role", "dialog");
+    this.element.addEventListener("input", onSlide);
     window.addEventListener("keydown", this.#onKeyDown, { capture: true });
     this.element.focus();
     if (!hasCover()) return;
@@ -216,7 +225,8 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
     else if (isMenuKey(event)) {
       if (!event.repeat) this.#enterGame();
     } else if (["Enter", " "].includes(event.key) && target.matches("[role='button']")) target.click();
-    else if (!JournalView.handleKey(event)) return;
+    // The arrow keys move the volume while its slider has the focus.
+    else if (target.matches("input") || !JournalView.handleKey(event)) return;
     event.preventDefault();
   };
 
@@ -233,6 +243,7 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
     await super._onRender(context, options);
     this.element.setAttribute("aria-label", context.title);
     applyLook(this.element, context);
+    showVolume(this.element);
     this.element.classList.toggle(`${ID}-shows-party`, !!context.party);
     // Redrawing drops the focus, and without it key presses would reach the map.
     if (document.activeElement === document.body) this.element.focus();
