@@ -26,6 +26,10 @@
       "OpenOnLogin": {
         "Name": "Open the menu at login",
         "Hint": "Everyone sees the menu when they log in or refresh. If this is off, open it with the Main menu button above the list of players, or with Shift+M."
+      },
+      "AddNewCharacters": {
+        "Name": "Add new characters to the Characters page",
+        "Hint": "A character that a player creates joins the party, or the characters you chose if the page doesn't use the party."
       }
     },
     "Fade": {

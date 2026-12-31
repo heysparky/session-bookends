@@ -9,6 +9,8 @@ import { flag, give, settle, startWorld } from "./foundry.js";
 const { answerClaims, claimableCharacters, release } = await import("../scripts/claim.js");
 const { ownCharacterTarget, selectableCharacters } = await import("../scripts/own-character.js");
 const { reportUnowned } = await import("../scripts/unowned.js");
+const { addNewCharacters, markNewCharacter } = await import("../scripts/new-characters.js");
+const { findRoster } = await import("../scripts/roster.js");
 const { syncPersonalJournals } = await import("../scripts/personal-journal.js");
 const { ensureSessionNotes, findSessionNotes } = await import("../scripts/session-notes.js");
 const { MenuData } = await import("../scripts/menu-data.js");
@@ -170,6 +172,39 @@ const tests = {
     await give("mira", "ann");
     reportUnowned();
     check(!up.size, "the notice should be gone");
+  },
+  "a character a player creates is put on the page once, in the party or the list": async () => {
+    const saved = { useParty: true, characters: ["mira"], entries: [] };
+    let isOn = true;
+    game.settings.get = (scope, key) => (key === "addNewCharacters" ? isOn : { toObject: () => structuredClone(saved) });
+    game.settings.set = async (scope, key, value) => Object.assign(saved, value);
+    const create = async (id, user, ownership) => {
+      const actor = new game.actors.contents[0].constructor({ id, name: id, type: "character", ownership: { default: 0, ...ownership } });
+      actor.hasPlayerOwner = !!ownership;
+      actor.updateSource = (changes) => actor.update(changes);
+      game.user = game.users.get(user);
+      markNewCharacter(actor);
+      game.user = game.users.get("gm");
+      game.actors.set(id, actor);
+      addNewCharacters();
+      addNewCharacters();
+      await settle();
+    };
+    const page = () => findRoster().members.map(({ id }) => id).join();
+    await create("one", "ann", { ann: 3 });
+    check(page() === "one", "without a party, the page itself should have it");
+    const party = { id: "party", name: "Party", type: "group", getFlag() {}, system: { members: [{ actor: "tor" }], addMember: async ({ id }) => party.system.members.push({ actor: id }) } };
+    game.actors.set("party", party);
+    await create("two", "gm", { ann: 3 });
+    check(page() === "tor,two", "the party should have it, once");
+    saved.useParty = false;
+    await create("three", "ann", { ann: 3 });
+    check(page() === "mira,three", "the list should have it, once");
+    await create("npc", "gm");
+    isOn = false;
+    await create("off", "ann", { ann: 3 });
+    check(page() === "mira,three", "the GM's own, and any with the setting off, should stay away");
+    check(!game.users.some((user) => user.character), "nobody should be assigned anything");
   },
   "a character a player released stays theirs, and nobody else can claim it": async () => {
     await give("mira", "ann");

@@ -1,3 +1,4 @@
+import { ID } from "./constants.js";
 import { getMenu } from "./menu-data.js";
 
 /**
@@ -27,16 +28,16 @@ const membersOf = (party) => Array.from(party?.system.members ?? [], (member) =>
   .map((actor) => (typeof actor === "string" ? game.actors.get(actor) : actor))
   .filter((actor) => actor?.id);
 
-/** The members of the party actor and its name, or null without a party that has anyone in it. */
+/** The party actor, its members and its name, or null without a party that has anyone in it. */
 export function findPartyActor() {
   const party = findParty();
   const members = membersOf(party);
-  return members.length ? { name: party.name, members } : null;
+  return members.length ? { actor: party, name: party.name, members } : null;
 }
 
 /**
  * The characters the GM ticked, or the party actor's members. Without either, it is the
- * character assigned to each player, not ones they only own, and `isChosen` is false,
+ * character assigned to each player and new ones that were put on the page, not ones they only own, and `isChosen` is false,
  * because being unassigned for a while is not the same as leaving the party.
  * The editor passes the menu it is working on, which is not saved yet.
  */
@@ -47,5 +48,5 @@ export function findRoster({ useParty, characters } = getMenu()) {
   const party = findPartyActor();
   if (party) return { members: party.members, isChosen: true };
   const isAssigned = (actor) => game.users.some((user) => !user.isGM && user.character?.id === actor.id);
-  return { members: game.actors.filter(isAssigned), isChosen: false };
+  return { members: game.actors.filter((actor) => isAssigned(actor) || actor.getFlag(ID, "arrival") === "listed"), isChosen: false };
 }

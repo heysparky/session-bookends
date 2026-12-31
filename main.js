@@ -3,6 +3,7 @@ import { answerClaims, reportRefusal } from "./scripts/claim.js";
 import { MenuData } from "./scripts/menu-data.js";
 import { MainMenu } from "./scripts/main-menu.js";
 import { MenuEditor } from "./scripts/menu-editor.js";
+import { addNewCharacters, markNewCharacter } from "./scripts/new-characters.js";
 import { placeMenuButton } from "./scripts/menu-button.js";
 import { addCover } from "./scripts/startup.js";
 import { JournalView } from "./scripts/journal-view.js";
@@ -23,6 +24,13 @@ Hooks.once("init", () => {
   game.settings.register(ID, "openOnLogin", {
     name: "SESSION_BOOKENDS.Setting.OpenOnLogin.Name",
     hint: "SESSION_BOOKENDS.Setting.OpenOnLogin.Hint",
+    scope: "world",
+    config: true,
+    type: new foundry.data.fields.BooleanField({ initial: true })
+  });
+  game.settings.register(ID, "addNewCharacters", {
+    name: "SESSION_BOOKENDS.Setting.AddNewCharacters.Name",
+    hint: "SESSION_BOOKENDS.Setting.AddNewCharacters.Hint",
     scope: "world",
     config: true,
     type: new foundry.data.fields.BooleanField({ initial: true })
@@ -133,6 +141,16 @@ for (const change of ["create", "update"]) {
     MainMenu.refresh();
   });
 }
+
+// Characters that players create go on the Characters page.
+Hooks.on("preCreateActor", markNewCharacter);
+Hooks.on("createActor", addNewCharacters);
+Hooks.once("ready", addNewCharacters);
+Hooks.on("updateActor", (actor, changes) => {
+  if (!changes.flags?.[ID]) return;
+  syncPersonalJournals();
+  MainMenu.refresh();
+});
 
 // Players ask for a character through their own user, which waits there for a GM.
 Hooks.once("ready", answerClaims);
