@@ -1,12 +1,12 @@
 import { ID, CHARGEN } from "./scripts/constants.js";
-import { answerClaims, followUnassigned, noteCharacters, reportRefusal } from "./scripts/claim.js";
+import { answerClaims, reportRefusal } from "./scripts/claim.js";
 import { MenuData } from "./scripts/menu-data.js";
 import { MainMenu } from "./scripts/main-menu.js";
 import { MenuEditor } from "./scripts/menu-editor.js";
 import { placeMenuButton } from "./scripts/menu-button.js";
 import { addCover } from "./scripts/startup.js";
 import { JournalView } from "./scripts/journal-view.js";
-import { releaseDeleted, releaseFromFormerOwners } from "./scripts/own-character.js";
+import { releaseDeleted } from "./scripts/own-character.js";
 import { followSession, joinSession } from "./scripts/session.js";
 import { syncPersonalJournals } from "./scripts/personal-journal.js";
 
@@ -88,6 +88,7 @@ for (const type of ["JournalEntry", "JournalEntryPage"]) {
   }
 }
 for (const change of ["create", "update", "delete"]) {
+  Hooks.on(`${change}Folder`, () => JournalView.refresh());
   Hooks.on(`${change}JournalEntryPage`, () => MainMenu.refresh());
 }
 // An opinion page shows the character's portrait.
@@ -96,15 +97,6 @@ Hooks.on("updateActor", (actor, changes) => {
 });
 Hooks.on("deleteActor", () => JournalView.refresh());
 Hooks.on("deleteActor", releaseDeleted);
-// Taking away a player's ownership of a character also takes it away as theirs.
-Hooks.on("updateActor", (actor, changes) => {
-  if ("ownership" in changes) releaseFromFormerOwners(actor);
-});
-// Leaving a player without a character also takes away their ownership of the last one.
-Hooks.once("ready", noteCharacters);
-Hooks.on("updateUser", (user, changes, options, userId) => {
-  if ("character" in changes) followUnassigned(user, game.users.get(userId));
-});
 // The party's page follows who is in the party.
 Hooks.on("updateActor", (actor, changes) => {
   if (actor.type === "group" && changes.system?.members) MainMenu.refresh();

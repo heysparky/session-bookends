@@ -10,7 +10,8 @@
     <div class="session-bookends-journal-text{{#if page.image}} session-bookends-journal-image{{/if}}" tabindex="-1">
       {{#if isList}}
       <h1><span>{{localize "SESSION_BOOKENDS.Target.Journal"}}</span></h1>
-      {{#if journals}}
+      {{#each folders}}
+      {{#if name}}<h2>{{name}}</h2>{{/if}}
       <ul class="session-bookends-journal-list">
         {{#each journals}}
         <li><button type="button" data-action="openJournal" data-id="{{id}}">{{name}}</button></li>
@@ -18,7 +19,7 @@
       </ul>
       {{else}}
       <p>{{localize "SESSION_BOOKENDS.Journal.NoJournals"}}</p>
-      {{/if}}
+      {{/each}}
       {{else if contents}}
       <h1><span>{{journal.name}}</span></h1>
       <ul class="session-bookends-journal-list session-bookends-journal-contents">

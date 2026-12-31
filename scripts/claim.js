@@ -113,25 +113,6 @@ async function removeOwner(id, user) {
   await actor.update({ ownership }, { recursive: false });
 }
 
-/** The character each user had last, because Foundry only tells what a user has now. */
-const lastCharacters = new Map();
-
-const noteCharacter = (user) => lastCharacters.set(user.id, user.character?.id ?? null);
-
-export const noteCharacters = () => game.users.forEach(noteCharacter);
-
-/**
- * When a GM leaves a player without a character, take away the ownership too. Foundry keeps
- * it, and then the character is neither the player's nor free for anyone else. Switching a
- * player to another character leaves it alone, because they may play both.
- */
-export async function followUnassigned(user, changedBy) {
-  const last = lastCharacters.get(user.id);
-  noteCharacter(user);
-  if (!last || user.character || user.isGM || !changedBy?.isGM || !game.users.activeGM?.isSelf) return;
-  await removeOwner(last, user);
-}
-
 let queue = Promise.resolve();
 
 /** Do what the players asked for. Only the active GM's client does this, one run at a time, so two players can't both get one character. */

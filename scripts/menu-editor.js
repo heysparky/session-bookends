@@ -1,4 +1,5 @@
 import { ID, FADES, WASHES } from "./constants.js";
+import { groupByFolder } from "./folders.js";
 import { FRAMING, getMenu } from "./menu-data.js";
 import { choosableCharacters } from "./party.js";
 import { findPartyActor, findRoster } from "./roster.js";
@@ -109,8 +110,8 @@ export class MenuEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       })),
       partySource: this.#partySource(),
       characterGroups: this.#characterGroups(),
-      // The personal journals always open beside the menu, so they are not listed.
-      journalGroups: groupByFolder(game.journal, game.journal.filter((journal) => !isPersonal(journal)), draft.journals),
+      // The personal journals have an entry of their own, so they are not listed.
+      journalGroups: tickList(game.journal, game.journal.filter((journal) => !isPersonal(journal)), draft.journals),
       offerStarter: !game.playlists.some((playlist) => playlist.flags[ID]?.starter),
       starterSelected: draft.playlist === STARTER,
       starter: STARTER,
@@ -136,7 +137,7 @@ export class MenuEditor extends HandlebarsApplicationMixin(ApplicationV2) {
   #characterGroups() {
     const { useParty, characters } = this.#draft;
     const chosen = useParty && !characters.length ? partyIds() : characters;
-    return groupByFolder(game.actors, choosableCharacters(), chosen);
+    return tickList(game.actors, choosableCharacters(), chosen);
   }
 
   async _onFirstRender(context, options) {
@@ -350,14 +351,12 @@ async function createStarterPlaylist() {
   return creatingStarter;
 }
 
-/** Documents to tick, under their folders' names. Those in no folder come first. */
-function groupByFolder(collection, documents, chosen) {
-  const byName = (a, b) => a.name.localeCompare(b.name, game.i18n.lang, { numeric: true });
-  const groups = new Map([null, ...collection.folders.contents.sort(byName)].map((folder) => [folder, []]));
-  for (const { id, name, folder } of documents.sort(byName)) {
-    (groups.get(folder) ?? groups.get(null)).push({ id, name, chosen: chosen.includes(id) });
-  }
-  return [...groups].filter(([, options]) => options.length).map(([folder, options]) => ({ name: folder?.name, options }));
+/** Documents to tick, under their folders' names. */
+function tickList(collection, documents, chosen) {
+  return groupByFolder(collection, documents).map(({ name, documents }) => ({
+    name,
+    options: documents.map(({ id, name }) => ({ id, name, chosen: chosen.includes(id) }))
+  }));
 }
 
 /** Turn the form's flat "entries.0.label" names into a list of entries. */

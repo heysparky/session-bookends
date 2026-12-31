@@ -80,7 +80,7 @@
       <select name="entries.{{index}}.target" aria-label="{{localize "SESSION_BOOKENDS.Editor.EntryOpens"}}" required>
         <option value="">{{localize "SESSION_BOOKENDS.Editor.ChooseTarget"}}</option>
         {{#each groups}}
-        <optgroup label="{{localize label}}">
+        <optgroup label="{{label}}">
           {{#each options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
         </optgroup>
         {{/each}}

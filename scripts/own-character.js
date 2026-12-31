@@ -69,18 +69,6 @@ async function chooseCharacter() {
 }
 
 /**
- * Unassign a character from the players who no longer own it, so Foundry's own list of
- * players and the choice of a new character follow too. The active GM's client does this.
- */
-export async function releaseFromFormerOwners(actor) {
-  if (!game.users.activeGM?.isSelf) return;
-  for (const user of game.users) {
-    if (user.isGM || user.character?.id !== actor.id || characterOf(user)) continue;
-    await user.update({ character: null });
-  }
-}
-
-/**
  * Unassign a character that was deleted. Foundry keeps its id on the user, and its list of
  * players goes on showing the name until something else changes. The active GM's client does this.
  */

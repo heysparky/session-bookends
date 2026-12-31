@@ -33,7 +33,7 @@ export class MenuData extends foundry.abstract.DataModel {
       intro: new f.StringField(),
       // How many minutes everyone sees counting down before the session starts. 0 is no countdown.
       countdown: new f.NumberField({ required: true, nullable: false, min: 0, max: 60, initial: 2 }),
-      // The ids of the campaign journals, which open beside the menu.
+      // The ids of the journals that the Journal entry lists, or none for all of them.
       journals: new f.ArrayField(new f.StringField({ required: true, blank: false })),
       // Who is on the Characters page: the party, or the actors with these ids.
       useParty: new f.BooleanField({ initial: true }),

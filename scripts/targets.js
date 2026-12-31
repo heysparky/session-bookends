@@ -1,5 +1,6 @@
 import { claimableCharacters } from "./claim.js";
-import { JournalView, belongsInView, campaignJournals, canOpen, canOpenAs } from "./journal-view.js";
+import { JournalView, canOpen, canOpenAs, listedJournals } from "./journal-view.js";
+import { groupByFolder } from "./folders.js";
 import { ownCharacterTarget } from "./own-character.js";
 import { hasPartyPage } from "./party.js";
 import { ownJournal } from "./personal-journal.js";
@@ -7,8 +8,8 @@ import { ownJournal } from "./personal-journal.js";
 /**
  * What a menu entry can open. A target is one of the keys below, or the UUID of
  * a journal, actor or scene. Everything here already exists in Foundry, and
- * Foundry's own permissions decide who can see it. Campaign
- * and personal journals open beside the menu.
+ * Foundry's own permissions decide who can see it. Journals
+ * open beside the menu.
  */
 const BUILT_IN = {
   character: { label: "SESSION_BOOKENDS.Target.OwnCharacter", find: characterTarget },
@@ -31,12 +32,10 @@ function partyTarget() {
   return { name, open: (menu) => menu.toggleParty() };
 }
 
-/** The campaign journals, or Foundry's own list while the GM has not chosen any campaign journals. */
+/** Foundry's journals, beside the menu. It is left out for someone who can't read any. */
 function journalTarget() {
-  const name = game.i18n.localize("SESSION_BOOKENDS.Target.Journal");
-  const journals = campaignJournals();
-  if (!journals.length) return { name, open: () => ui.journal.renderPopout() };
-  return journals.some(canOpen) ? { name, open: () => JournalView.open() } : null;
+  if (!listedJournals().some(canOpen)) return null;
+  return { name: game.i18n.localize("SESSION_BOOKENDS.Target.Journal"), open: () => JournalView.open() };
 }
 
 /** The player's personal journal. It is grayed out until they have one. */
@@ -56,7 +55,7 @@ export function findTarget(target) {
   if (builtIn) return builtIn.find();
   const doc = target ? fromUuidSync(target) : null;
   if (!doc || !(doc.visible ?? doc.testUserPermission(game.user, "LIMITED"))) return null;
-  if (doc.documentName === "JournalEntry" && belongsInView(doc)) {
+  if (doc.documentName === "JournalEntry") {
     return canOpen(doc) ? { name: doc.name, open: () => JournalView.open(doc.id) } : null;
   }
   const isScene = doc.documentName === "Scene";
@@ -89,21 +88,23 @@ export function describeMenu(menu) {
 export function explainTarget(target, ticked) {
   const say = (key, data) => game.i18n.format(`SESSION_BOOKENDS.Explain.${key}`, data);
   if (target === "journal") {
-    const journals = ticked.map((id) => game.journal.get(id)).filter(Boolean);
-    if (!journals.length) return { text: say("JournalList") };
-    const names = listNames(journals);
-    return { text: say("Journals", { names }), missing: missingFor((user) => journals.some((journal) => canOpenAs(journal, user))) };
+    const journals = listedJournals(ticked);
+    const isTicked = ticked.some((id) => game.journal.has(id));
+    return {
+      text: isTicked ? say("Journals", { names: listNames(journals) }) : say("AllJournals"),
+      missing: missingFor((user) => journals.some((journal) => canOpenAs(journal, user)))
+    };
   }
   if (Object.hasOwn(BUILT_IN, target)) {
     return { text: say({ character: "OwnCharacter", actors: "Characters", ownJournal: "OwnJournal" }[target]) };
   }
   const doc = target ? fromUuidSync(target) : null;
   if (!doc) return { text: target ? say("Deleted") : "" };
-  if (doc.documentName === "JournalEntry" && ticked.includes(doc.id)) {
-    return { text: say("JournalBeside"), missing: missingFor((user) => canOpenAs(doc, user)) };
+  if (doc.documentName === "JournalEntry") {
+    return { text: say("Journal"), missing: missingFor((user) => canOpenAs(doc, user)) };
   }
   return {
-    text: say({ JournalEntry: "JournalWindow", Actor: "Character", Scene: "Scene" }[doc.documentName]),
+    text: say({ Actor: "Character", Scene: "Scene" }[doc.documentName]),
     missing: missingFor((user) => doc.testUserPermission(user, "LIMITED"))
   };
 }
@@ -119,19 +120,18 @@ function missingFor(canSee) {
 /** Choices for the editor's "Opens" list, grouped, with the current one marked. */
 export function targetGroups(current) {
   const option = (value, label) => ({ value, label, selected: value === current });
-  const documents = (label, collection) => ({
-    label,
-    options: collection.contents
-      .map((doc) => option(doc.uuid, doc.name))
-      .sort((a, b) => a.label.localeCompare(b.label, game.i18n.lang))
-  });
+  // One group for each folder, named after what is in it too, because a list can't have groups inside groups.
+  const documents = (label, collection) => groupByFolder(collection, collection.contents).map((group) => ({
+    label: [game.i18n.localize(label), group.name].filter(Boolean).join(": "),
+    options: group.documents.map((doc) => option(doc.uuid, doc.name))
+  }));
   return [
     {
-      label: "SESSION_BOOKENDS.Target.BuiltIn",
+      label: game.i18n.localize("SESSION_BOOKENDS.Target.BuiltIn"),
       options: Object.entries(BUILT_IN).map(([key, { label }]) => option(key, game.i18n.localize(label)))
     },
-    documents("SESSION_BOOKENDS.Target.Journals", game.journal),
-    documents("SESSION_BOOKENDS.Target.Characters", game.actors),
-    documents("SESSION_BOOKENDS.Target.Scenes", game.scenes)
+    ...documents("SESSION_BOOKENDS.Target.Journals", game.journal),
+    ...documents("SESSION_BOOKENDS.Target.Characters", game.actors),
+    ...documents("SESSION_BOOKENDS.Target.Scenes", game.scenes)
   ].filter((group) => group.options.length);
 }
