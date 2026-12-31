@@ -1,9 +1,9 @@
 import { ID } from "./constants.js";
-import { claimableCharacters, isClaiming, releasableCharacter } from "./claim.js";
+import { claimableCharacters, isClaiming, releasableCharacter, selectableCharacters } from "./claim.js";
 import { getMenu } from "./menu-data.js";
 import { ownCharacterTarget } from "./own-character.js";
 import { ownOpinions } from "./personal-journal.js";
-import { characterOf, findRoster } from "./roster.js";
+import { findRoster } from "./roster.js";
 
 /** The most characters side by side. A larger party gets another row. */
 const MAX_IN_ROW = 6;
@@ -16,7 +16,7 @@ export const findCharacters = (menu) => findRoster(menu).members;
 
 /** What the page offers a player without a character: choosing or creating one, or a line about why they can't. */
 function ownCharacterPrompt({ entries } = getMenu()) {
-  if (game.user.isGM || characterOf(game.user)) return null;
+  if (game.user.isGM || game.user.character) return null;
   // "My character" on the menu already offers it. An empty page still says it, so that it is not blank.
   if (entries.some(({ target }) => target === "character") && findCharacters().length) return null;
   const { status, open } = ownCharacterTarget();
@@ -28,6 +28,9 @@ function ownCharacterPrompt({ entries } = getMenu()) {
 /** Whether the page has anything to show this user. A GM can always fill it. */
 export const hasPartyPage = () => game.user.isGM || findCharacters().length > 0 || !!ownCharacterPrompt();
 
+/** The names of the players a character is assigned to. */
+const playersOf = (actor) => game.users.filter((user) => !user.isGM && user.character?.id === actor.id).map(({ name }) => name).join(", ");
+
 /** The actors a GM can tick for the page: characters, and whatever else players own, such as a companion. */
 export function choosableCharacters() {
   const hasType = Actor.TYPES.includes("character");
@@ -37,8 +40,9 @@ export function choosableCharacters() {
 
 /**
  * What the template needs to draw the characters as strips. Everyone sees the whole
- * party, but only sheets that Foundry lets this user open can be clicked. On a character
- * they don't control, they see what they wrote about it in their own journal.
+ * party and whose each character is, which is who has it in Foundry's User Configuration,
+ * not who owns it. Only sheets that Foundry lets this user open can be clicked. On any
+ * character but their own, they see what they wrote about it in their own journal.
  * The editor passes the menu it is working on, which is not saved yet, with the `pictures`
  * the GM chose there.
  */
@@ -56,14 +60,18 @@ export function describeParty(menu = getMenu()) {
       name: actor.name,
       img,
       framing: fitsPicture(portrait, img) ? framingStyle(portrait) : null,
-      opinion: actor.isOwner ? "" : opinions.get(actor.id),
+      players: playersOf(actor),
+      opinion: game.user.character?.id === actor.id ? "" : opinions.get(actor.id),
       canOpen: actor.testUserPermission(game.user, "LIMITED"),
       isClaiming: isClaiming(actor),
       shape: tornShape(index)
     };
   });
+  const prompt = ownCharacterPrompt(menu);
   return {
-    prompt: ownCharacterPrompt(menu),
+    prompt,
+    // For a player without a character, the prompt offers the same.
+    canSelect: !prompt && selectableCharacters().length > 0,
     canClaim: claimableCharacters().length > 0,
     canRelease: !!releasableCharacter(),
     isEmpty: !characters.length,

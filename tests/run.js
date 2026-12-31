@@ -106,6 +106,12 @@ const tests = {
     await answer();
     check(!owns("bob", "mira") && owns("ann", "mira"), "it should stay Ann's");
   },
+  "a character assigned to a player who doesn't own it can't be claimed": async () => {
+    await game.users.get("ann").update({ character: "mira" });
+    await ask("bob", "claim", "mira");
+    await answer();
+    check(!owns("bob", "mira") && !owns("ann", "mira"), "it should stay assigned to Ann, and nobody should own it");
+  },
   "a character that is not on the page can't be claimed": async () => {
     game.settings.get = () => ({ toObject: () => ({ useParty: false, characters: ["tor"] }) });
     await ask("bob", "claim", "mira");

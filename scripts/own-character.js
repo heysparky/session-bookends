@@ -1,5 +1,4 @@
 import { CHARGEN } from "./constants.js";
-import { characterOf } from "./roster.js";
 
 /**
  * The "My character" entry. Depending on the player, it opens their character,
@@ -30,8 +29,11 @@ function ownedCharacters() {
 export function ownCharacterTarget() {
   const name = game.i18n.localize("SESSION_BOOKENDS.Target.OwnCharacter");
   const text = (key, options) => ({ name, status: game.i18n.localize(key), ...options });
-  const character = characterOf(game.user);
-  if (character) return { name, open: () => character.sheet.render(true) };
+  const { character } = game.user;
+  if (character) {
+    // Foundry can assign a character to someone who may not see its sheet.
+    return character.testUserPermission(game.user, "LIMITED") ? { name, open: () => character.sheet.render(true) } : { name };
+  }
   if (game.user.isGM) return { name };
   if (isWaitingForCharacter()) return text("SESSION_BOOKENDS.OwnCharacter.Waiting");
   if (ownedCharacters().length) return text("SESSION_BOOKENDS.OwnCharacter.Choose", { open: chooseCharacter });

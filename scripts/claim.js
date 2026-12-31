@@ -1,10 +1,10 @@
 import { ID } from "./constants.js";
 import { characterType, isWaitingForCharacter } from "./own-character.js";
-import { characterOf, findRoster } from "./roster.js";
+import { findRoster } from "./roster.js";
 import { interfaceReady } from "./startup.js";
 
 /**
- * Claiming and releasing a character on the Characters page. Players may not change who
+ * Claiming, selecting and releasing a character on the Characters page. Players may not change who
  * owns a character, so they note what they ask for in flags on their own user, and the
  * active GM's client does it. Without a GM online it waits there until one logs in.
  */
@@ -13,25 +13,25 @@ const requests = (user) => ({ claim: user.getFlag(ID, "claim") ?? null, release:
 
 const isPlayer = (user) => !user.isGM;
 
-/** Whether nobody has a character as theirs, and it does not belong to another player. */
+/** Whether a character is assigned to nobody, and it does not belong to another player. */
 function isFree(actor, user) {
   const type = characterType();
   if (type && actor.type !== type) return false;
   const players = game.users.filter(isPlayer);
-  if (players.some((player) => characterOf(player)?.id === actor.id)) return false;
+  if (players.some((player) => player.character?.id === actor.id)) return false;
   return actor.testUserPermission(user, "OWNER") || !players.some((player) => actor.testUserPermission(player, "OWNER"));
 }
 
-/** Whether this user can claim a character. */
-const canClaim = (actor) => isPlayer(game.user) && !characterOf(game.user) && !isWaitingForCharacter()
-  && requests(game.user).claim !== actor.id && isFree(actor, game.user);
+/** Whether this user can claim a character. One they own already is theirs to select instead. */
+const canClaim = (actor) => isPlayer(game.user) && !game.user.character && !isWaitingForCharacter()
+  && requests(game.user).claim !== actor.id && !actor.isOwner && isFree(actor, game.user);
 
 /** Whether this user has claimed a character and it still waits for a GM. */
-export const isClaiming = (actor) => !characterOf(game.user) && requests(game.user).claim === actor.id;
+export const isClaiming = (actor) => !game.user.character && requests(game.user).claim === actor.id;
 
 /** The character this user can release, or null. Only one that stays on the page, so that it can be claimed again. */
 export function releasableCharacter() {
-  const character = isPlayer(game.user) ? characterOf(game.user) : null;
+  const character = isPlayer(game.user) ? game.user.character : null;
   const { members, isChosen } = findRoster();
   return character && isChosen && members.some(({ id }) => id === character.id) ? character : null;
 }
@@ -39,27 +39,43 @@ export function releasableCharacter() {
 /** The characters on the page that this user can claim. */
 export const claimableCharacters = () => findRoster().members.filter(canClaim);
 
+/** The characters on the page that this player owns and could have assigned instead of the one they have now. */
+export const selectableCharacters = () => (isPlayer(game.user)
+  ? findRoster().members.filter((actor) => actor.isOwner && actor.id !== game.user.character?.id && isFree(actor, game.user))
+  : []);
+
+/** Let the player pick one of the characters they own. It becomes the one assigned to them, and nobody's ownership changes. */
+export async function select() {
+  const choice = await pick("SESSION_BOOKENDS.Claim.SelectAny", "SESSION_BOOKENDS.Claim.SelectQuestion", selectableCharacters(), {
+    action: "select",
+    label: "SESSION_BOOKENDS.OwnCharacter.Play",
+    icon: "fa-solid fa-check"
+  });
+  if (selectableCharacters().some(({ id }) => id === choice)) await game.user.update({ character: choice });
+}
+
 /** Let the player pick one of the characters they can claim. */
 export async function claim() {
-  const select = document.createElement("select");
-  select.name = "character";
-  select.setAttribute("aria-label", game.i18n.localize("SESSION_BOOKENDS.Claim.Any"));
-  for (const { id, name } of claimableCharacters()) select.append(new Option(name, id));
-  const question = document.createElement("p");
-  question.textContent = game.i18n.localize("SESSION_BOOKENDS.Claim.Question");
-  const choice = await ask("SESSION_BOOKENDS.Claim.Any", [question, select], [{
+  const choice = await pick("SESSION_BOOKENDS.Claim.Any", "SESSION_BOOKENDS.Claim.Question", claimableCharacters(), {
     action: "claim",
     label: "SESSION_BOOKENDS.Claim.Claim",
-    icon: "fa-solid fa-hand",
-    default: true,
-    callback: (event, button) => button.form.elements.character.value
-  }]);
+    icon: "fa-solid fa-hand"
+  });
   if (!game.actors.has(choice)) return;
   // Someone else may have been quicker, while the question was open.
-  const actor = claimableCharacters().find(({ id }) => id === choice);
-  if (!actor) return tellRefused(choice);
-  if (actor.isOwner) await game.user.update({ character: actor.id });
-  else await game.user.setFlag(ID, "claim", actor.id);
+  if (!claimableCharacters().some(({ id }) => id === choice)) return tellRefused(choice);
+  await game.user.setFlag(ID, "claim", choice);
+}
+
+/** Ask which of these characters it is. The answer is an id, unless the question was closed. */
+function pick(title, text, characters, button) {
+  const list = document.createElement("select");
+  list.name = "character";
+  list.setAttribute("aria-label", game.i18n.localize(title));
+  for (const { id, name } of characters) list.append(new Option(name, id));
+  const question = document.createElement("p");
+  question.textContent = game.i18n.localize(text);
+  return ask(title, [question, list], [{ ...button, default: true, callback: (event, { form }) => form.elements.character.value }]);
 }
 
 /** Ask the player, and give up their character. It stops being theirs at once, and the GM's client takes away the ownership. */
@@ -126,16 +142,16 @@ async function answer() {
     const { claim, release } = requests(user);
     for (const id of release) {
       // The player may have claimed it again since.
-      if (characterOf(user)?.id !== id) await removeOwner(id, user);
+      if (user.character?.id !== id) await removeOwner(id, user);
     }
     if (release.length) await user.setFlag(ID, "release", []);
     if (!claim) continue;
     const actor = findRoster().members.find(({ id }) => id === claim);
     const changes = { [`flags.${ID}.claim`]: null };
-    if (actor && !characterOf(user) && isFree(actor, user)) {
+    if (actor && !user.character && isFree(actor, user)) {
       await actor.update({ [`ownership.${user.id}`]: CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER });
       changes.character = actor.id;
-    } else if (!characterOf(user)) {
+    } else if (!user.character) {
       changes[`flags.${ID}.refused`] = claim;
     }
     await user.update(changes);

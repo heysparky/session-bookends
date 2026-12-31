@@ -1,5 +1,5 @@
 import { ID } from "./constants.js";
-import { claim, release } from "./claim.js";
+import { claim, release, select } from "./claim.js";
 import { getMenu } from "./menu-data.js";
 import { describeMenu, findTarget } from "./targets.js";
 import { JournalView } from "./journal-view.js";
@@ -52,6 +52,7 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
       openEntry: MainMenu.#onOpenEntry,
       openCharacter: MainMenu.#onOpenCharacter,
       claimCharacter: MainMenu.#onClaimCharacter,
+      selectCharacter: MainMenu.#onSelectCharacter,
       releaseCharacter: MainMenu.#onReleaseCharacter,
       pickOwnCharacter: MainMenu.#onPickOwnCharacter,
       closeParty: MainMenu.#onCloseParty,
@@ -282,6 +283,11 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
   static async #onClaimCharacter() {
     await interfaceReady;
     await claim();
+  }
+
+  static async #onSelectCharacter() {
+    await interfaceReady;
+    await select();
   }
 
   static async #onReleaseCharacter() {
