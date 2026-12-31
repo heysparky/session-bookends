@@ -2,7 +2,7 @@ import { ID } from "./constants.js";
 import { claimableCharacters, isClaiming, releasableCharacter, selectableCharacters } from "./claim.js";
 import { getMenu } from "./menu-data.js";
 import { ownCharacterTarget } from "./own-character.js";
-import { ownOpinions } from "./personal-journal.js";
+import { ownJournal, ownOpinions } from "./personal-journal.js";
 import { findRoster } from "./roster.js";
 
 /** The most characters side by side. A larger party gets another row. */
@@ -42,7 +42,8 @@ export function choosableCharacters() {
  * What the template needs to draw the characters as strips. Everyone sees the whole
  * party and whose each character is, which is who has it in Foundry's User Configuration,
  * not who owns it. Only sheets that Foundry lets this user open can be clicked. On any
- * character but their own, they see what they wrote about it in their own journal.
+ * character but their own, they see what they wrote about it in their own journal, and
+ * their own has a button that opens that journal.
  * The editor passes the menu it is working on, which is not saved yet, with the `pictures`
  * the GM chose there.
  */
@@ -52,6 +53,7 @@ export function describeParty(menu = getMenu()) {
   const rowCount = Math.max(1, Math.ceil(characters.length / MAX_IN_ROW));
   const columns = Math.ceil(characters.length / rowCount);
   const opinions = ownOpinions();
+  const hasJournal = !!ownJournal();
   const strips = characters.map((actor, index) => {
     const isOwn = game.user.character?.id === actor.id;
     const img = menu.pictures?.get(actor.id) ?? actor.img;
@@ -64,6 +66,7 @@ export function describeParty(menu = getMenu()) {
       players: playersOf(actor),
       opinion: isOwn ? "" : opinions.get(actor.id),
       hasNoOpinion: !isOwn && opinions.get(actor.id) === null,
+      hasJournal: isOwn && hasJournal,
       canOpen: actor.testUserPermission(game.user, "LIMITED"),
       isClaiming: isClaiming(actor),
       shape: tornShape(index)

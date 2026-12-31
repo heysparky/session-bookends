@@ -1,9 +1,9 @@
 import { claimableCharacters } from "./claim.js";
-import { JournalView, canOpen, canOpenAs, hasJournals, openJournals } from "./journal-view.js";
+import { JournalView, canOpen, canOpenAs } from "./journal-view.js";
 import { groupByFolder } from "./folders.js";
 import { ownCharacterTarget } from "./own-character.js";
 import { hasPartyPage } from "./party.js";
-import { ownJournal } from "./personal-journal.js";
+import { findSessionNotes } from "./session-notes.js";
 
 /**
  * What a menu entry can open. A target is one of the keys below, or the UUID of
@@ -14,8 +14,8 @@ import { ownJournal } from "./personal-journal.js";
 const BUILT_IN = {
   character: { label: "SESSION_BOOKENDS.Target.OwnCharacter", find: characterTarget },
   actors: { label: "SESSION_BOOKENDS.Target.Actors", find: partyTarget },
-  journal: { label: "SESSION_BOOKENDS.Target.Journal", find: journalTarget },
-  ownJournal: { label: "SESSION_BOOKENDS.Target.OwnJournal", find: ownJournalTarget }
+  // Called "journal" because saved menus hold that key.
+  journal: { label: "SESSION_BOOKENDS.Target.SessionNotes", find: sessionNotesTarget }
 };
 
 /** The player's own character. One who would have to ask the GM for a character goes to those they can claim, if there are any. */
@@ -32,18 +32,13 @@ function partyTarget() {
   return { name, open: (menu) => menu.toggleParty() };
 }
 
-/** Foundry's journals, beside the menu. It is left out for someone who can't read any. */
-function journalTarget() {
-  if (!openJournals().length) return null;
-  return { name: game.i18n.localize("SESSION_BOOKENDS.Target.Journal"), open: () => JournalView.open() };
+/** The session notes. They open for everyone, also before anything is written in them. */
+function sessionNotesTarget() {
+  const journal = findSessionNotes();
+  return journal && canOpen(journal) ? journalTarget(journal) : null;
 }
 
-/** The player's personal journal. It is grayed out until they have one. */
-function ownJournalTarget() {
-  const name = game.i18n.localize("SESSION_BOOKENDS.Target.OwnJournal");
-  const journal = game.user.isGM ? null : ownJournal();
-  return journal ? { name, open: () => JournalView.open(journal.id) } : { name };
-}
+const journalTarget = (journal) => ({ name: journal.name, open: () => JournalView.open(journal.id) });
 
 /**
  * Find a target. Null if it was deleted or this user may not see it. `open` is given
@@ -56,7 +51,7 @@ export function findTarget(target) {
   const doc = target ? fromUuidSync(target) : null;
   if (!doc || !(doc.visible ?? doc.testUserPermission(game.user, "LIMITED"))) return null;
   if (doc.documentName === "JournalEntry") {
-    return canOpen(doc) ? { name: doc.name, open: () => JournalView.open(doc.id) } : null;
+    return canOpen(doc) ? journalTarget(doc) : null;
   }
   const isScene = doc.documentName === "Scene";
   return {
@@ -83,9 +78,9 @@ export function describeMenu(menu) {
 
 /** For the editor: a line naming the players an entry is missing for, or nothing if they all have it. */
 export function describeMissing(target) {
-  const doc = target && !Object.hasOwn(BUILT_IN, target) ? fromUuidSync(target) : null;
+  const chosen = target && !Object.hasOwn(BUILT_IN, target) ? fromUuidSync(target) : null;
+  const doc = target === "journal" ? findSessionNotes() : chosen;
   const canSee = (user) => {
-    if (target === "journal") return hasJournals(user);
     if (!doc) return true;
     return doc.documentName === "JournalEntry" ? canOpenAs(doc, user) : doc.testUserPermission(user, "LIMITED");
   };

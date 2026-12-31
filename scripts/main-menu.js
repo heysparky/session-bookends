@@ -6,6 +6,7 @@ import { JournalView } from "./journal-view.js";
 import { MenuEditor } from "./menu-editor.js";
 import { ownCharacterTarget } from "./own-character.js";
 import { describeParty, hasPartyPage } from "./party.js";
+import { ownJournal } from "./personal-journal.js";
 import { redraw } from "./redraw.js";
 import { beginSession, isBeginning } from "./session.js";
 import { applyLook, gameReady, hasCover, interfaceReady, removeCover } from "./startup.js";
@@ -51,6 +52,7 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
     actions: {
       openEntry: MainMenu.#onOpenEntry,
       openCharacter: MainMenu.#onOpenCharacter,
+      openOwnJournal: MainMenu.#onOpenOwnJournal,
       claimCharacter: MainMenu.#onClaimCharacter,
       selectCharacter: MainMenu.#onSelectCharacter,
       releaseCharacter: MainMenu.#onReleaseCharacter,
@@ -278,6 +280,13 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
   static async #onOpenCharacter(event, button) {
     await interfaceReady;
     await game.actors.get(button.dataset.id)?.sheet.render(true);
+  }
+
+  /** The player's personal journal, from the button on their own character. */
+  static async #onOpenOwnJournal() {
+    await interfaceReady;
+    const journal = ownJournal();
+    if (journal) await JournalView.open(journal.id);
   }
 
   static async #onClaimCharacter() {

@@ -8,19 +8,7 @@
     <button type="button" class="session-bookends-journal-see" data-action="showPicture" data-src="{{picture.src}}" data-alt="{{picture.alt}}" aria-label="{{localize "SESSION_BOOKENDS.Journal.SeePicture"}}"><i class="fa-solid fa-expand" inert></i></button>
     {{/if}}
     <div class="session-bookends-journal-text{{#if page.image}} session-bookends-journal-image{{/if}}" tabindex="-1">
-      {{#if isList}}
-      <h1><span>{{localize "SESSION_BOOKENDS.Target.Journal"}}</span></h1>
-      {{#each folders}}
-      {{#if name}}<h2>{{name}}</h2>{{/if}}
-      <ul class="session-bookends-journal-list">
-        {{#each journals}}
-        <li><button type="button" data-action="openJournal" data-id="{{id}}">{{name}}</button></li>
-        {{/each}}
-      </ul>
-      {{else}}
-      <p>{{localize "SESSION_BOOKENDS.Journal.NoJournals"}}</p>
-      {{/each}}
-      {{else if contents}}
+      {{#if contents}}
       <h1><span>{{journal.name}}</span></h1>
       <ul class="session-bookends-journal-list session-bookends-journal-contents">
         {{#each contents}}
@@ -40,7 +28,7 @@
       {{/if}}
       {{{page.text}}}
       {{else}}
-      <p>{{localize "SESSION_BOOKENDS.Journal.Blank"}}</p>
+      <p>{{localize blank}}</p>
       {{/if}}
     </div>
     {{#if names}}

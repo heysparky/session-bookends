@@ -8,6 +8,7 @@ import { addCover } from "./scripts/startup.js";
 import { JournalView } from "./scripts/journal-view.js";
 import { followSession, joinSession } from "./scripts/session.js";
 import { syncPersonalJournals } from "./scripts/personal-journal.js";
+import { ensureSessionNotes } from "./scripts/session-notes.js";
 
 Hooks.once("init", () => {
   game.settings.registerMenu(ID, "editor", {
@@ -34,6 +35,7 @@ Hooks.once("init", () => {
       JournalView.refresh();
       // The GM may have changed who is in the party.
       syncPersonalJournals();
+      ensureSessionNotes();
     }
   });
   // When the session starts. Its change tells every client to count down.
@@ -87,7 +89,6 @@ for (const type of ["JournalEntry", "JournalEntryPage"]) {
   }
 }
 for (const change of ["create", "update", "delete"]) {
-  Hooks.on(`${change}Folder`, () => JournalView.refresh());
   Hooks.on(`${change}JournalEntryPage`, () => MainMenu.refresh());
 }
 // An opinion page shows the character's portrait.
@@ -109,6 +110,10 @@ Hooks.on("deleteUser", () => MainMenu.refresh());
 
 // The menu can be up long before Foundry has loaded, and so can the countdown on it.
 for (const hook of ["setup", "canvasConfig", "canvasInit", "ready"]) Hooks.once(hook, joinSession);
+
+// The menu's session notes are always there. Deleted ones start over.
+Hooks.once("ready", ensureSessionNotes);
+Hooks.on("deleteJournalEntry", ensureSessionNotes);
 
 // Personal journals follow the characters, their players and the party.
 Hooks.once("ready", syncPersonalJournals);

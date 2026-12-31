@@ -52,13 +52,15 @@ export class MenuData extends foundry.abstract.DataModel {
       entries: new f.ArrayField(new f.SchemaField({
         label: new f.StringField(),
         target: new f.StringField()
-      }), { initial: () => ["character", "actors", "journal", "ownJournal"].map((target) => ({ label: "", target })) })
+      }), { initial: () => ["character", "actors", "journal"].map((target) => ({ label: "", target })) })
     };
   }
 
-  /** Move menus that never changed the first colors on to the current ones. */
+  /** Bring menus saved by an older version up to date. */
   static migrateData(source) {
     if (Object.entries(FIRST_COLORS).every(([key, color]) => source[key] === color)) Object.assign(source, COLORS);
+    // "My journal" was an entry before it moved to the player's own character on the Characters page.
+    if (Array.isArray(source.entries)) source.entries = source.entries.filter(({ target }) => target !== "ownJournal");
     return super.migrateData(source);
   }
 }

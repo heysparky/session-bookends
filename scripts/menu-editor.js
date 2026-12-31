@@ -106,7 +106,7 @@ export class MenuEditor extends HandlebarsApplicationMixin(ApplicationV2) {
         name,
         options: sounds.map((sound) => ({ value: sound.uuid, name: sound.name, selected: sound.uuid === draft.intro }))
       })),
-      explained: ["OwnCharacter", "Actors", "Journal", "OwnJournal", "Journals", "Characters", "Scenes"].map((key) => ({
+      explained: ["OwnCharacter", "Actors", "SessionNotes", "Journals", "Characters", "Scenes"].map((key) => ({
         name: `SESSION_BOOKENDS.Target.${key}`,
         does: `SESSION_BOOKENDS.Does.${key}`
       })),

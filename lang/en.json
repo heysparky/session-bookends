@@ -41,8 +41,7 @@
       "BuiltIn": "Foundry",
       "OwnCharacter": "My character",
       "Actors": "Characters",
-      "Journal": "Journal",
-      "OwnJournal": "My journal",
+      "SessionNotes": "Session Notes",
       "Journals": "One journal",
       "Characters": "One character",
       "Scenes": "One scene"
@@ -50,8 +49,7 @@
     "Does": {
       "OwnCharacter": "opens the player's character sheet.",
       "Actors": "shows the party.",
-      "Journal": "opens the journals the player may read in Foundry.",
-      "OwnJournal": "opens the journal created with the player's character.",
+      "SessionNotes": "opens the journal that everyone shares.",
       "Journals": "opens that journal.",
       "Characters": "opens that character's sheet.",
       "Scenes": "goes to that scene."
@@ -73,12 +71,20 @@
       "OpenPage": "Open this page",
       "Previous": "Previous page (left arrow key)",
       "Next": "Next page (right arrow key)",
-      "Blank": "There is nothing written here yet.",
-      "NoJournals": "There is nothing to read yet."
+      "Blank": "There is nothing written here yet."
+    },
+    "SessionNotes": {
+      "Name": "Session Notes",
+      "Page": "Session {number}",
+      "Summary": "Summary",
+      "People": "People we met",
+      "NextTime": "Things to do next time",
+      "Blank": "Your story starts here."
     },
     "Party": {
       "Empty": "Nobody is here yet. Click Edit to choose the characters.",
       "NoOpinion": "No opinion yet",
+      "OwnJournal": "My journal",
       "Close": "Back to the picture"
     },
     "Claim": {

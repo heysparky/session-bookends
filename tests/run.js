@@ -8,6 +8,8 @@ import { flag, give, settle, startWorld } from "./foundry.js";
 // Loaded after the stand-ins, because these files use Foundry as they load.
 const { answerClaims, release } = await import("../scripts/claim.js");
 const { syncPersonalJournals } = await import("../scripts/personal-journal.js");
+const { ensureSessionNotes, findSessionNotes } = await import("../scripts/session-notes.js");
+const { MenuData } = await import("../scripts/menu-data.js");
 
 const sync = () => (syncPersonalJournals(), settle());
 const answer = () => (answerClaims(), settle());
@@ -31,6 +33,26 @@ async function deleteCharacter(change = () => {}) {
 const firstPage = (journal) => journal.pages.contents[0];
 
 const tests = {
+  "the session notes are made once, for everyone to read": async () => {
+    ensureSessionNotes();
+    ensureSessionNotes();
+    await settle();
+    ensureSessionNotes();
+    await settle();
+    check(journals().length === 1 && findSessionNotes()?.pages.size === 1, "there should be one journal with one page");
+    const canDo = (level) => findSessionNotes().testUserPermission(game.users.get("ann"), level);
+    check(canDo("OBSERVER") && !canDo("OWNER"), "Ann should be able to read it, not write in it");
+  },
+  "the session notes are not made without an entry for them": async () => {
+    game.settings.get = () => ({ toObject: () => ({ entries: [{ label: "", target: "actors" }] }) });
+    ensureSessionNotes();
+    await settle();
+    check(!journals().length, "there should be no journal");
+  },
+  "a saved menu loses only its My journal entry": async () => {
+    const { entries } = MenuData.migrateData({ entries: ["journal", "ownJournal", "actors"].map((target) => ({ label: "x", target })) });
+    check(entries.map(({ target }) => target).join() === "journal,actors", "the other entries should stay");
+  },
   "a player's character gets one journal, with a page about the other character": async () => {
     await give("mira", "ann");
     await sync();

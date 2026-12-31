@@ -542,6 +542,16 @@ body:has(> .session-bookends-journal) .session-bookends-menu :is(.session-booken
   background: linear-gradient(transparent, rgb(0 0 0 / 75%) 4rem);
 }
 
+/* Opens the player's journal, where other characters show what they wrote about them. */
+.session-bookends-menu .session-bookends-strip button {
+  max-width: 100%;
+  margin: 0 auto 0.4rem;
+  padding-inline: 0.25rem;
+  font-size: 1.1rem;
+  white-space: nowrap;
+  text-shadow: inherit;
+}
+
 /* What the user can do here, side by side after the close button. What does not fit goes to the next line. */
 .session-bookends-menu .session-bookends-party-bar {
   position: absolute;

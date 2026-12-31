@@ -6,7 +6,7 @@
       {{#each this}}
       <div data-id="{{id}}" class="session-bookends-strip{{#if framing}} session-bookends-framed{{/if}}" style="clip-path: {{shape}}{{#if framing}}; {{framing}}{{/if}}" {{#if canOpen}}data-action="openCharacter" role="button" tabindex="0"{{else if opinion}}tabindex="0"{{else if hasNoOpinion}}tabindex="0"{{/if}}>
         <img class="session-bookends-strip-back" src="{{img}}" alt=""><img class="session-bookends-strip-front" src="{{img}}" alt="">
-        <span>{{#if opinion}}<em>{{opinion}}</em>{{else if hasNoOpinion}}<em class="session-bookends-stand-in">{{localize "SESSION_BOOKENDS.Party.NoOpinion"}}</em>{{/if}}{{name}}{{#if players}}<small>{{players}}</small>{{/if}}{{#if isClaiming}}<small>{{localize "SESSION_BOOKENDS.Claim.Waiting"}}</small>{{/if}}</span>
+        <span>{{#if opinion}}<em>{{opinion}}</em>{{else if hasNoOpinion}}<em class="session-bookends-stand-in">{{localize "SESSION_BOOKENDS.Party.NoOpinion"}}</em>{{else if hasJournal}}<button type="button" data-action="openOwnJournal"><i class="fa-solid fa-book-open" inert></i> {{localize "SESSION_BOOKENDS.Party.OwnJournal"}}</button>{{/if}}{{name}}{{#if players}}<small>{{players}}</small>{{/if}}{{#if isClaiming}}<small>{{localize "SESSION_BOOKENDS.Claim.Waiting"}}</small>{{/if}}</span>
       </div>
       {{/each}}
     </div>
