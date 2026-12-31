@@ -93,7 +93,7 @@
       "Gone": "The character you claimed is gone.",
       "Release": "Release your character",
       "ReleaseTitle": "Release your character?",
-      "ReleaseQuestion": "{name} will be free for another player to claim. Your journal is kept, and only your GM can read it. You get it back if you claim {name} again.",
+      "ReleaseQuestion": "You can select {name} again later, because you still own the character. Until then, your journal is kept and only your GM can read it.",
       "Keep": "Keep playing"
     },
     "Personal": {

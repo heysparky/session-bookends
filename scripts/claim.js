@@ -5,11 +5,11 @@ import { interfaceReady } from "./startup.js";
 
 /**
  * Claiming, selecting and releasing a character on the Characters page. Players may not change who
- * owns a character, so they note what they ask for in flags on their own user, and the
- * active GM's client does it. Without a GM online it waits there until one logs in.
+ * owns a character, so they note a claim in a flag on their own user, and the active GM's client
+ * carries it out. Without a GM online it waits there until one logs in.
  */
 
-const requests = (user) => ({ claim: user.getFlag(ID, "claim") ?? null, release: user.getFlag(ID, "release") ?? [] });
+const claimOf = (user) => user.getFlag(ID, "claim") ?? null;
 
 const isPlayer = (user) => !user.isGM;
 
@@ -24,17 +24,13 @@ function isFree(actor, user) {
 
 /** Whether this user can claim a character. One they own already is theirs to select instead. */
 const canClaim = (actor) => isPlayer(game.user) && !game.user.character && !isWaitingForCharacter()
-  && requests(game.user).claim !== actor.id && !actor.isOwner && isFree(actor, game.user);
+  && claimOf(game.user) !== actor.id && !actor.isOwner && isFree(actor, game.user);
 
 /** Whether this user has claimed a character and it still waits for a GM. */
-export const isClaiming = (actor) => !game.user.character && requests(game.user).claim === actor.id;
+export const isClaiming = (actor) => !game.user.character && claimOf(game.user) === actor.id;
 
-/** The character this user can release, or null. Only one that stays on the page, so that it can be claimed again. */
-export function releasableCharacter() {
-  const character = isPlayer(game.user) ? game.user.character : null;
-  const { members, isChosen } = findRoster();
-  return character && isChosen && members.some(({ id }) => id === character.id) ? character : null;
-}
+/** The character this user can release, or null. */
+export const releasableCharacter = () => (isPlayer(game.user) ? game.user.character : null);
 
 /** The characters on the page that this user can claim. */
 export const claimableCharacters = () => findRoster().members.filter(canClaim);
@@ -78,7 +74,7 @@ function pick(title, text, characters, button) {
   return ask(title, [question, list], [{ ...button, default: true, callback: (event, { form }) => form.elements.character.value }]);
 }
 
-/** Ask the player, and give up their character. It stops being theirs at once, and the GM's client takes away the ownership. */
+/** Ask the player, and unassign their character. They still own it, so they can select it again. */
 export async function release() {
   const actor = releasableCharacter();
   if (!actor) return;
@@ -87,8 +83,7 @@ export async function release() {
     { action: "release", label: "SESSION_BOOKENDS.Claim.Release", icon: "fa-solid fa-hand-holding" }
   ]);
   if (choice !== "release" || releasableCharacter()?.id !== actor.id) return;
-  const waiting = requests(game.user).release.filter((id) => id !== actor.id);
-  await game.user.update({ character: null, [`flags.${ID}.release`]: [...waiting, actor.id] });
+  await game.user.update({ character: null });
 }
 
 /** Foundry only takes a plain div as the content of a dialog, and with anything else it does not open. */
@@ -120,31 +115,17 @@ async function tellRefused(id) {
   ]);
 }
 
-/** Take away what a player was given on a character. What all players may do with it stays as it is. */
-async function removeOwner(id, user) {
-  const actor = game.actors.get(id);
-  if (!actor || !(user.id in actor.ownership)) return;
-  const { [user.id]: removed, ...ownership } = actor.toObject().ownership;
-  // Not recursive, because merging would keep the player.
-  await actor.update({ ownership }, { recursive: false });
-}
-
 let queue = Promise.resolve();
 
-/** Do what the players asked for. Only the active GM's client does this, one run at a time, so two players can't both get one character. */
+/** Give the players what they claimed. Only the active GM's client does this, one run at a time, so two players can't both get one character. */
 export function answerClaims() {
   if (!game.users.activeGM?.isSelf) return;
-  queue = queue.then(answer).catch((error) => console.error(`${ID} | A character could not be claimed or released`, error));
+  queue = queue.then(answer).catch((error) => console.error(`${ID} | A character could not be claimed`, error));
 }
 
 async function answer() {
   for (const user of game.users.filter(isPlayer)) {
-    const { claim, release } = requests(user);
-    for (const id of release) {
-      // The player may have claimed it again since.
-      if (user.character?.id !== id) await removeOwner(id, user);
-    }
-    if (release.length) await user.setFlag(ID, "release", []);
+    const claim = claimOf(user);
     if (!claim) continue;
     const actor = findRoster().members.find(({ id }) => id === claim);
     const changes = { [`flags.${ID}.claim`]: null };

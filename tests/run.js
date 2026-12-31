@@ -6,7 +6,7 @@
 import { flag, give, settle, startWorld } from "./foundry.js";
 
 // Loaded after the stand-ins, because these files use Foundry as they load.
-const { answerClaims } = await import("../scripts/claim.js");
+const { answerClaims, release } = await import("../scripts/claim.js");
 const { syncPersonalJournals } = await import("../scripts/personal-journal.js");
 
 const sync = () => (syncPersonalJournals(), settle());
@@ -118,19 +118,16 @@ const tests = {
     await answer();
     check(!owns("bob", "mira"), "Bob should not get it");
   },
-  "a released character is free for someone else": async () => {
+  "a character a player released stays theirs, and nobody else can claim it": async () => {
     await give("mira", "ann");
-    await game.users.get("ann").update({ character: null });
-    await ask("ann", "release", ["mira"]);
+    game.user = game.users.get("ann");
+    game.answer = "release";
+    await release();
+    game.user = game.users.get("gm");
     await ask("bob", "claim", "mira");
     await answer();
-    check(!owns("ann", "mira") && owns("bob", "mira"), "it should be Bob's");
-  },
-  "a release doesn't take away a character the player has again": async () => {
-    await give("mira", "ann");
-    await ask("ann", "release", ["mira"]);
-    await answer();
-    check(owns("ann", "mira"), "it should still be Ann's");
+    check(!game.users.get("ann").character && owns("ann", "mira"), "Ann should still own it, unassigned");
+    check(!owns("bob", "mira"), "Bob should not get it");
   }
 };
 
