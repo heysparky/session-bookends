@@ -1,9 +1,9 @@
 import { ID } from "./constants.js";
-import { claimableCharacters, isClaiming, releasableCharacter } from "./claim.js";
+import { isClaiming } from "./claim.js";
 import { getMenu } from "./menu-data.js";
-import { ownCharacterTarget } from "./own-character.js";
-import { ownOpinions } from "./personal-journal.js";
-import { characterOf, findRoster } from "./roster.js";
+import { ownJournal, ownOpinions } from "./personal-journal.js";
+import { findRoster } from "./roster.js";
+import { describeUnowned } from "./unowned.js";
 
 /** The most characters side by side. A larger party gets another row. */
 const MAX_IN_ROW = 6;
@@ -14,19 +14,8 @@ const EDGE_POINTS = 24;
 /** Everyone the "Characters" entry shows. */
 export const findCharacters = (menu) => findRoster(menu).members;
 
-/** What the page offers a player without a character: choosing or creating one, or a line about why they can't. */
-function ownCharacterPrompt({ entries } = getMenu()) {
-  if (game.user.isGM || characterOf(game.user)) return null;
-  // "My character" on the menu already offers it. An empty page still says it, so that it is not blank.
-  if (entries.some(({ target }) => target === "character") && findCharacters().length) return null;
-  const { status, open } = ownCharacterTarget();
-  // Claiming has a button of its own.
-  if (!open && claimableCharacters().length) return null;
-  return { label: status, canOpen: !!open };
-}
-
-/** Whether the page has anything to show this user. A GM can always fill it. */
-export const hasPartyPage = () => game.user.isGM || findCharacters().length > 0 || !!ownCharacterPrompt();
+/** The names of the players a character is assigned to. */
+const playersOf = (actor) => game.users.filter((user) => !user.isGM && user.character?.id === actor.id).map(({ name }) => name).join(", ");
 
 /** The actors a GM can tick for the page: characters, and whatever else players own, such as a companion. */
 export function choosableCharacters() {
@@ -37,8 +26,10 @@ export function choosableCharacters() {
 
 /**
  * What the template needs to draw the characters as strips. Everyone sees the whole
- * party, but only sheets that Foundry lets this user open can be clicked. On a character
- * they don't control, they see what they wrote about it in their own journal.
+ * party and whose each character is, which is who has it in Foundry's User Configuration,
+ * not who owns it. A click opens the sheet, or the portrait for those who may not see the sheet. On any
+ * character but their own, they see what they wrote about it in their own journal, and
+ * their own has a button that opens that journal.
  * The editor passes the menu it is working on, which is not saved yet, with the `pictures`
  * the GM chose there.
  */
@@ -48,7 +39,9 @@ export function describeParty(menu = getMenu()) {
   const rowCount = Math.max(1, Math.ceil(characters.length / MAX_IN_ROW));
   const columns = Math.ceil(characters.length / rowCount);
   const opinions = ownOpinions();
+  const hasJournal = !!ownJournal();
   const strips = characters.map((actor, index) => {
+    const isOwn = game.user.character?.id === actor.id;
     const img = menu.pictures?.get(actor.id) ?? actor.img;
     const portrait = portraits.get(actor.id);
     return {
@@ -56,17 +49,16 @@ export function describeParty(menu = getMenu()) {
       name: actor.name,
       img,
       framing: fitsPicture(portrait, img) ? framingStyle(portrait) : null,
-      opinion: actor.isOwner ? "" : opinions.get(actor.id),
-      canOpen: actor.testUserPermission(game.user, "LIMITED"),
+      players: playersOf(actor),
+      opinion: isOwn ? "" : opinions.get(actor.id),
+      hasNoOpinion: !isOwn && opinions.get(actor.id) === null,
+      hasJournal: isOwn && hasJournal,
       isClaiming: isClaiming(actor),
       shape: tornShape(index)
     };
   });
   return {
-    prompt: ownCharacterPrompt(menu),
-    canClaim: claimableCharacters().length > 0,
-    canRelease: !!releasableCharacter(),
-    isEmpty: !characters.length,
+    unowned: describeUnowned(),
     isUnfilled: !characters.length && game.user.isGM,
     rowCount,
     // One character alone gets half the width, not all of it.

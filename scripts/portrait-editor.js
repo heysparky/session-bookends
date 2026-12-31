@@ -96,7 +96,7 @@ export class PortraitEditor {
 
     const party = { ...describeParty(menu), isPreview: true };
     // Here a click picks a strip, so none of them is a button, and nothing covers the pictures.
-    party.rows = party.rows.map((row) => row.map((strip) => ({ ...strip, canOpen: false, isClaiming: false, opinion: "" })));
+    party.rows = party.rows.map((row) => row.map((strip) => ({ ...strip, isClaiming: false, opinion: "", hasNoOpinion: false, hasJournal: false })));
     const html = await foundry.applications.handlebars.renderTemplate(`modules/${ID}/templates/party.hbs`, { party, fade: menu.fade });
     if (draw !== this.#lastDraw || !this.#root.isConnected) return;
     const screen = this.#preview.querySelector(`.${ID}-menu`);

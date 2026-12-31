@@ -17,6 +17,12 @@
 /* The button above Foundry's list of players. It has its own place in Foundry's column, so nothing lies on top of it. */
 .session-bookends-open {
   flex: none;
+  margin: 0 0 0.5rem;
+  pointer-events: auto;
+}
+
+/* Its own look, for worlds without the D&D system's bastion button to copy. */
+.session-bookends-open:not(.dnd5e2) {
   align-self: flex-start;
   display: flex;
   align-items: center;
@@ -24,8 +30,6 @@
   gap: 0.35rem;
   width: var(--players-width, 200px);
   height: 2.5rem;
-  margin: 0 0 0.5rem;
-  pointer-events: auto;
 }
 
 /* The full-screen menu: above Foundry's interface, below its windows. */
@@ -50,7 +54,7 @@
 }
 
 .session-bookends-words-arriving .session-bookends-panel,
-.session-bookends-words-arriving .session-bookends-gm {
+.session-bookends-words-arriving .session-bookends-corner {
   animation: session-bookends-appear 1.2s ease-out;
 }
 
@@ -180,7 +184,6 @@
 .session-bookends-menu header p {
   margin: 0.5rem 0 0;
   font-size: clamp(1.1rem, 1.6vw, 1.6rem);
-  font-style: italic;
   opacity: 0.85;
 }
 
@@ -191,7 +194,8 @@
   width: 100%;
 }
 
-:is(.session-bookends-menu, .session-bookends-journal) button {
+/* Foundry's own icon buttons keep Foundry's icon font. */
+:is(.session-bookends-menu, .session-bookends-journal) button:where(:not(.fa-solid)) {
   width: auto;
   height: auto;
   min-height: 2.75rem;
@@ -216,7 +220,31 @@
   white-space: normal;
 }
 
-/* An entry with nothing to open yet. */
+/* What a player can do about their character, under "Characters" while that is open. It takes no width, so "Characters" stays in the middle. */
+.session-bookends-menu .session-bookends-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 0;
+  margin: 0 0 0.5rem 1.25rem;
+}
+
+.session-bookends-menu .session-bookends-actions :is(button, p) {
+  width: max-content;
+  max-width: 40vw;
+  min-height: 2.25rem;
+  padding-block: 0.15rem;
+  color: color-mix(in srgb, var(--session-bookends-text) 78%, transparent);
+  font-family: "Session Bookends Fell", serif;
+  font-size: clamp(1.1rem, 1.5vw, 1.5rem);
+  text-align: left;
+}
+
+.session-bookends-menu .session-bookends-actions button:is(:hover, :focus-visible) {
+  color: color-mix(in srgb, var(--session-bookends-accent) 70%, #fff);
+}
+
+/* A line that only says something. */
 .session-bookends-menu nav p {
   margin: 0;
   padding: 0.5rem 1rem;
@@ -224,8 +252,8 @@
   opacity: 0.6;
 }
 
-:is(.session-bookends-menu, .session-bookends-journal) button:hover,
-:is(.session-bookends-menu, .session-bookends-journal) button:focus-visible {
+:is(.session-bookends-menu, .session-bookends-journal) button:where(:not(.ui-control)):hover,
+:is(.session-bookends-menu, .session-bookends-journal) button:where(:not(.ui-control)):focus-visible {
   color: color-mix(in srgb, var(--session-bookends-accent) 70%, #fff);
   background: none;
   box-shadow: none;
@@ -259,16 +287,146 @@
 
 .session-bookends-menu .session-bookends-leave {
   font-size: clamp(1.2rem, 1.7vw, 1.6rem);
-  font-style: italic;
 }
 
-:is(.session-bookends-menu, .session-bookends-journal) .session-bookends-gm {
+/* A small row of icons in Foundry's square boxes. The boxes are glass over the picture, in the menu's own colors, so they go with any picture. */
+:is(.session-bookends-menu, .session-bookends-journal) .session-bookends-corner {
   position: absolute;
   top: 1rem;
   right: 1rem;
   display: flex;
-  gap: 0.5rem;
-  font-size: 1.1rem;
+  gap: 8px;
+  height: 32px;
+}
+
+:is(.session-bookends-menu, .session-bookends-journal) .session-bookends-corner button {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  color: color-mix(in srgb, var(--session-bookends-text) 75%, transparent);
+  font-size: 15px;
+  line-height: 1;
+  text-shadow: none;
+  cursor: pointer;
+}
+
+:is(.session-bookends-menu, .session-bookends-journal) :is(.session-bookends-corner > button, .session-bookends-volume) {
+  border: 1px solid color-mix(in srgb, var(--session-bookends-text) 16%, transparent);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--session-bookends-background) 45%, transparent);
+  box-shadow: none;
+  backdrop-filter: blur(6px);
+}
+
+:is(.session-bookends-menu, .session-bookends-journal) .session-bookends-corner button:is(:hover, :focus-visible) {
+  color: color-mix(in srgb, var(--session-bookends-accent) 70%, #fff);
+}
+
+:is(.session-bookends-menu, .session-bookends-journal) .session-bookends-corner > button:is(:hover, :focus-visible) {
+  border-color: color-mix(in srgb, var(--session-bookends-accent) 60%, transparent);
+}
+
+/* The music note and what slides out of it share one box. */
+.session-bookends-menu .session-bookends-volume {
+  display: flex;
+  overflow: hidden;
+}
+
+.session-bookends-menu .session-bookends-volume button {
+  width: 30px;
+  height: 30px;
+  border: none;
+  background: none;
+  box-shadow: none;
+}
+
+.session-bookends-menu .session-bookends-volume div {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  max-width: 0;
+  visibility: hidden;
+  opacity: 0;
+  transition: max-width 0.3s ease-out, opacity 0.3s, visibility 0.3s;
+}
+
+.session-bookends-menu .session-bookends-volume-open div {
+  max-width: 10rem;
+  visibility: visible;
+  opacity: 1;
+}
+
+/* Crossed out while there is nothing to hear. */
+.session-bookends-menu .session-bookends-silent [data-action="toggleVolume"]::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 1px);
+  left: 4px;
+  width: 22px;
+  height: 2px;
+  background: currentcolor;
+  transform: rotate(45deg);
+}
+
+.session-bookends-menu .session-bookends-volume input {
+  flex: none;
+  width: 6rem;
+  height: 30px;
+  margin: 0 4px 0 10px;
+  background: none;
+  appearance: none;
+  cursor: pointer;
+}
+
+.session-bookends-menu .session-bookends-volume button + input {
+  margin-left: 4px;
+}
+
+.session-bookends-menu .session-bookends-volume input::-webkit-slider-runnable-track {
+  height: 3px;
+  border: none;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--session-bookends-text) 30%, transparent);
+  box-shadow: none;
+}
+
+.session-bookends-menu .session-bookends-volume input::-moz-range-track {
+  height: 3px;
+  border: none;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--session-bookends-text) 30%, transparent);
+  box-shadow: none;
+}
+
+.session-bookends-menu .session-bookends-volume input::-webkit-slider-thumb {
+  width: 12px;
+  height: 12px;
+  margin-top: -4.5px;
+  border: none;
+  border-radius: 50%;
+  background: var(--session-bookends-text);
+  box-shadow: none;
+  appearance: none;
+}
+
+.session-bookends-menu .session-bookends-volume input::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: none;
+  border-radius: 50%;
+  background: var(--session-bookends-text);
+  box-shadow: none;
+}
+
+.session-bookends-menu .session-bookends-volume input:focus-visible {
+  outline: 1px dotted var(--session-bookends-accent);
 }
 
 /* The party's page and the journal lie in the picture's place, so what is under them goes once they have faded in. */
@@ -294,7 +452,7 @@ body:has(> .session-bookends-journal) .session-bookends-menu :is(.session-booken
   display: none;
 }
 
-.session-bookends-menu .session-bookends-party.session-bookends-arriving {
+.session-bookends-menu :is(.session-bookends-party, .session-bookends-actions).session-bookends-arriving {
   animation: session-bookends-appear 0.5s ease-out;
 }
 
@@ -446,10 +604,10 @@ body:has(> .session-bookends-journal) .session-bookends-menu :is(.session-booken
   font-style: italic;
 }
 
-/* What the player wrote about someone. The strip opens wider to make room for it. */
+/* What the player wrote about someone, above the name. The strip opens wider to make room for it. */
 .session-bookends-menu .session-bookends-strip em {
   display: none;
-  margin-top: 0.5rem;
+  margin-bottom: 0.6rem;
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 9;
@@ -459,6 +617,11 @@ body:has(> .session-bookends-journal) .session-bookends-menu :is(.session-booken
   text-wrap: pretty;
   text-shadow: 0 1px 2px #000, 0 0 0.6em #000;
   white-space: pre-line;
+}
+
+.session-bookends-menu .session-bookends-strip .session-bookends-stand-in {
+  opacity: 0.75;
+  white-space: nowrap;
 }
 
 .session-bookends-menu .session-bookends-strip.session-bookends-strip:is(:hover, :focus):has(em) {
@@ -474,10 +637,20 @@ body:has(> .session-bookends-journal) .session-bookends-menu :is(.session-booken
   background: linear-gradient(transparent, rgb(0 0 0 / 75%) 4rem);
 }
 
-/* What the user can do here, side by side after the close button. What does not fit goes to the next line. */
+/* Opens the player's journal, where other characters show what they wrote about them. */
+.session-bookends-menu .session-bookends-strip button {
+  max-width: 100%;
+  margin: 0 auto 0.4rem;
+  padding-inline: 0.25rem;
+  font-size: 1.1rem;
+  white-space: nowrap;
+  text-shadow: inherit;
+}
+
+/* Lines for the GM, side by side. What does not fit goes to the next line. */
 .session-bookends-menu .session-bookends-party-bar {
   position: absolute;
-  inset: 0.75rem 10% auto 3.75rem;
+  inset: 0.75rem 10% auto 0.75rem;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -486,22 +659,6 @@ body:has(> .session-bookends-journal) .session-bookends-menu :is(.session-booken
   text-shadow: 0 0 4px #000, 0 0 10px #000;
   /* Only the words can be clicked, so the strips between and below them still can too. */
   pointer-events: none;
-}
-
-.session-bookends-menu .session-bookends-party-bar button {
-  font-size: inherit;
-  text-shadow: inherit;
-  pointer-events: auto;
-}
-
-:is(.session-bookends-menu, .session-bookends-journal) .session-bookends-party-close {
-  position: absolute;
-  top: 0.75rem;
-  left: 0.75rem;
-  width: 2.75rem;
-  padding: 0;
-  font-size: 1.3rem;
-  text-shadow: 0 0 4px #000, 0 0 10px #000;
 }
 
 .session-bookends-menu .session-bookends-party-prompt p {
@@ -652,11 +809,12 @@ body:has(> .session-bookends-countdown) .session-bookends-menu .session-bookends
 @media (prefers-reduced-motion: reduce) {
   .session-bookends-menu,
   .session-bookends-words-arriving .session-bookends-panel,
-  .session-bookends-words-arriving .session-bookends-gm,
-  .session-bookends-menu .session-bookends-party.session-bookends-arriving,
+  .session-bookends-words-arriving .session-bookends-corner,
+  .session-bookends-menu :is(.session-bookends-party, .session-bookends-actions).session-bookends-arriving,
   .session-bookends-menu .session-bookends-strip,
   .session-bookends-menu .session-bookends-strip:is(:hover, :focus) em,
   .session-bookends-menu button,
+  .session-bookends-menu .session-bookends-volume div,
   .session-bookends-countdown {
     animation: none;
     transition: none;
@@ -811,6 +969,25 @@ body:has(> .session-bookends-countdown) .session-bookends-menu .session-bookends
   grid-template-columns: 1fr 1fr repeat(3, 2rem);
   gap: 0.25rem;
   align-items: center;
+}
+
+.session-bookends-editor .session-bookends-entry .hint {
+  grid-column: 1 / -1;
+  margin: 0 0 0.5rem;
+}
+
+.session-bookends-editor .session-bookends-entry .hint:empty {
+  display: none;
+}
+
+.session-bookends-editor .session-bookends-explained {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.session-bookends-editor .session-bookends-explained em {
+  font-weight: bold;
 }
 
 /* A journal, in the picture's place. The menu stays usable beside it. */
@@ -1130,24 +1307,21 @@ body:has(> .session-bookends-countdown) .session-bookends-menu .session-bookends
   white-space: nowrap;
 }
 
-/* On a pale picture, the button needs something dark behind it. */
-.session-bookends-journal .session-bookends-party-close {
-  background: radial-gradient(closest-side, rgb(0 0 0 / 60%), transparent);
-}
-
-/* "Edit journal" takes the place of "Edit", which keeps its room so the music button stays put. */
-.session-bookends-journal .session-bookends-gm {
+/* While a journal is open, its own buttons are in the corner, and the menu's music moves over for them. */
+.session-bookends-journal .session-bookends-corner {
   pointer-events: auto;
 }
 
-.session-bookends-gm [data-action="edit"] {
-  min-width: 8.5rem;
-  justify-content: end;
-  white-space: nowrap;
+body:has(> .session-bookends-journal) .session-bookends-menu .session-bookends-corner > button {
+  display: none;
 }
 
-body:has(> .session-bookends-journal) .session-bookends-menu .session-bookends-gm [data-action="edit"] {
-  visibility: hidden;
+body:has(> .session-bookends-journal) .session-bookends-menu .session-bookends-corner {
+  right: calc(1rem + 40px);
+}
+
+body:has(> .session-bookends-journal [data-action="edit"]) .session-bookends-menu .session-bookends-corner {
+  right: calc(1rem + 80px);
 }
 
 /* On smaller screens the words get more of the picture's room. */

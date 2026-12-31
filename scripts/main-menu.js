@@ -1,14 +1,17 @@
 import { ID } from "./constants.js";
+import { characterActions } from "./character-actions.js";
 import { claim, release } from "./claim.js";
 import { getMenu } from "./menu-data.js";
 import { describeMenu, findTarget } from "./targets.js";
 import { JournalView } from "./journal-view.js";
 import { MenuEditor } from "./menu-editor.js";
-import { ownCharacterTarget } from "./own-character.js";
-import { describeParty, hasPartyPage } from "./party.js";
+import { chooseCharacter, createCharacter } from "./own-character.js";
+import { describeParty, findCharacters } from "./party.js";
+import { ownJournal } from "./personal-journal.js";
 import { redraw } from "./redraw.js";
 import { beginSession, isBeginning } from "./session.js";
 import { applyLook, gameReady, hasCover, interfaceReady, removeCover } from "./startup.js";
+import { onSlide, showVolume } from "./volume.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -50,11 +53,14 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
     actions: {
       openEntry: MainMenu.#onOpenEntry,
       openCharacter: MainMenu.#onOpenCharacter,
+      openOwnJournal: MainMenu.#onOpenOwnJournal,
       claimCharacter: MainMenu.#onClaimCharacter,
+      selectCharacter: MainMenu.#onSelectCharacter,
       releaseCharacter: MainMenu.#onReleaseCharacter,
-      pickOwnCharacter: MainMenu.#onPickOwnCharacter,
+      createCharacter: MainMenu.#onCreateCharacter,
       closeParty: MainMenu.#onCloseParty,
       toggleMusic: MainMenu.#onToggleMusic,
+      toggleVolume: MainMenu.#onToggleVolume,
       begin: MainMenu.#onBegin,
       edit: MainMenu.#onEdit,
       leave: MainMenu.#onLeave
@@ -77,8 +83,11 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
   /** The last click on an entry. While Foundry loads, only that one counts. */
   #lastClick = null;
 
-  /** Whether the party's page covers the picture. */
+  /** Whether "Characters" is open: its sub menu, and the party's page over the picture if anyone is on it. */
   #showsParty = false;
+
+  /** Whether the volume is out beside the music note. */
+  #showsVolume = false;
 
   static get #instance() {
     return (this.#current ??= new MainMenu());
@@ -147,12 +156,17 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
     this.#instance.render();
   }
 
+  /** Follow the music's volume, without redrawing the menu while someone moves the slider. */
+  static followVolume() {
+    showVolume(this.#instance.element);
+  }
+
   /** Show the party's page or go back to the picture. If a journal lies over the page, it only closes the journal. */
   async toggleParty(show) {
     const journalWasOpen = !!JournalView.close();
     this.#showsParty = show ?? (journalWasOpen || !this.#showsParty);
-    await this.render({ parts: ["party"] });
-    if (this.#showsParty) this.element?.querySelector(`.${ID}-party`).classList.add(`${ID}-arriving`);
+    await this.render();
+    if (this.#showsParty) this.element?.querySelectorAll(`.${ID}-party, .${ID}-actions`).forEach((part) => part.classList.add(`${ID}-arriving`));
   }
 
   #enterGame() {
@@ -165,16 +179,21 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
   async _prepareContext() {
     const menu = getMenu();
     const playlist = game.playlists.get(menu.playlist);
-    // The last character may have been deleted while the page was up.
-    this.#showsParty &&= hasPartyPage();
+    const { entries, ...described } = describeMenu(menu);
+    const actions = characterActions();
+    const isOpen = this.#showsParty;
     return {
-      ...describeMenu(menu),
-      party: this.#showsParty ? describeParty() : null,
+      ...described,
+      entries: entries.map((entry) => (entry.isParty && actions.length ? { ...entry, hasActions: true, isOpen, actions } : entry)),
+      // An empty page is only for the GM, who can fill it.
+      party: isOpen && (game.user.isGM || findCharacters().length) ? describeParty() : null,
       isGM: game.user.isGM,
       leaveLabel: MainMenu.#entered ? "SESSION_BOOKENDS.Menu.Return" : "SESSION_BOOKENDS.Menu.Enter",
       // Other music is left alone, so the button only shows when it can't play over any.
-      hasMusic: !!playlist && (playlist.playing || !isMusicPlaying()),
-      musicPlaying: !!playlist?.playing
+      hasMusic: game.user.isGM && !!playlist && (playlist.playing || !isMusicPlaying()),
+      musicPlaying: !!playlist?.playing,
+      hasVolume: isMusicPlaying(),
+      showsVolume: this.#showsVolume
     };
   }
 
@@ -182,6 +201,7 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
     await super._onFirstRender(context, options);
     this.element.tabIndex = -1;
     this.element.setAttribute("role", "dialog");
+    this.element.addEventListener("input", onSlide);
     window.addEventListener("keydown", this.#onKeyDown, { capture: true });
     this.element.focus();
     if (!hasCover()) return;
@@ -216,7 +236,8 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
     else if (isMenuKey(event)) {
       if (!event.repeat) this.#enterGame();
     } else if (["Enter", " "].includes(event.key) && target.matches("[role='button']")) target.click();
-    else if (!JournalView.handleKey(event)) return;
+    // The arrow keys move the volume while its slider has the focus.
+    else if (target.matches("input") || !JournalView.handleKey(event)) return;
     event.preventDefault();
   };
 
@@ -233,6 +254,7 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
     await super._onRender(context, options);
     this.element.setAttribute("aria-label", context.title);
     applyLook(this.element, context);
+    showVolume(this.element);
     this.element.classList.toggle(`${ID}-shows-party`, !!context.party);
     // Redrawing drops the focus, and without it key presses would reach the map.
     if (document.activeElement === document.body) this.element.focus();
@@ -247,6 +269,7 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
     super._onClose(options);
     window.removeEventListener("keydown", this.#onKeyDown, { capture: true });
     this.#showsParty = false;
+    this.#showsVolume = false;
     JournalView.close();
   }
 
@@ -265,7 +288,18 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static async #onOpenCharacter(event, button) {
     await interfaceReady;
-    await game.actors.get(button.dataset.id)?.sheet.render(true);
+    const actor = game.actors.get(button.dataset.id);
+    if (!actor) return;
+    // Others only see the art. A sheet with limited permission shows little more than that.
+    if (actor.testUserPermission(game.user, "OBSERVER")) await actor.sheet.render(true);
+    else await new foundry.applications.apps.ImagePopout({ src: actor.img, window: { title: actor.name } }).render({ force: true });
+  }
+
+  /** The player's personal journal, from the button on their own character. */
+  static async #onOpenOwnJournal() {
+    await interfaceReady;
+    const journal = ownJournal();
+    if (journal) await JournalView.open(journal.id);
   }
 
   static async #onClaimCharacter() {
@@ -273,19 +307,29 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
     await claim();
   }
 
+  static async #onSelectCharacter() {
+    await interfaceReady;
+    await chooseCharacter();
+  }
+
   static async #onReleaseCharacter() {
     await interfaceReady;
     await release();
   }
 
-  /** A player without a character chooses or creates one from the party's page. */
-  static async #onPickOwnCharacter() {
+  static async #onCreateCharacter() {
     await interfaceReady;
-    await ownCharacterTarget().open?.();
+    await createCharacter();
   }
 
   static #onCloseParty() {
     return this.toggleParty(false);
+  }
+
+  /** Slide the volume out from the music note, or back in. */
+  static #onToggleVolume() {
+    this.#showsVolume = !this.#showsVolume;
+    return this.render({ parts: ["menu"] });
   }
 
   static async #onToggleMusic() {

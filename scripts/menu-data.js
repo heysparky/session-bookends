@@ -33,8 +33,6 @@ export class MenuData extends foundry.abstract.DataModel {
       intro: new f.StringField(),
       // How many minutes everyone sees counting down before the session starts. 0 is no countdown.
       countdown: new f.NumberField({ required: true, nullable: false, min: 0, max: 60, initial: 2 }),
-      // The ids of the campaign journals, which open beside the menu.
-      journals: new f.ArrayField(new f.StringField({ required: true, blank: false })),
       // Who is on the Characters page: the party, or the actors with these ids.
       useParty: new f.BooleanField({ initial: true }),
       characters: new f.ArrayField(new f.StringField({ required: true, blank: false })),
@@ -54,13 +52,16 @@ export class MenuData extends foundry.abstract.DataModel {
       entries: new f.ArrayField(new f.SchemaField({
         label: new f.StringField(),
         target: new f.StringField()
-      }), { initial: () => ["character", "actors", "journal", "ownJournal"].map((target) => ({ label: "", target })) })
+      }), { initial: () => ["actors", "journal"].map((target) => ({ label: "", target })) })
     };
   }
 
-  /** Move menus that never changed the first colors on to the current ones. */
+  /** Bring menus saved by an older version up to date. */
   static migrateData(source) {
     if (Object.entries(FIRST_COLORS).every(([key, color]) => source[key] === color)) Object.assign(source, COLORS);
+    // "My character" and "My journal" were entries before the Characters page took over both.
+    const isGone = ({ target }) => ["character", "ownJournal"].includes(target);
+    if (Array.isArray(source.entries)) source.entries = source.entries.filter((entry) => !isGone(entry));
     return super.migrateData(source);
   }
 }

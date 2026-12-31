@@ -1,6 +1,7 @@
 import { ID } from "./constants.js";
 import { getMenu } from "./menu-data.js";
 import { aboutActor, isArchived, isPersonal } from "./personal-journal.js";
+import { isSessionNotes } from "./session-notes.js";
 import { applyLook } from "./startup.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -17,7 +18,6 @@ const CONTENTS = "contents";
 /** A picture with a side shorter than this is an icon or a token, which would look poor at full size. */
 const SMALLEST_PICTURE = 400;
 
-const byName = (a, b) => a.name.localeCompare(b.name, game.i18n.lang, { numeric: true });
 const canRead = (doc) => doc.testUserPermission(game.user, "OBSERVER");
 
 /** The pages of a journal that this user may read, in Foundry's order, with archived opinion pages at the back. */
@@ -30,19 +30,15 @@ function readablePages(journal) {
   });
 }
 
-/** The campaign journals that the GM chose for the menu and that still exist, by name. */
-export const campaignJournals = () => getMenu().journals.map((id) => game.journal.get(id)).filter(Boolean).sort(byName);
+/** Whether another user can read some of a journal, for the GM's editor. The session notes open even while they are empty. */
+export const canOpenAs = (journal, user) => journal.testUserPermission(user, isSessionNotes(journal) ? "OBSERVER" : "OWNER")
+  || journal.pages.contents.some((page) => page.testUserPermission(user, "OBSERVER"));
 
-/** Whether this user can read some of a journal, or can write in it. */
-export const canOpen = (journal) => journal.isOwner || readablePages(journal).length > 0;
-
-/** Whether a journal opens beside the menu instead of in Foundry's own window. */
-export const belongsInView = (journal) => isPersonal(journal) || campaignJournals().includes(journal);
-
-const isInView = (journal) => belongsInView(journal) && canOpen(journal);
+/** Whether this user can read some of a journal, or can write in it. Nobody gets to see one that Foundry hides from them. */
+export const canOpen = (journal) => journal.visible && canOpenAs(journal, game.user);
 
 /**
- * The campaign and personal journals, which are ordinary Foundry journals, shown one page
+ * Foundry's own journals, shown one page
  * at a time over a picture beside the menu.
  */
 export class JournalView extends HandlebarsApplicationMixin(ApplicationV2) {
@@ -51,7 +47,6 @@ export class JournalView extends HandlebarsApplicationMixin(ApplicationV2) {
     classes: [`${ID}-journal`],
     window: { frame: false, positioned: false },
     actions: {
-      openJournal: JournalView.#onOpenJournal,
       openPage: JournalView.#onOpenPage,
       turnPage: JournalView.#onTurnPage,
       openElsewhere: JournalView.#onOpenElsewhere,
@@ -71,7 +66,7 @@ export class JournalView extends HandlebarsApplicationMixin(ApplicationV2) {
     return (this.#current ??= new JournalView());
   }
 
-  /** The open journal's id, or null for the list of journals. */
+  /** The open journal's id. */
   #journalId = null;
 
   /** The open page's id, `CONTENTS`, or null to start where the journal does. */
@@ -90,11 +85,10 @@ export class JournalView extends HandlebarsApplicationMixin(ApplicationV2) {
   /** What was on screen before, so that only what changes fades in. */
   #shown = {};
 
-  /** Open one journal and page, or the list of campaign journals if there are several. */
-  static open(journalId = null, pageId = null) {
+  /** Open a journal, on one of its pages if given. */
+  static open(journalId, pageId = null) {
     const view = this.#instance;
-    const journals = campaignJournals().filter(canOpen);
-    view.#journalId = journalId ?? (journals.length === 1 ? journals[0].id : null);
+    view.#journalId = journalId;
     view.#lastPageId = null;
     return view.#goTo(pageId);
   }
@@ -113,12 +107,21 @@ export class JournalView extends HandlebarsApplicationMixin(ApplicationV2) {
     return this.#instance.rendered ? this.#instance.close() : null;
   }
 
-  /** Redraw the page if it is on screen. */
+  /** Redraw the page if it is on screen, or close the view if the journal was deleted or hidden from this user. */
   static refresh() {
-    if (this.#instance.rendered) this.#instance.render();
+    if (!this.#instance.rendered) return;
+    if (this.#instance.#journal) this.#instance.render();
+    else this.close();
+  }
+
+  /** The open journal, or null once this user can't open it anymore. */
+  get #journal() {
+    const journal = game.journal.get(this.#journalId);
+    return journal && canOpen(journal) ? journal : null;
   }
 
   async #goTo(pageId) {
+    if (!this.#journal) return JournalView.close();
     this.#isWanted = true;
     this.#pageId = pageId;
     await this.render({ force: true });
@@ -128,21 +131,12 @@ export class JournalView extends HandlebarsApplicationMixin(ApplicationV2) {
   async _prepareContext() {
     const menu = getMenu();
     const base = { fade: menu.fade, picture: menu.image ? { src: menu.image, kind: "menu" } : null };
-    const found = game.journal.get(this.#journalId);
-    const journal = found && isInView(found) ? found : null;
-    this.#names = [];
-    this.#order = [];
-    if (!journal) {
-      this.#journalId = this.#pageId = null;
-      return { ...base, isList: true, journals: campaignJournals().filter(canOpen).map(({ id, name }) => ({ id, name })) };
-    }
-
+    const journal = game.journal.get(this.#journalId);
     const pages = readablePages(journal);
     const hasContents = pages.length > MAX_NAMES;
-    // Long campaign journals are kept session by session, so they start at the contents, with the newest marked.
-    const isLong = hasContents && !isPersonal(journal);
-    const start = isLong ? pages.at(-1) : pages[0];
-    if (isLong) this.#pageId ??= CONTENTS;
+    const start = pages[0];
+    // Long journals start at the contents, except the player's own.
+    if (hasContents && !isPersonal(journal)) this.#pageId ??= CONTENTS;
     const isContents = hasContents && this.#pageId === CONTENTS;
     const page = isContents ? null : pages.find(({ id }) => id === this.#pageId) ?? start;
     this.#pageId = isContents ? CONTENTS : page?.id ?? null;
@@ -154,7 +148,8 @@ export class JournalView extends HandlebarsApplicationMixin(ApplicationV2) {
     const context = {
       ...base,
       journal: { name: journal.name, canEdit: journal.isOwner },
-      contents: isContents ? pages.map(({ id, name }) => ({ id, name, isLast: id === last.id })) : null
+      blank: isSessionNotes(journal) ? "SESSION_BOOKENDS.SessionNotes.Blank" : "SESSION_BOOKENDS.Journal.Blank",
+      contents: isContents ? pages.map(({ id, name }) => ({ id, name, isLast: id === this.#lastPageId })) : null
     };
     if (hasContents) {
       const from = Math.clamp(pages.indexOf(last) - 2, 0, pages.length - NAMES_BESIDE_CONTENTS);
@@ -186,7 +181,7 @@ export class JournalView extends HandlebarsApplicationMixin(ApplicationV2) {
 
   async _onRender(context, options) {
     await super._onRender(context, options);
-    this.element.setAttribute("aria-label", context.journal?.name ?? game.i18n.localize("SESSION_BOOKENDS.Target.Journal"));
+    this.element.setAttribute("aria-label", context.journal.name);
     applyLook(this.element, getMenu());
     for (const img of this.#text.querySelectorAll("img")) {
       if (img.closest("a, button")) continue;
@@ -237,14 +232,14 @@ export class JournalView extends HandlebarsApplicationMixin(ApplicationV2) {
     return true;
   }
 
-  /** Links to other journals shown here stay here, and a picture opens at full size. */
+  /** Links to other journals stay here, and a picture opens at full size. */
   #onClick(event) {
     const link = event.target.closest("a.content-link[data-uuid]");
     if (link) {
       const doc = fromUuidSync(link.dataset.uuid);
       const page = doc?.documentName === "JournalEntryPage" ? doc : null;
       const journal = page?.parent ?? doc;
-      if (journal?.documentName !== "JournalEntry" || !isInView(journal) || (page && !canRead(page))) return;
+      if (journal?.documentName !== "JournalEntry" || !canOpen(journal) || (page && !canRead(page))) return;
       event.preventDefault();
       event.stopPropagation();
       JournalView.open(journal.id, page?.id);
@@ -256,10 +251,6 @@ export class JournalView extends HandlebarsApplicationMixin(ApplicationV2) {
   #showPicture(src, alt) {
     const title = alt || game.journal.get(this.#journalId)?.name;
     new foundry.applications.apps.ImagePopout({ src, window: { title } }).render({ force: true });
-  }
-
-  static #onOpenJournal(event, button) {
-    return JournalView.open(button.dataset.id);
   }
 
   static #onOpenPage(event, button) {

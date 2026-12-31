@@ -29,10 +29,10 @@ export function ownJournal() {
     && personal(journal).actor === character.id && writersOf(journal).includes(game.user.id)) ?? null;
 }
 
-/** What this player has written about others in their own journal, as plain text under each character's id. */
+/** What this player has written about others in their own journal, as plain text under each character's id. A page with nothing on it is null. */
 export function ownOpinions() {
-  const pages = ownJournal()?.pages.filter((page) => opinion(page) && !isBlank(page)) ?? [];
-  return new Map(pages.map((page) => [opinion(page).about, plainText(page.text?.content ?? "")]));
+  const pages = ownJournal()?.pages.filter(opinion) ?? [];
+  return new Map(pages.map((page) => [opinion(page).about, isBlank(page) ? null : plainText(page.text?.content ?? "")]));
 }
 
 function plainText(html) {

@@ -1,11 +1,11 @@
 import { ID, FADES, WASHES } from "./constants.js";
+import { groupByFolder } from "./folders.js";
 import { FRAMING, getMenu } from "./menu-data.js";
 import { choosableCharacters } from "./party.js";
 import { findPartyActor, findRoster } from "./roster.js";
-import { isPersonal } from "./personal-journal.js";
 import { PortraitEditor } from "./portrait-editor.js";
 import { applyLook } from "./startup.js";
-import { describeMenu, targetGroups } from "./targets.js";
+import { describeMenu, describeMissing, targetGroups } from "./targets.js";
 
 const STARTER = "starter";
 
@@ -48,7 +48,6 @@ export class MenuEditor extends HandlebarsApplicationMixin(ApplicationV2) {
         { id: "colors", icon: "fa-solid fa-palette" },
         { id: "entries", icon: "fa-solid fa-list" },
         { id: "characters", icon: "fa-solid fa-users" },
-        { id: "journals", icon: "fa-solid fa-book" },
         { id: "music", icon: "fa-solid fa-music" }
       ]
     }
@@ -107,10 +106,12 @@ export class MenuEditor extends HandlebarsApplicationMixin(ApplicationV2) {
         name,
         options: sounds.map((sound) => ({ value: sound.uuid, name: sound.name, selected: sound.uuid === draft.intro }))
       })),
+      explained: ["Actors", "SessionNotes", "Journals", "Characters", "Scenes"].map((key) => ({
+        name: `SESSION_BOOKENDS.Target.${key}`,
+        does: `SESSION_BOOKENDS.Does.${key}`
+      })),
       partySource: this.#partySource(),
       characterGroups: this.#characterGroups(),
-      // The personal journals always open beside the menu, so they are not listed.
-      journalGroups: groupByFolder(game.journal, game.journal.filter((journal) => !isPersonal(journal)), draft.journals),
       offerStarter: !game.playlists.some((playlist) => playlist.flags[ID]?.starter),
       starterSelected: draft.playlist === STARTER,
       starter: STARTER,
@@ -136,7 +137,7 @@ export class MenuEditor extends HandlebarsApplicationMixin(ApplicationV2) {
   #characterGroups() {
     const { useParty, characters } = this.#draft;
     const chosen = useParty && !characters.length ? partyIds() : characters;
-    return groupByFolder(game.actors, choosableCharacters(), chosen);
+    return tickList(game.actors, choosableCharacters(), chosen);
   }
 
   async _onFirstRender(context, options) {
@@ -146,6 +147,7 @@ export class MenuEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       this.changeTab(event.target.closest(".tab").dataset.tab, "main");
     }, { capture: true });
     for (const type of ["input", "change"]) this.element.addEventListener(type, () => this.#drawPreview());
+    this.element.addEventListener("change", () => this.#showMissing());
     // The rest of the form decides who is on the Characters page, and in which colors.
     this.element.addEventListener("change", (event) => {
       if (!event.target.closest(".session-bookends-portraits")) this.#portraits.draw();
@@ -176,9 +178,17 @@ export class MenuEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       this.element.querySelector(`[name="${name}"]`).addEventListener("change", () => this.#showWash());
     }
     this.#showWash();
+    this.#showMissing();
     this.#activateFraming();
     this.#portraits.activate(this.element);
     await Promise.all([this.#drawPreview(), this.#portraits.draw()]);
+  }
+
+  /** Name the players under each entry who can't see what is chosen there now. */
+  #showMissing() {
+    for (const row of this.element.querySelectorAll(`.${ID}-entry`)) {
+      row.querySelector(".hint").textContent = describeMissing(row.querySelector("select").value);
+    }
   }
 
   changeTab(...args) {
@@ -333,21 +343,18 @@ async function createStarterPlaylist() {
   return creatingStarter;
 }
 
-/** Documents to tick, under their folders' names. Those in no folder come first. */
-function groupByFolder(collection, documents, chosen) {
-  const byName = (a, b) => a.name.localeCompare(b.name, game.i18n.lang, { numeric: true });
-  const groups = new Map([null, ...collection.folders.contents.sort(byName)].map((folder) => [folder, []]));
-  for (const { id, name, folder } of documents.sort(byName)) {
-    (groups.get(folder) ?? groups.get(null)).push({ id, name, chosen: chosen.includes(id) });
-  }
-  return [...groups].filter(([, options]) => options.length).map(([folder, options]) => ({ name: folder?.name, options }));
+/** Documents to tick, under their folders' names. */
+function tickList(collection, documents, chosen) {
+  return groupByFolder(collection, documents).map(({ name, documents }) => ({
+    name,
+    options: documents.map(({ id, name }) => ({ id, name, chosen: chosen.includes(id) }))
+  }));
 }
 
 /** Turn the form's flat "entries.0.label" names into a list of entries. */
 function readFields(formData) {
   const data = foundry.utils.expandObject(formData.object);
   data.entries = Object.values(data.entries ?? {}).map(({ label, target }) => ({ label, target: target ?? "" }));
-  data.journals = Object.keys(data.journals ?? {}).filter((id) => data.journals[id]);
   data.characters = Object.keys(data.characters ?? {}).filter((id) => data.characters[id]);
   // The ticks are hidden while the party is used. If they only repeat the party, nobody was picked by hand,
   // and storing them would keep that party after it changes.

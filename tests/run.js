@@ -6,8 +6,14 @@
 import { flag, give, settle, startWorld } from "./foundry.js";
 
 // Loaded after the stand-ins, because these files use Foundry as they load.
-const { answerClaims } = await import("../scripts/claim.js");
+const { answerClaims, claimableCharacters, release } = await import("../scripts/claim.js");
+const { selectableCharacters } = await import("../scripts/own-character.js");
+const { reportUnowned } = await import("../scripts/unowned.js");
+const { addNewCharacters, markNewCharacter } = await import("../scripts/new-characters.js");
+const { findRoster } = await import("../scripts/roster.js");
 const { syncPersonalJournals } = await import("../scripts/personal-journal.js");
+const { ensureSessionNotes, findSessionNotes } = await import("../scripts/session-notes.js");
+const { MenuData } = await import("../scripts/menu-data.js");
 
 const sync = () => (syncPersonalJournals(), settle());
 const answer = () => (answerClaims(), settle());
@@ -31,6 +37,26 @@ async function deleteCharacter(change = () => {}) {
 const firstPage = (journal) => journal.pages.contents[0];
 
 const tests = {
+  "the session notes are made once, for everyone to read": async () => {
+    ensureSessionNotes();
+    ensureSessionNotes();
+    await settle();
+    ensureSessionNotes();
+    await settle();
+    check(journals().length === 1 && findSessionNotes()?.pages.size === 1, "there should be one journal with one page");
+    const canDo = (level) => findSessionNotes().testUserPermission(game.users.get("ann"), level);
+    check(canDo("OBSERVER") && !canDo("OWNER"), "Ann should be able to read it, not write in it");
+  },
+  "the session notes are not made without an entry for them": async () => {
+    game.settings.get = () => ({ toObject: () => ({ entries: [{ label: "", target: "actors" }] }) });
+    ensureSessionNotes();
+    await settle();
+    check(!journals().length, "there should be no journal");
+  },
+  "a saved menu loses only its My character and My journal entries": async () => {
+    const { entries } = MenuData.migrateData({ entries: ["character", "journal", "ownJournal", "actors"].map((target) => ({ label: "x", target })) });
+    check(entries.map(({ target }) => target).join() === "journal,actors", "the other entries should stay");
+  },
   "a player's character gets one journal, with a page about the other character": async () => {
     await give("mira", "ann");
     await sync();
@@ -106,25 +132,95 @@ const tests = {
     await answer();
     check(!owns("bob", "mira") && owns("ann", "mira"), "it should stay Ann's");
   },
+  "a character assigned to a player who doesn't own it can't be claimed": async () => {
+    await game.users.get("ann").update({ character: "mira" });
+    await ask("bob", "claim", "mira");
+    await answer();
+    check(!owns("bob", "mira") && !owns("ann", "mira"), "it should stay assigned to Ann, and nobody should own it");
+  },
   "a character that is not on the page can't be claimed": async () => {
     game.settings.get = () => ({ toObject: () => ({ useParty: false, characters: ["tor"] }) });
     await ask("bob", "claim", "mira");
     await answer();
     check(!owns("bob", "mira"), "Bob should not get it");
   },
-  "a released character is free for someone else": async () => {
+  "a player claims only while they own nothing, and otherwise selects": async () => {
+    game.user = game.users.get("ann");
+    const ids = (list) => list().map(({ id }) => id).join();
+    check(ids(claimableCharacters) === "mira,tor" && !ids(selectableCharacters), "with nothing, both can be claimed");
+    await game.actors.get("mira").update({ "ownership.ann": 3 });
+    check(!ids(claimableCharacters) && ids(selectableCharacters) === "mira", "owning Mira, only Mira can be selected");
     await give("mira", "ann");
-    await game.users.get("ann").update({ character: null });
-    await ask("ann", "release", ["mira"]);
+    await game.actors.get("tor").update({ "ownership.ann": 3 });
+    check(!ids(claimableCharacters) && ids(selectableCharacters) === "tor", "with Mira assigned, Tor can be selected");
+    await game.users.get("bob").update({ character: "tor" });
+    check(!ids(selectableCharacters), "Tor is Bob's now");
+  },
+  "the GM is told once about a character its player doesn't own, until it is fixed": async () => {
+    const up = new Map();
+    globalThis.ui = { notifications: {
+      warn: (text) => (up.set(up.size + 1, text), up.size),
+      has: (id) => up.has(id),
+      remove: (id) => up.delete(id)
+    } };
+    await game.users.get("ann").update({ character: "mira" });
+    reportUnowned();
+    reportUnowned();
+    check(up.size === 1 && up.get(1).includes("Ann mira"), "there should be one notice that names both");
+    check(!owns("ann", "mira"), "nothing should be changed");
+    await give("mira", "ann");
+    reportUnowned();
+    check(!up.size, "the notice should be gone");
+  },
+  "a character a player creates is put on the page once, in the party or the list": async () => {
+    const saved = { useParty: true, characters: ["mira"], entries: [] };
+    let isOn = true;
+    game.settings.get = (scope, key) => (key === "addNewCharacters" ? isOn : { toObject: () => structuredClone(saved) });
+    game.settings.set = async (scope, key, value) => Object.assign(saved, value);
+    const create = async (id, user, ownership) => {
+      const actor = new game.actors.contents[0].constructor({ id, name: id, type: "character", ownership: { default: 0, ...ownership } });
+      actor.updateSource = (changes) => actor.update(changes);
+      game.user = game.users.get(user);
+      markNewCharacter(actor);
+      game.user = game.users.get("gm");
+      game.actors.set(id, actor);
+      addNewCharacters();
+      addNewCharacters();
+      await settle();
+    };
+    const page = () => findRoster().members.map(({ id }) => id).join();
+    await create("one", "ann", { ann: 3 });
+    check(page() === "one", "without a party, the page itself should have it");
+    const party = { id: "party", name: "Party", type: "group", getFlag() {}, system: { members: [{ actor: "tor" }], addMember: async ({ id }) => party.system.members.push({ actor: id }) } };
+    game.actors.set("party", party);
+    await create("two", "gm", { ann: 3 });
+    check(page() === "tor,two", "the party should have it, once");
+    saved.useParty = false;
+    await create("three", "ann", { ann: 3 });
+    check(page() === "mira,three", "the list should have it, once");
+    await create("npc", "gm");
+    await give("mira", "ann");
+    await create("concept", "ann", { ann: 3 });
+    await create("wizard", "gm", { ann: 3 });
+    check(page() === "mira,three", "a player who has a character should not get another on the page");
+    await game.actors.get("mira").update({ "ownership.ann": 0 });
+    await create("four", "gm", { ann: 3 });
+    check(page() === "mira,three,four", "a character that is only assigned should not count");
+    isOn = false;
+    await create("off", "ann", { ann: 3 });
+    check(page() === "mira,three,four", "the GM's own, and any with the setting off, should stay away");
+    check(game.users.get("ann").character.id === "mira", "nobody's assigned character should change");
+  },
+  "a character a player released stays theirs, and nobody else can claim it": async () => {
+    await give("mira", "ann");
+    game.user = game.users.get("ann");
+    game.answer = "release";
+    await release();
+    game.user = game.users.get("gm");
     await ask("bob", "claim", "mira");
     await answer();
-    check(!owns("ann", "mira") && owns("bob", "mira"), "it should be Bob's");
-  },
-  "a release doesn't take away a character the player has again": async () => {
-    await give("mira", "ann");
-    await ask("ann", "release", ["mira"]);
-    await answer();
-    check(owns("ann", "mira"), "it should still be Ann's");
+    check(!game.users.get("ann").character && owns("ann", "mira"), "Ann should still own it, unassigned");
+    check(!owns("bob", "mira"), "Bob should not get it");
   }
 };
 

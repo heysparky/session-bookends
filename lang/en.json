@@ -8,7 +8,9 @@
       "Return": "Return to game",
       "Edit": "Edit",
       "PlayMusic": "Play music",
-      "StopMusic": "Stop music"
+      "StopMusic": "Stop music",
+      "Music": "Music",
+      "Volume": "Your music volume"
     },
     "Session": {
       "BeginsIn": "The session begins in",
@@ -24,6 +26,10 @@
       "OpenOnLogin": {
         "Name": "Open the menu at login",
         "Hint": "Everyone sees the menu when they log in or refresh. If this is off, open it with the Main menu button above the list of players, or with Shift+M."
+      },
+      "AddNewCharacters": {
+        "Name": "Add new characters to the Characters page",
+        "Hint": "A character that a player creates joins the party, or the characters you chose if the page doesn't use the party. If the player already has a character, you add the new one yourself."
       }
     },
     "Fade": {
@@ -37,19 +43,25 @@
     },
     "Target": {
       "BuiltIn": "Foundry",
-      "OwnCharacter": "My character",
       "Actors": "Characters",
-      "Journal": "Journal",
-      "OwnJournal": "My journal",
+      "SessionNotes": "Session Notes",
       "Journals": "One journal",
       "Characters": "One character",
       "Scenes": "One scene"
     },
+    "Does": {
+      "Actors": "shows the party and opens their sheets. Players also claim, select, create or release a character there.",
+      "SessionNotes": "opens the journal that everyone shares.",
+      "Journals": "opens that journal.",
+      "Characters": "opens that character's sheet.",
+      "Scenes": "goes to that scene."
+    },
+    "Unowned": "{player} is assigned {character} but doesn't own that character.",
     "OwnCharacter": {
       "Choose": "Choose your character",
+      "Question": "Which of your characters do you want to play? The others stay yours.",
       "Play": "Play this character",
       "Create": "Create a character",
-      "CreateNew": "Create a new one",
       "NewName": "{player}'s character",
       "AskGM": "Ask your GM for a character",
       "Waiting": "Your character is waiting for your GM"
@@ -62,15 +74,25 @@
       "OpenPage": "Open this page",
       "Previous": "Previous page (left arrow key)",
       "Next": "Next page (right arrow key)",
-      "Blank": "There is nothing written here yet.",
-      "NoJournals": "There is nothing to read yet."
+      "Blank": "There is nothing written here yet."
+    },
+    "SessionNotes": {
+      "Name": "Session Notes",
+      "Page": "Session {number}",
+      "Summary": "Summary",
+      "People": "People we met",
+      "NextTime": "Things to do next time",
+      "Blank": "Your story starts here."
     },
     "Party": {
       "Empty": "Nobody is here yet. Click Edit to choose the characters.",
+      "NoOpinion": "No opinion yet",
+      "OwnJournal": "My journal",
       "Close": "Back to the picture"
     },
     "Claim": {
       "Any": "Claim a character",
+      "SelectAny": "Select a character",
       "Claim": "Claim this character",
       "Question": "Which character do you want to play? You can release them again later.",
       "Waiting": "Waiting for your GM",
@@ -80,7 +102,7 @@
       "Gone": "The character you claimed is gone.",
       "Release": "Release your character",
       "ReleaseTitle": "Release your character?",
-      "ReleaseQuestion": "{name} will be free for another player to claim. Your journal is kept, and only your GM can read it. You get it back if you claim {name} again.",
+      "ReleaseQuestion": "You can select {name} again later, because you still own the character. Until then, your journal is kept and only your GM can read it.",
       "Keep": "Keep playing"
     },
     "Personal": {
@@ -105,7 +127,6 @@
         "colors": "Colors",
         "entries": "Entries",
         "characters": "Characters",
-        "journals": "Journals",
         "music": "Music and Start"
       },
       "MenuTitle": "Title",
@@ -148,9 +169,8 @@
       "PortraitPreview": "Preview of the Characters page. Drag a character's picture or use the arrow keys to move it.",
       "PortraitFramingHint": "Click a character above and drag their picture to move it. Use the slider or the mouse wheel to zoom. Flip mirrors it. Start over puts it back the way it was.",
       "NoCharacters": "This world has no characters yet.",
-      "JournalsHint": "Tick the journals that open beside the menu, over a picture. All others open the normal Foundry way. Personal journals always open beside the menu, so they are not listed. While none are ticked, the Journal entry opens Foundry's own list.",
-      "NoJournals": "This world has no journals yet.",
       "EntriesHint": "Leave a name empty to use the name of what it opens. Players only see an entry if they have permission to see what it opens.",
+      "Missing": "{names} can't see this, because they have no permission for it in Foundry.",
       "EntryName": "Name on the menu",
       "EntryOpens": "What it opens",
       "ChooseTarget": "Choose what it opens",

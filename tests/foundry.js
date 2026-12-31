@@ -40,6 +40,7 @@ class Doc {
     if (recursive) merge(this, changes);
     else Object.assign(this, structuredClone(changes));
   }
+  get isOwner() { return this.testUserPermission(game.user, "OWNER"); }
   testUserPermission(user, level) {
     return user.isGM || (this.ownership[user.id] ?? this.ownership.default) >= LEVELS[level];
   }
@@ -71,7 +72,7 @@ globalThis.Hooks = { once() {}, on() {} };
 globalThis.Actor = { TYPES: ["base", "character", "npc", "group"] };
 globalThis.document = { createElement: () => ({ append() {} }) };
 globalThis.foundry = {
-  abstract: { DataModel: class {} },
+  abstract: { DataModel: class { static migrateData(source) { return source; } } },
   utils: { randomID: () => `id${++lastId}` },
   applications: { api: { DialogV2: { wait: async () => {
     game.questions++;
@@ -100,7 +101,7 @@ export function startWorld() {
     system: { id: "dnd5e" },
     settings: {
       settings: new Map(),
-      get: () => ({ toObject: () => ({ useParty: false, characters: ["mira", "tor"] }) })
+      get: () => ({ toObject: () => ({ useParty: false, characters: ["mira", "tor"], entries: [{ label: "", target: "journal" }] }) })
     },
     i18n: {
       localize: (key) => key,

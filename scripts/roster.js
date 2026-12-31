@@ -1,3 +1,4 @@
+import { ID } from "./constants.js";
 import { getMenu } from "./menu-data.js";
 
 /**
@@ -5,8 +6,8 @@ import { getMenu } from "./menu-data.js";
  */
 
 /**
- * The character a user has as theirs, or null. Foundry leaves a character assigned to a
- * player when the GM takes away their ownership of it, but it is not theirs any more.
+ * The character a user has both assigned and as an owner, or null. Only personal journals ask for
+ * both, because they are private. Everything else goes by what is assigned, `user.character`.
  */
 export function characterOf(user) {
   const { character } = user;
@@ -14,7 +15,7 @@ export function characterOf(user) {
 }
 
 /** The D&D system's primary party, or the world's only group. Null if there is no telling which group is the party. */
-function findParty() {
+export function findParty() {
   const hasSetting = game.settings.settings.has(`${game.system.id}.primaryParty`);
   const chosen = hasSetting ? game.settings.get(game.system.id, "primaryParty")?.actor : null;
   const party = typeof chosen === "string" ? game.actors.get(chosen) : chosen;
@@ -36,7 +37,7 @@ export function findPartyActor() {
 
 /**
  * The characters the GM ticked, or the party actor's members. Without either, it is the
- * character each player has as theirs, not ones they only own, and `isChosen` is false,
+ * character assigned to each player and new ones that were put on the page, not ones they only own, and `isChosen` is false,
  * because being unassigned for a while is not the same as leaving the party.
  * The editor passes the menu it is working on, which is not saved yet.
  */
@@ -46,6 +47,6 @@ export function findRoster({ useParty, characters } = getMenu()) {
   }
   const party = findPartyActor();
   if (party) return { members: party.members, isChosen: true };
-  const isAssigned = (actor) => game.users.some((user) => !user.isGM && characterOf(user)?.id === actor.id);
-  return { members: game.actors.filter(isAssigned), isChosen: false };
+  const isAssigned = (actor) => game.users.some((user) => !user.isGM && user.character?.id === actor.id);
+  return { members: game.actors.filter((actor) => isAssigned(actor) || actor.getFlag(ID, "arrival") === "listed"), isChosen: false };
 }
