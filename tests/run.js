@@ -1,0 +1,149 @@
+/**
+ * Tests for the parts that could lose what a player wrote or give away their character.
+ * Run with: node tests/run.js
+ */
+
+import { flag, give, settle, startWorld } from "./foundry.js";
+
+// Loaded after the stand-ins, because these files use Foundry as they load.
+const { answerClaims } = await import("../scripts/claim.js");
+const { syncPersonalJournals } = await import("../scripts/personal-journal.js");
+
+const sync = () => (syncPersonalJournals(), settle());
+const answer = () => (answerClaims(), settle());
+const ask = (userId, key, value) => game.users.get(userId).setFlag("session-bookends", key, value);
+const owns = (userId, actorId) => game.actors.get(actorId).testUserPermission(game.users.get(userId), "OWNER");
+const journals = () => game.journal.contents;
+
+function check(isTrue, what) {
+  if (!isTrue) throw new Error(what);
+}
+
+/** Give Ann a character, change their journal, delete the character and see what happens to the journal. */
+async function deleteCharacter(change = () => {}) {
+  await give("mira", "ann");
+  await sync();
+  await change(journals()[0]);
+  game.actors.delete("mira");
+  await sync();
+}
+
+const firstPage = (journal) => journal.pages.contents[0];
+
+const tests = {
+  "a player's character gets one journal, with a page about the other character": async () => {
+    await give("mira", "ann");
+    await sync();
+    await sync();
+    check(journals().length === 1, "there should be one journal");
+    check(journals()[0].pages.size === 2, "it should have notes and one opinion page");
+    check(journals()[0].testUserPermission(game.users.get("ann"), "OWNER"), "Ann should own it");
+    check(!journals()[0].testUserPermission(game.users.get("bob"), "LIMITED"), "Bob should not see it");
+  },
+  "an untouched journal goes with its character, without a question": async () => {
+    await deleteCharacter();
+    check(!journals().length && !game.questions, "it should be deleted without asking");
+  },
+  "a journal with writing in it is asked about": async () => {
+    await deleteCharacter((journal) => firstPage(journal).update({ text: { content: "<p>Hi</p>" } }));
+    check(journals().length === 1 && game.questions === 1, "it should be kept until the GM answers");
+  },
+  "a journal with only a page title in it is asked about": async () => {
+    await deleteCharacter((journal) => journal.createEmbeddedDocuments("JournalEntryPage", [{ name: "Ask the baron about the key" }]));
+    check(journals().length === 1 && game.questions === 1, "it should be kept until the GM answers");
+  },
+  "a journal whose opinion page was renamed is asked about": async () => {
+    await deleteCharacter((journal) => journal.pages.contents[1].update({ name: "Tor the liar" }));
+    check(journals().length === 1 && game.questions === 1, "it should be kept until the GM answers");
+  },
+  "a journal goes when the GM says so": async () => {
+    game.answer = "delete";
+    await deleteCharacter((journal) => firstPage(journal).update({ text: { content: "<p>Hi</p>" } }));
+    check(!journals().length, "it should be deleted");
+  },
+  "an untouched journal stays while its player is online": async () => {
+    game.users.get("ann").active = true;
+    await deleteCharacter();
+    check(journals().length === 1, "someone may be typing in it");
+  },
+  "a new player does not get the page titles of the one before": async () => {
+    await give("mira", "ann");
+    await sync();
+    await firstPage(journals()[0]).update({ name: "My secret plan" });
+    await game.users.get("ann").update({ character: null });
+    await give("mira", "bob");
+    await sync();
+    const bobs = journals().filter((journal) => journal.testUserPermission(game.users.get("bob"), "OWNER"));
+    check(journals().length === 2 && bobs.length === 1, "Bob should get a journal of their own");
+    check(firstPage(bobs[0]).name !== "My secret plan", "Bob should not see Ann's title");
+    check(!journals()[0].testUserPermission(game.users.get("ann"), "OWNER"), "Ann's is for the GM only now");
+  },
+  "a new player gets an untouched journal left behind": async () => {
+    await give("mira", "ann");
+    await sync();
+    await game.users.get("ann").update({ character: null });
+    await give("mira", "bob");
+    await sync();
+    check(journals().length === 1, "there should be no second journal");
+    check(journals()[0].testUserPermission(game.users.get("bob"), "OWNER"), "Bob should own it");
+  },
+  "a player gets the free character they claim": async () => {
+    await ask("ann", "claim", "mira");
+    await answer();
+    check(game.users.get("ann").character?.id === "mira" && owns("ann", "mira"), "it should be Ann's");
+    check(flag("ann", "claim") === null, "the claim should be cleared");
+  },
+  "only one of two players gets the same character": async () => {
+    await ask("ann", "claim", "mira");
+    await ask("bob", "claim", "mira");
+    await answer();
+    check(owns("ann", "mira") && !owns("bob", "mira"), "only Ann should own it");
+    check(!game.users.get("bob").character && flag("bob", "refused") === "mira", "Bob should be told");
+  },
+  "a character that another player owns can't be claimed": async () => {
+    await game.actors.get("mira").update({ "ownership.ann": 3 });
+    await ask("bob", "claim", "mira");
+    await answer();
+    check(!owns("bob", "mira") && owns("ann", "mira"), "it should stay Ann's");
+  },
+  "a character that is not on the page can't be claimed": async () => {
+    game.settings.get = () => ({ toObject: () => ({ useParty: false, characters: ["tor"] }) });
+    await ask("bob", "claim", "mira");
+    await answer();
+    check(!owns("bob", "mira"), "Bob should not get it");
+  },
+  "a released character is free for someone else": async () => {
+    await give("mira", "ann");
+    await game.users.get("ann").update({ character: null });
+    await ask("ann", "release", ["mira"]);
+    await ask("bob", "claim", "mira");
+    await answer();
+    check(!owns("ann", "mira") && owns("bob", "mira"), "it should be Bob's");
+  },
+  "a release doesn't take away a character the player has again": async () => {
+    await give("mira", "ann");
+    await ask("ann", "release", ["mira"]);
+    await answer();
+    check(owns("ann", "mira"), "it should still be Ann's");
+  }
+};
+
+// The module catches its own errors and only logs them, so those count too.
+let logged = [];
+console.error = (...parts) => logged.push(parts.join(" "));
+
+let failed = 0;
+for (const [name, test] of Object.entries(tests)) {
+  startWorld();
+  logged = [];
+  try {
+    await test();
+    check(!logged.length, logged.join("; "));
+    console.log(`ok    ${name}`);
+  } catch (error) {
+    failed++;
+    console.log(`FAIL  ${name}: ${error.message}`);
+  }
+}
+console.log(failed ? `${failed} of ${Object.keys(tests).length} tests failed.` : `All ${Object.keys(tests).length} tests passed.`);
+process.exitCode = failed ? 1 : 0;
