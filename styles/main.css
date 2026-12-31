@@ -303,7 +303,7 @@
 .session-bookends-menu .session-bookends-volume {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 8px;
 }
 
 /* Closes the party's page or the journal, in the corner where Foundry's windows have it. */
@@ -318,8 +318,9 @@
   cursor: pointer;
 }
 
-/* Foundry's sound button, in the box and at the size that its scene tools have. Its own is too small for the menu. */
+/* The music note in its box, the way Foundry's scene tools have it. */
 .session-bookends-menu .session-bookends-volume button {
+  position: relative;
   flex: none;
   display: flex;
   align-items: center;
@@ -344,11 +345,77 @@
   color: #fff;
 }
 
-/* The slider looks the way Foundry's do. */
+/* Crossed out while the sound is off. */
+.session-bookends-menu .session-bookends-volume button[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 1px);
+  left: 4px;
+  width: 22px;
+  height: 2px;
+  background: currentcolor;
+  box-shadow: 0 0 0 1.5px #0b0a13;
+  transform: rotate(45deg);
+}
+
+/* The slider has the same box and the same grays. */
+.session-bookends-menu .session-bookends-volume div {
+  display: flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 0.6rem;
+  border: 1px solid var(--control-border-color, #302831);
+  border-radius: 4px;
+  background: var(--control-bg-color, rgb(11 10 19 / 75%));
+}
+
 .session-bookends-menu .session-bookends-volume input {
   width: 7rem;
+  height: 100%;
   margin: 0;
-  accent-color: var(--session-bookends-accent);
+  background: none;
+  appearance: none;
+  cursor: pointer;
+}
+
+.session-bookends-menu .session-bookends-volume input::-webkit-slider-runnable-track {
+  height: 4px;
+  border: none;
+  border-radius: 2px;
+  background: rgb(181 179 167 / 35%);
+  box-shadow: none;
+}
+
+.session-bookends-menu .session-bookends-volume input::-moz-range-track {
+  height: 4px;
+  border: none;
+  border-radius: 2px;
+  background: rgb(181 179 167 / 35%);
+  box-shadow: none;
+}
+
+.session-bookends-menu .session-bookends-volume input::-webkit-slider-thumb {
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border: none;
+  border-radius: 50%;
+  background: var(--control-icon-color, #b5b3a7);
+  box-shadow: none;
+  appearance: none;
+}
+
+.session-bookends-menu .session-bookends-volume input::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: none;
+  border-radius: 50%;
+  background: var(--control-icon-color, #b5b3a7);
+  box-shadow: none;
+}
+
+.session-bookends-menu .session-bookends-volume input:focus-visible {
+  outline: 1px dotted var(--session-bookends-accent);
 }
 
 /* The party's page and the journal lie in the picture's place, so what is under them goes once they have faded in. */

@@ -32,8 +32,8 @@
   <div class="session-bookends-gm">
     {{#if hasVolume}}
     <div class="session-bookends-volume">
-      <button type="button" class="ui-control icon fa-solid fa-volume-high" data-action="toggleMute" aria-label="{{localize "SESSION_BOOKENDS.Menu.Mute"}}" data-tooltip></button>
-      <input type="range" min="0" max="1" step="0.05" aria-label="{{localize "SESSION_BOOKENDS.Menu.Volume"}}" data-tooltip>
+      <button type="button" class="ui-control icon fa-solid fa-music" data-action="toggleMute" aria-label="{{localize "SESSION_BOOKENDS.Menu.Mute"}}" data-tooltip></button>
+      <div><input type="range" min="0" max="1" step="0.05" aria-label="{{localize "SESSION_BOOKENDS.Menu.Volume"}}" data-tooltip></div>
     </div>
     {{/if}}
     {{#if isGM}}

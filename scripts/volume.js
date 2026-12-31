@@ -25,14 +25,10 @@ export function toggleMute() {
 export function showVolume(menu) {
   const control = menu?.querySelector(`.${ID}-volume`);
   if (!control) return;
-  const [button, slider] = control.children;
+  const [button, slider] = control.querySelectorAll("button, input");
   slider.value = AudioHelper.volumeToInput(getVolume());
-  const isMuted = game.audio.globalMute;
-  button.setAttribute("aria-pressed", isMuted);
-  // Foundry's own icon. The size of its button does not suit the menu, so the stylesheet has the rest.
-  const icon = [...foundryButton()?.classList ?? []].filter((name) => name.startsWith("fa-"));
-  if (!icon.length) icon.push("fa-solid", isMuted ? "fa-volume-xmark" : "fa-volume-high");
-  button.className = ["ui-control", "icon", ...icon].join(" ");
+  // The stylesheet crosses the icon out.
+  button.setAttribute("aria-pressed", game.audio.globalMute);
 }
 
 /** Follow the slider while it moves. */
