@@ -29,7 +29,7 @@
       },
       "AddNewCharacters": {
         "Name": "Add new characters to the Characters page",
-        "Hint": "A character that a player creates joins the party, or the characters you chose if the page doesn't use the party."
+        "Hint": "A character that a player creates joins the party, or the characters you chose if the page doesn't use the party. If the player already has a character, you add the new one yourself."
       }
     },
     "Fade": {

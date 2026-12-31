@@ -180,7 +180,6 @@ const tests = {
     game.settings.set = async (scope, key, value) => Object.assign(saved, value);
     const create = async (id, user, ownership) => {
       const actor = new game.actors.contents[0].constructor({ id, name: id, type: "character", ownership: { default: 0, ...ownership } });
-      actor.hasPlayerOwner = !!ownership;
       actor.updateSource = (changes) => actor.update(changes);
       game.user = game.users.get(user);
       markNewCharacter(actor);
@@ -201,10 +200,17 @@ const tests = {
     await create("three", "ann", { ann: 3 });
     check(page() === "mira,three", "the list should have it, once");
     await create("npc", "gm");
+    await give("mira", "ann");
+    await create("concept", "ann", { ann: 3 });
+    await create("wizard", "gm", { ann: 3 });
+    check(page() === "mira,three", "a player who has a character should not get another on the page");
+    await game.actors.get("mira").update({ "ownership.ann": 0 });
+    await create("four", "gm", { ann: 3 });
+    check(page() === "mira,three,four", "a character that is only assigned should not count");
     isOn = false;
     await create("off", "ann", { ann: 3 });
-    check(page() === "mira,three", "the GM's own, and any with the setting off, should stay away");
-    check(!game.users.some((user) => user.character), "nobody should be assigned anything");
+    check(page() === "mira,three,four", "the GM's own, and any with the setting off, should stay away");
+    check(game.users.get("ann").character.id === "mira", "nobody's assigned character should change");
   },
   "a character a player released stays theirs, and nobody else can claim it": async () => {
     await give("mira", "ann");

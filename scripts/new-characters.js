@@ -1,10 +1,11 @@
 import { ID } from "./constants.js";
 import { getMenu } from "./menu-data.js";
 import { characterType } from "./own-character.js";
-import { findPartyActor } from "./roster.js";
+import { characterOf, findPartyActor } from "./roster.js";
 
 /**
- * Puts characters that players create on the Characters page, if the GM's setting is on. Whoever
+ * Puts characters that players create on the Characters page, if the GM's setting is on. A player who
+ * already has one, assigned and owned, may only be trying something out, so the GM adds those. Whoever
  * creates one marks it, and the active GM's client adds it, at once or at the next login. The mark
  * is a flag on the character: "new" until then, and "listed" if there is no list to add it to.
  */
@@ -14,7 +15,9 @@ export function markNewCharacter(actor) {
   if (actor.pack || !game.settings.get(ID, "addNewCharacters")) return;
   const type = characterType();
   if (type && actor.type !== type) return;
-  if (game.user.isGM && !actor.hasPlayerOwner) return;
+  // Asked before it is created, because it may be assigned to its player right after.
+  const players = game.user.isGM ? game.users.filter((user) => !user.isGM && actor.testUserPermission(user, "OWNER")) : [game.user];
+  if (!players.some((player) => !characterOf(player))) return;
   // A copy or an import was not created by a player.
   if (actor._stats?.duplicateSource || actor._stats?.compendiumSource) return;
   actor.updateSource({ [`flags.${ID}.arrival`]: "new" });
