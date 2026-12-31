@@ -6,7 +6,6 @@ import { MenuEditor } from "./scripts/menu-editor.js";
 import { placeMenuButton } from "./scripts/menu-button.js";
 import { addCover } from "./scripts/startup.js";
 import { JournalView } from "./scripts/journal-view.js";
-import { releaseDeleted } from "./scripts/own-character.js";
 import { followSession, joinSession } from "./scripts/session.js";
 import { syncPersonalJournals } from "./scripts/personal-journal.js";
 
@@ -96,7 +95,6 @@ Hooks.on("updateActor", (actor, changes) => {
   if ("img" in changes) JournalView.refresh();
 });
 Hooks.on("deleteActor", () => JournalView.refresh());
-Hooks.on("deleteActor", releaseDeleted);
 // The party's page follows who is in the party.
 Hooks.on("updateActor", (actor, changes) => {
   if (actor.type === "group" && changes.system?.members) MainMenu.refresh();
