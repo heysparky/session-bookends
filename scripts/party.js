@@ -1,9 +1,10 @@
 import { ID } from "./constants.js";
-import { claimableCharacters, isClaiming, releasableCharacter, selectableCharacters } from "./claim.js";
+import { claimableCharacters, isClaiming, releasableCharacter } from "./claim.js";
 import { getMenu } from "./menu-data.js";
-import { ownCharacterTarget } from "./own-character.js";
+import { ownCharacterTarget, selectableCharacters } from "./own-character.js";
 import { ownJournal, ownOpinions } from "./personal-journal.js";
 import { findRoster } from "./roster.js";
+import { describeUnowned } from "./unowned.js";
 
 /** The most characters side by side. A larger party gets another row. */
 const MAX_IN_ROW = 6;
@@ -79,6 +80,7 @@ export function describeParty(menu = getMenu()) {
     canSelect: !prompt && selectableCharacters().length > 0,
     canClaim: claimableCharacters().length > 0,
     canRelease: !!releasableCharacter(),
+    unowned: describeUnowned(),
     isEmpty: !characters.length,
     isUnfilled: !characters.length && game.user.isGM,
     rowCount,

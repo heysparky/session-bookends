@@ -6,7 +6,9 @@
 import { flag, give, settle, startWorld } from "./foundry.js";
 
 // Loaded after the stand-ins, because these files use Foundry as they load.
-const { answerClaims, release } = await import("../scripts/claim.js");
+const { answerClaims, claimableCharacters, release } = await import("../scripts/claim.js");
+const { ownCharacterTarget, selectableCharacters } = await import("../scripts/own-character.js");
+const { reportUnowned } = await import("../scripts/unowned.js");
 const { syncPersonalJournals } = await import("../scripts/personal-journal.js");
 const { ensureSessionNotes, findSessionNotes } = await import("../scripts/session-notes.js");
 const { MenuData } = await import("../scripts/menu-data.js");
@@ -139,6 +141,35 @@ const tests = {
     await ask("bob", "claim", "mira");
     await answer();
     check(!owns("bob", "mira"), "Bob should not get it");
+  },
+  "a player claims only while they own nothing, and otherwise selects": async () => {
+    game.user = game.users.get("ann");
+    const ids = (list) => list().map(({ id }) => id).join();
+    check(ids(claimableCharacters) === "mira,tor" && !ids(selectableCharacters), "with nothing, both can be claimed");
+    await game.actors.get("mira").update({ "ownership.ann": 3 });
+    check(!ids(claimableCharacters) && ids(selectableCharacters) === "mira", "owning Mira, only Mira can be selected");
+    check(ownCharacterTarget().status === "SESSION_BOOKENDS.OwnCharacter.Choose", "My character should ask which one");
+    await give("mira", "ann");
+    await game.actors.get("tor").update({ "ownership.ann": 3 });
+    check(!ids(claimableCharacters) && ids(selectableCharacters) === "tor", "with Mira assigned, Tor can be selected");
+    await game.users.get("bob").update({ character: "tor" });
+    check(!ids(selectableCharacters), "Tor is Bob's now");
+  },
+  "the GM is told once about a character its player doesn't own, until it is fixed": async () => {
+    const up = new Map();
+    globalThis.ui = { notifications: {
+      warn: (text) => (up.set(up.size + 1, text), up.size),
+      has: (id) => up.has(id),
+      remove: (id) => up.delete(id)
+    } };
+    await game.users.get("ann").update({ character: "mira" });
+    reportUnowned();
+    reportUnowned();
+    check(up.size === 1 && up.get(1).includes("Ann mira"), "there should be one notice that names both");
+    check(!owns("ann", "mira"), "nothing should be changed");
+    await give("mira", "ann");
+    reportUnowned();
+    check(!up.size, "the notice should be gone");
   },
   "a character a player released stays theirs, and nobody else can claim it": async () => {
     await give("mira", "ann");

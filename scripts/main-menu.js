@@ -1,10 +1,10 @@
 import { ID } from "./constants.js";
-import { claim, release, select } from "./claim.js";
+import { claim, release } from "./claim.js";
 import { getMenu } from "./menu-data.js";
 import { describeMenu, findTarget } from "./targets.js";
 import { JournalView } from "./journal-view.js";
 import { MenuEditor } from "./menu-editor.js";
-import { ownCharacterTarget } from "./own-character.js";
+import { chooseCharacter, ownCharacterTarget } from "./own-character.js";
 import { describeParty, hasPartyPage } from "./party.js";
 import { ownJournal } from "./personal-journal.js";
 import { redraw } from "./redraw.js";
@@ -296,7 +296,7 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static async #onSelectCharacter() {
     await interfaceReady;
-    await select();
+    await chooseCharacter({ openSheet: false });
   }
 
   static async #onReleaseCharacter() {

@@ -8,6 +8,7 @@ import { addCover } from "./scripts/startup.js";
 import { JournalView } from "./scripts/journal-view.js";
 import { followSession, joinSession } from "./scripts/session.js";
 import { syncPersonalJournals } from "./scripts/personal-journal.js";
+import { reportUnowned } from "./scripts/unowned.js";
 import { ensureSessionNotes } from "./scripts/session-notes.js";
 
 Hooks.once("init", () => {
@@ -141,6 +142,16 @@ Hooks.on("updateUser", (user, changes) => {
   if (user.isSelf && changes.flags?.[ID]?.refused) reportRefusal();
 });
 Hooks.on("userConnected", answerClaims);
+
+// The GM hears of a character that is assigned to a player who doesn't own it.
+for (const hook of ["deleteActor", "deleteUser"]) Hooks.on(hook, reportUnowned);
+Hooks.once("ready", reportUnowned);
+Hooks.on("updateActor", (actor, changes) => {
+  if ("ownership" in changes) reportUnowned();
+});
+Hooks.on("updateUser", (user, changes) => {
+  if ("character" in changes || "role" in changes) reportUnowned();
+});
 
 // Each person has their own volume, also in Foundry's sidebar.
 Hooks.on("globalPlaylistVolumeChanged", () => MainMenu.followVolume());

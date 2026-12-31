@@ -1,10 +1,10 @@
 import { ID } from "./constants.js";
-import { characterType, isWaitingForCharacter } from "./own-character.js";
+import { characterType, isAssignedToOther, isWaitingForCharacter, selectableCharacters } from "./own-character.js";
 import { findRoster } from "./roster.js";
 import { interfaceReady } from "./startup.js";
 
 /**
- * Claiming, selecting and releasing a character on the Characters page. Players may not change who
+ * Claiming and releasing a character on the Characters page. Players may not change who
  * owns a character, so they note a claim in a flag on their own user, and the active GM's client
  * carries it out. Without a GM online it waits there until one logs in.
  */
@@ -17,13 +17,12 @@ const isPlayer = (user) => !user.isGM;
 function isFree(actor, user) {
   const type = characterType();
   if (type && actor.type !== type) return false;
-  const players = game.users.filter(isPlayer);
-  if (players.some((player) => player.character?.id === actor.id)) return false;
-  return actor.testUserPermission(user, "OWNER") || !players.some((player) => actor.testUserPermission(player, "OWNER"));
+  if (isAssignedToOther(actor, user)) return false;
+  return actor.testUserPermission(user, "OWNER") || !game.users.some((player) => isPlayer(player) && actor.testUserPermission(player, "OWNER"));
 }
 
-/** Whether this user can claim a character. One they own already is theirs to select instead. */
-const canClaim = (actor) => isPlayer(game.user) && !game.user.character && !isWaitingForCharacter()
+/** Whether this user can claim a character. A player who owns one that they could select does that instead. */
+const canClaim = (actor) => isPlayer(game.user) && !game.user.character && !isWaitingForCharacter() && !selectableCharacters().length
   && claimOf(game.user) !== actor.id && !actor.isOwner && isFree(actor, game.user);
 
 /** Whether this user has claimed a character and it still waits for a GM. */
@@ -34,21 +33,6 @@ export const releasableCharacter = () => (isPlayer(game.user) ? game.user.charac
 
 /** The characters on the page that this user can claim. */
 export const claimableCharacters = () => findRoster().members.filter(canClaim);
-
-/** The characters on the page that this player owns and could have assigned instead of the one they have now. */
-export const selectableCharacters = () => (isPlayer(game.user)
-  ? findRoster().members.filter((actor) => actor.isOwner && actor.id !== game.user.character?.id && isFree(actor, game.user))
-  : []);
-
-/** Let the player pick one of the characters they own. It becomes the one assigned to them, and nobody's ownership changes. */
-export async function select() {
-  const choice = await pick("SESSION_BOOKENDS.Claim.SelectAny", "SESSION_BOOKENDS.Claim.SelectQuestion", selectableCharacters(), {
-    action: "select",
-    label: "SESSION_BOOKENDS.OwnCharacter.Play",
-    icon: "fa-solid fa-check"
-  });
-  if (selectableCharacters().some(({ id }) => id === choice)) await game.user.update({ character: choice });
-}
 
 /** Let the player pick one of the characters they can claim. */
 export async function claim() {

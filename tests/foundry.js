@@ -40,6 +40,7 @@ class Doc {
     if (recursive) merge(this, changes);
     else Object.assign(this, structuredClone(changes));
   }
+  get isOwner() { return this.testUserPermission(game.user, "OWNER"); }
   testUserPermission(user, level) {
     return user.isGM || (this.ownership[user.id] ?? this.ownership.default) >= LEVELS[level];
   }

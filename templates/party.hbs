@@ -26,6 +26,9 @@
     {{#if party.canRelease}}
     <button type="button" data-action="releaseCharacter"><i class="fa-solid fa-hand-holding" inert></i> {{localize "SESSION_BOOKENDS.Claim.Release"}}</button>
     {{/if}}
+    {{#each party.unowned}}
+    <div class="session-bookends-party-prompt"><p><i class="fa-solid fa-triangle-exclamation" inert></i> {{this}}</p></div>
+    {{/each}}
     {{#with party.prompt}}
     <div class="session-bookends-party-prompt{{#if ../party.isEmpty}} session-bookends-party-prompt-alone{{/if}}">
       {{#if canOpen}}
