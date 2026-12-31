@@ -54,7 +54,7 @@ export class MenuData extends foundry.abstract.DataModel {
       entries: new f.ArrayField(new f.SchemaField({
         label: new f.StringField(),
         target: new f.StringField()
-      }), { initial: () => [{ label: "", target: "actors" }, { label: "", target: "journal" }] })
+      }), { initial: () => ["character", "actors", "journal", "ownJournal"].map((target) => ({ label: "", target })) })
     };
   }
 

@@ -52,7 +52,6 @@
       "CreateNew": "Create a new one",
       "NewName": "{player}'s character",
       "AskGM": "Ask your GM for a character",
-      "PlayersOnly": "Players see their own character here",
       "Waiting": "Your character is waiting for your GM"
     },
     "Journal": {
@@ -89,7 +88,6 @@
       "Notes": "Notes",
       "FormerName": "{name}'s journal (kept from {player})",
       "Left": "{name} (left the party)",
-      "PlayersOnly": "Players see their own journal here",
       "DeleteTitle": "Delete the journals too?",
       "DeleteQuestion": "These journals have writing in them, but their characters were deleted. Deleting a journal can't be undone.",
       "Keep": "Keep",
