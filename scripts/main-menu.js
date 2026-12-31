@@ -11,7 +11,7 @@ import { ownJournal } from "./personal-journal.js";
 import { redraw } from "./redraw.js";
 import { beginSession, isBeginning } from "./session.js";
 import { applyLook, gameReady, hasCover, interfaceReady, removeCover } from "./startup.js";
-import { onSlide, showVolume, toggleMute } from "./volume.js";
+import { onSlide, showVolume } from "./volume.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -60,7 +60,7 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
       createCharacter: MainMenu.#onCreateCharacter,
       closeParty: MainMenu.#onCloseParty,
       toggleMusic: MainMenu.#onToggleMusic,
-      toggleMute: MainMenu.#onToggleMute,
+      toggleVolume: MainMenu.#onToggleVolume,
       begin: MainMenu.#onBegin,
       edit: MainMenu.#onEdit,
       leave: MainMenu.#onLeave
@@ -85,6 +85,9 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /** Whether "Characters" is open: its sub menu, and the party's page over the picture if anyone is on it. */
   #showsParty = false;
+
+  /** Whether the volume is out beside the music note. */
+  #showsVolume = false;
 
   static get #instance() {
     return (this.#current ??= new MainMenu());
@@ -187,9 +190,10 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
       isGM: game.user.isGM,
       leaveLabel: MainMenu.#entered ? "SESSION_BOOKENDS.Menu.Return" : "SESSION_BOOKENDS.Menu.Enter",
       // Other music is left alone, so the button only shows when it can't play over any.
-      hasMusic: !!playlist && (playlist.playing || !isMusicPlaying()),
+      hasMusic: game.user.isGM && !!playlist && (playlist.playing || !isMusicPlaying()),
       musicPlaying: !!playlist?.playing,
-      hasVolume: isMusicPlaying()
+      hasVolume: isMusicPlaying(),
+      showsVolume: this.#showsVolume
     };
   }
 
@@ -265,6 +269,7 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
     super._onClose(options);
     window.removeEventListener("keydown", this.#onKeyDown, { capture: true });
     this.#showsParty = false;
+    this.#showsVolume = false;
     JournalView.close();
   }
 
@@ -321,9 +326,10 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
     return this.toggleParty(false);
   }
 
-  static #onToggleMute() {
-    toggleMute();
-    showVolume(this.element);
+  /** Slide the volume out from the music note, or back in. */
+  static #onToggleVolume() {
+    this.#showsVolume = !this.#showsVolume;
+    return this.render({ parts: ["menu"] });
   }
 
   static async #onToggleMusic() {

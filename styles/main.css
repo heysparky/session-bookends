@@ -54,7 +54,7 @@
 }
 
 .session-bookends-words-arriving .session-bookends-panel,
-.session-bookends-words-arriving .session-bookends-gm {
+.session-bookends-words-arriving .session-bookends-corner {
   animation: session-bookends-appear 1.2s ease-out;
 }
 
@@ -289,37 +289,17 @@
   font-size: clamp(1.2rem, 1.7vw, 1.6rem);
 }
 
-:is(.session-bookends-menu, .session-bookends-journal) .session-bookends-gm {
+/* A small row of icons in Foundry's square boxes. The boxes are glass over the picture, in the menu's own colors, so they go with any picture. */
+:is(.session-bookends-menu, .session-bookends-journal) .session-bookends-corner {
   position: absolute;
   top: 1rem;
   right: 1rem;
   display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 2.75rem;
-  font-size: 1.1rem;
-}
-
-.session-bookends-menu .session-bookends-volume {
-  display: flex;
-  align-items: center;
   gap: 8px;
+  height: 32px;
 }
 
-/* Closes the party's page or the journal, in the corner where Foundry's windows have it. */
-:is(.session-bookends-menu, .session-bookends-journal) .session-bookends-close {
-  width: 2.75rem;
-  height: 2.75rem;
-  padding: 0;
-  border: none;
-  color: inherit;
-  background: none;
-  font-size: 1.3rem;
-  cursor: pointer;
-}
-
-/* The music note in its box, the way Foundry's scene tools have it. */
-.session-bookends-menu .session-bookends-volume button {
+:is(.session-bookends-menu, .session-bookends-journal) .session-bookends-corner button {
   position: relative;
   flex: none;
   display: flex;
@@ -330,23 +310,61 @@
   min-height: 0;
   margin: 0;
   padding: 0;
-  border: 1px solid var(--control-border-color, #302831);
-  border-radius: 4px;
-  color: var(--control-icon-color, #b5b3a7);
-  background: var(--control-bg-color, rgb(11 10 19 / 75%));
-  box-shadow: none;
-  font-size: 16px;
+  color: color-mix(in srgb, var(--session-bookends-text) 75%, transparent);
+  font-size: 15px;
   line-height: 1;
   text-shadow: none;
   cursor: pointer;
 }
 
-.session-bookends-menu .session-bookends-volume button:is(:hover, :focus-visible) {
-  color: #fff;
+:is(.session-bookends-menu, .session-bookends-journal) :is(.session-bookends-corner > button, .session-bookends-volume) {
+  border: 1px solid color-mix(in srgb, var(--session-bookends-text) 16%, transparent);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--session-bookends-background) 45%, transparent);
+  box-shadow: none;
+  backdrop-filter: blur(6px);
 }
 
-/* Crossed out while the sound is off. */
-.session-bookends-menu .session-bookends-volume button[aria-pressed="true"]::after {
+:is(.session-bookends-menu, .session-bookends-journal) .session-bookends-corner button:is(:hover, :focus-visible) {
+  color: color-mix(in srgb, var(--session-bookends-accent) 70%, #fff);
+}
+
+:is(.session-bookends-menu, .session-bookends-journal) .session-bookends-corner > button:is(:hover, :focus-visible) {
+  border-color: color-mix(in srgb, var(--session-bookends-accent) 60%, transparent);
+}
+
+/* The music note and what slides out of it share one box. */
+.session-bookends-menu .session-bookends-volume {
+  display: flex;
+  overflow: hidden;
+}
+
+.session-bookends-menu .session-bookends-volume button {
+  width: 30px;
+  height: 30px;
+  border: none;
+  background: none;
+  box-shadow: none;
+}
+
+.session-bookends-menu .session-bookends-volume div {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  max-width: 0;
+  visibility: hidden;
+  opacity: 0;
+  transition: max-width 0.3s ease-out, opacity 0.3s, visibility 0.3s;
+}
+
+.session-bookends-menu .session-bookends-volume-open div {
+  max-width: 10rem;
+  visibility: visible;
+  opacity: 1;
+}
+
+/* Crossed out while there is nothing to hear. */
+.session-bookends-menu .session-bookends-silent [data-action="toggleVolume"]::after {
   content: "";
   position: absolute;
   top: calc(50% - 1px);
@@ -354,63 +372,56 @@
   width: 22px;
   height: 2px;
   background: currentcolor;
-  box-shadow: 0 0 0 1.5px #0b0a13;
   transform: rotate(45deg);
 }
 
-/* The slider has the same box and the same grays. */
-.session-bookends-menu .session-bookends-volume div {
-  display: flex;
-  align-items: center;
-  height: 32px;
-  padding: 0 0.6rem;
-  border: 1px solid var(--control-border-color, #302831);
-  border-radius: 4px;
-  background: var(--control-bg-color, rgb(11 10 19 / 75%));
-}
-
 .session-bookends-menu .session-bookends-volume input {
-  width: 7rem;
-  height: 100%;
-  margin: 0;
+  flex: none;
+  width: 6rem;
+  height: 30px;
+  margin: 0 4px 0 10px;
   background: none;
   appearance: none;
   cursor: pointer;
 }
 
+.session-bookends-menu .session-bookends-volume button + input {
+  margin-left: 4px;
+}
+
 .session-bookends-menu .session-bookends-volume input::-webkit-slider-runnable-track {
-  height: 4px;
+  height: 3px;
   border: none;
   border-radius: 2px;
-  background: rgb(181 179 167 / 35%);
+  background: color-mix(in srgb, var(--session-bookends-text) 30%, transparent);
   box-shadow: none;
 }
 
 .session-bookends-menu .session-bookends-volume input::-moz-range-track {
-  height: 4px;
+  height: 3px;
   border: none;
   border-radius: 2px;
-  background: rgb(181 179 167 / 35%);
+  background: color-mix(in srgb, var(--session-bookends-text) 30%, transparent);
   box-shadow: none;
 }
 
 .session-bookends-menu .session-bookends-volume input::-webkit-slider-thumb {
-  width: 14px;
-  height: 14px;
-  margin-top: -5px;
+  width: 12px;
+  height: 12px;
+  margin-top: -4.5px;
   border: none;
   border-radius: 50%;
-  background: var(--control-icon-color, #b5b3a7);
+  background: var(--session-bookends-text);
   box-shadow: none;
   appearance: none;
 }
 
 .session-bookends-menu .session-bookends-volume input::-moz-range-thumb {
-  width: 14px;
-  height: 14px;
+  width: 12px;
+  height: 12px;
   border: none;
   border-radius: 50%;
-  background: var(--control-icon-color, #b5b3a7);
+  background: var(--session-bookends-text);
   box-shadow: none;
 }
 
@@ -798,11 +809,12 @@ body:has(> .session-bookends-countdown) .session-bookends-menu .session-bookends
 @media (prefers-reduced-motion: reduce) {
   .session-bookends-menu,
   .session-bookends-words-arriving .session-bookends-panel,
-  .session-bookends-words-arriving .session-bookends-gm,
+  .session-bookends-words-arriving .session-bookends-corner,
   .session-bookends-menu :is(.session-bookends-party, .session-bookends-actions).session-bookends-arriving,
   .session-bookends-menu .session-bookends-strip,
   .session-bookends-menu .session-bookends-strip:is(:hover, :focus) em,
   .session-bookends-menu button,
+  .session-bookends-menu .session-bookends-volume div,
   .session-bookends-countdown {
     animation: none;
     transition: none;
@@ -1295,33 +1307,21 @@ body:has(> .session-bookends-countdown) .session-bookends-menu .session-bookends
   white-space: nowrap;
 }
 
-/* "Edit journal" takes the place of "Edit", which keeps its room so the music button stays put. */
-.session-bookends-journal .session-bookends-gm {
+/* While a journal is open, its own buttons are in the corner, and the menu's music moves over for them. */
+.session-bookends-journal .session-bookends-corner {
   pointer-events: auto;
 }
 
-.session-bookends-gm [data-action="edit"] {
-  min-width: 8.5rem;
-  justify-content: end;
-  white-space: nowrap;
-}
-
-body:has(> .session-bookends-journal) .session-bookends-menu .session-bookends-gm [data-action="edit"] {
-  visibility: hidden;
-}
-
-/* The journal's own close button is in the corner then, so the rest moves over for it. */
-body:has(> .session-bookends-journal) .session-bookends-menu .session-bookends-close {
+body:has(> .session-bookends-journal) .session-bookends-menu .session-bookends-corner > button {
   display: none;
 }
 
-body:has(> .session-bookends-journal) .session-bookends-menu .session-bookends-gm {
-  right: 4.25rem;
+body:has(> .session-bookends-journal) .session-bookends-menu .session-bookends-corner {
+  right: calc(1rem + 40px);
 }
 
-/* Players have no "Edit" on the menu to leave its room, so their volume moves over for that too. */
-body:has(> .session-bookends-journal [data-action="edit"]) .session-bookends-menu .session-bookends-gm:not(:has([data-action="edit"])) {
-  right: 13.25rem;
+body:has(> .session-bookends-journal [data-action="edit"]) .session-bookends-menu .session-bookends-corner {
+  right: calc(1rem + 80px);
 }
 
 /* On smaller screens the words get more of the picture's room. */

@@ -11,30 +11,27 @@ const { AudioHelper } = foundry.audio;
 /** What is heard now. Foundry can also silence everything at once. */
 const getVolume = () => (game.audio.globalMute ? 0 : game.settings.get("core", SETTING));
 
-/** Foundry's own sound button, beside its macro bar. */
-const foundryButton = () => ui.hotbar?.element?.querySelector("[data-action='mute']");
-
-/** Turn all of Foundry's sound off or on for this person, the way its own button does, so that button follows. */
-export function toggleMute() {
-  const button = foundryButton();
+/** Undo Foundry's own silence, the way the button beside its macro bar does, so that button follows. */
+function unmute() {
+  const button = ui.hotbar?.element?.querySelector("[data-action='mute']");
   if (button) button.click();
-  else game.audio.globalMute = !game.audio.globalMute;
+  else game.audio.globalMute = false;
 }
 
 /** Make the control on the menu follow Foundry's. */
 export function showVolume(menu) {
   const control = menu?.querySelector(`.${ID}-volume`);
   if (!control) return;
-  const [button, slider] = control.querySelectorAll("button, input");
-  slider.value = AudioHelper.volumeToInput(getVolume());
-  // The stylesheet crosses the icon out.
-  button.setAttribute("aria-pressed", game.audio.globalMute);
+  const volume = getVolume();
+  control.querySelector("input").value = AudioHelper.volumeToInput(volume);
+  // The stylesheet crosses the note out.
+  control.classList.toggle(`${ID}-silent`, volume === 0);
 }
 
-/** Follow the slider while it moves. */
+/** Follow the slider while it moves. All the way down is silence. */
 export async function onSlide({ target }) {
   if (!target.matches(`.${ID}-volume input`)) return;
-  const volume = AudioHelper.inputToVolume(target.value);
-  if (volume > 0 && game.audio.globalMute) toggleMute();
+  const volume = AudioHelper.inputToVolume(Number(target.value));
+  if (volume > 0 && game.audio.globalMute) unmute();
   await game.settings.set("core", SETTING, volume);
 }
