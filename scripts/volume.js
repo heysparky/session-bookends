@@ -14,9 +14,6 @@ const getVolume = () => (game.audio.globalMute ? 0 : game.settings.get("core", S
 /** Foundry's own sound button, beside its macro bar. */
 const foundryButton = () => ui.hotbar?.element?.querySelector("[data-action='mute']");
 
-/** What makes that button look the way it does. Foundry's rules for it need not reach the menu. */
-const LOOK = ["width", "height", "padding", "border", "border-radius", "background", "box-shadow", "font-size"];
-
 /** Turn all of Foundry's sound off or on for this person, the way its own button does, so that button follows. */
 export function toggleMute() {
   const button = foundryButton();
@@ -32,12 +29,10 @@ export function showVolume(menu) {
   slider.value = AudioHelper.volumeToInput(getVolume());
   const isMuted = game.audio.globalMute;
   button.setAttribute("aria-pressed", isMuted);
-  const original = foundryButton();
-  button.className = original?.className ?? `ui-control icon fa-solid ${isMuted ? "fa-volume-xmark" : "fa-volume-high"}`;
-  if (!original) return;
-  button.innerHTML = original.innerHTML;
-  const look = getComputedStyle(original);
-  for (const name of LOOK) button.style.setProperty(name, look.getPropertyValue(name));
+  // Foundry's own icon. The size of its button does not suit the menu, so the stylesheet has the rest.
+  const icon = [...foundryButton()?.classList ?? []].filter((name) => name.startsWith("fa-"));
+  if (!icon.length) icon.push("fa-solid", isMuted ? "fa-volume-xmark" : "fa-volume-high");
+  button.className = ["ui-control", "icon", ...icon].join(" ");
 }
 
 /** Follow the slider while it moves. */

@@ -184,7 +184,6 @@
 .session-bookends-menu header p {
   margin: 0.5rem 0 0;
   font-size: clamp(1.1rem, 1.6vw, 1.6rem);
-  font-style: italic;
   opacity: 0.85;
 }
 
@@ -288,7 +287,6 @@
 
 .session-bookends-menu .session-bookends-leave {
   font-size: clamp(1.2rem, 1.7vw, 1.6rem);
-  font-style: italic;
 }
 
 :is(.session-bookends-menu, .session-bookends-journal) .session-bookends-gm {
@@ -320,16 +318,30 @@
   cursor: pointer;
 }
 
-/* Foundry's own sound button, whose size and box the script copies. This is what it looks like until then. */
+/* Foundry's sound button, in the box and at the size that its scene tools have. Its own is too small for the menu. */
 .session-bookends-menu .session-bookends-volume button {
   flex: none;
-  width: 2rem;
-  height: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
   min-height: 0;
+  margin: 0;
   padding: 0;
-  border: 1px solid var(--color-cool-4, #302831);
+  border: 1px solid var(--control-border-color, #302831);
   border-radius: 4px;
-  background: rgb(11 10 19 / 75%);
+  color: var(--control-icon-color, #b5b3a7);
+  background: var(--control-bg-color, rgb(11 10 19 / 75%));
+  box-shadow: none;
+  font-size: 16px;
+  line-height: 1;
+  text-shadow: none;
+  cursor: pointer;
+}
+
+.session-bookends-menu .session-bookends-volume button:is(:hover, :focus-visible) {
+  color: #fff;
 }
 
 /* The slider looks the way Foundry's do. */
