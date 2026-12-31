@@ -53,6 +53,7 @@ export function describeParty(menu = getMenu()) {
   const columns = Math.ceil(characters.length / rowCount);
   const opinions = ownOpinions();
   const strips = characters.map((actor, index) => {
+    const isOwn = game.user.character?.id === actor.id;
     const img = menu.pictures?.get(actor.id) ?? actor.img;
     const portrait = portraits.get(actor.id);
     return {
@@ -61,7 +62,8 @@ export function describeParty(menu = getMenu()) {
       img,
       framing: fitsPicture(portrait, img) ? framingStyle(portrait) : null,
       players: playersOf(actor),
-      opinion: game.user.character?.id === actor.id ? "" : opinions.get(actor.id),
+      opinion: isOwn ? "" : opinions.get(actor.id),
+      hasNoOpinion: !isOwn && opinions.get(actor.id) === null,
       canOpen: actor.testUserPermission(game.user, "LIMITED"),
       isClaiming: isClaiming(actor),
       shape: tornShape(index)

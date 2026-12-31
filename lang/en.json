@@ -78,6 +78,7 @@
     },
     "Party": {
       "Empty": "Nobody is here yet. Click Edit to choose the characters.",
+      "NoOpinion": "No opinion yet",
       "Close": "Back to the picture"
     },
     "Claim": {
