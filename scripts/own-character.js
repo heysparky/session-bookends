@@ -1,10 +1,9 @@
 import { CHARGEN } from "./constants.js";
 
 /**
- * The "My character" entry. Depending on the player, it opens their character,
- * lets them choose or create one, or tells them to ask the GM. With the Improved
- * Chargen module on, creating one is its wizard, which any player may use. Without
- * it, it is a blank character, for those with Foundry's "Create New Actors" permission.
+ * Selecting and creating a character. With the Improved Chargen module on, creating one is its
+ * wizard, which any player may use. Without it, it is a blank character, for those with
+ * Foundry's "Create New Actors" permission.
  */
 
 /** Improved Chargen's `startWizard` and `isWaiting`, or undefined if that module is not on. */
@@ -32,28 +31,11 @@ export function selectableCharacters() {
     .sort((a, b) => a.name.localeCompare(b.name, game.i18n.lang));
 }
 
-/** What the entry shows for this user in a menu without "Characters". Without `open` there is nothing to click. */
-export function ownCharacterTarget() {
-  const name = game.i18n.localize("SESSION_BOOKENDS.Target.OwnCharacter");
-  const text = (key, options) => ({ name, status: game.i18n.localize(key), ...options });
-  const { character } = game.user;
-  if (character) {
-    // Foundry can assign a character to someone who may not see its sheet.
-    return character.testUserPermission(game.user, "LIMITED") ? { name, open: () => character.sheet.render(true) } : { name };
-  }
-  if (game.user.isGM) return { name };
-  if (selectableCharacters().length) return text("SESSION_BOOKENDS.OwnCharacter.Choose", { open: () => chooseCharacter({ isOnlyWay: true }) });
-  if (isWaitingForCharacter()) return text("SESSION_BOOKENDS.OwnCharacter.Waiting");
-  if (canCreate()) return text("SESSION_BOOKENDS.OwnCharacter.Create", { open: createCharacter });
-  return text("SESSION_BOOKENDS.OwnCharacter.AskGM");
-}
-
 /**
  * Let the player pick one of the characters they own. It becomes the one assigned to them, and
- * nobody's ownership changes. In a menu without "Characters" this is the only way to get one,
- * so there it also offers to create one, and it opens the sheet.
+ * nobody's ownership changes.
  */
-export async function chooseCharacter({ isOnlyWay = false } = {}) {
+export async function chooseCharacter() {
   const select = document.createElement("select");
   select.name = "character";
   select.setAttribute("aria-label", game.i18n.localize("SESSION_BOOKENDS.OwnCharacter.Choose"));
@@ -63,29 +45,22 @@ export async function chooseCharacter({ isOnlyWay = false } = {}) {
   const content = document.createElement("div");
   content.append(question, select);
 
-  const buttons = [{
-    action: "choose",
-    label: "SESSION_BOOKENDS.OwnCharacter.Play",
-    icon: "fa-solid fa-check",
-    default: true,
-    callback: (event, button) => button.form.elements.character.value
-  }];
-  if (isOnlyWay && canCreate()) {
-    buttons.push({ action: "create", label: "SESSION_BOOKENDS.OwnCharacter.CreateNew", icon: "fa-solid fa-plus", callback: () => "create" });
-  }
   const choice = await foundry.applications.api.DialogV2.wait({
     window: { title: "SESSION_BOOKENDS.OwnCharacter.Choose" },
     position: { width: 420 },
     content,
-    buttons,
+    buttons: [{
+      action: "choose",
+      label: "SESSION_BOOKENDS.OwnCharacter.Play",
+      icon: "fa-solid fa-check",
+      default: true,
+      callback: (event, button) => button.form.elements.character.value
+    }],
     rejectClose: false
   });
-  if (choice === "create") return createCharacter();
   // The GM may have changed something while the question was open.
   const actor = selectableCharacters().find(({ id }) => id === choice);
-  if (!actor) return;
-  await game.user.update({ character: actor.id });
-  if (isOnlyWay) await actor.sheet.render(true);
+  if (actor) await game.user.update({ character: actor.id });
 }
 
 let creating = false;

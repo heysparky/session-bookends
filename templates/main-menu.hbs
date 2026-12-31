@@ -9,33 +9,30 @@
     {{#if entries}}
     <nav>
       {{#each entries}}
-      {{#if canOpen}}
-      <button type="button" data-action="openEntry" data-index="{{index}}"{{#if hasActions}} aria-expanded="{{#if isOpen}}true{{else}}false{{/if}}"{{/if}}>{{label}}</button>
-      {{else}}
-      <p>{{label}}</p>
-      {{/if}}
-      {{#if isOpen}}
-      <div class="session-bookends-actions">
-        {{#each actions}}
-        {{#if action}}
-        <button type="button" data-action="{{action}}">{{label}}</button>
-        {{else}}
-        <p>{{label}}</p>
+      <div>
+        <button type="button" data-action="openEntry" data-index="{{index}}"{{#if hasActions}} aria-expanded="{{#if isOpen}}true{{else}}false{{/if}}"{{/if}}>{{label}}</button>
+        {{#if isOpen}}
+        <div class="session-bookends-actions">
+          {{#each actions}}
+          {{#if action}}
+          <button type="button" data-action="{{action}}">{{label}}</button>
+          {{else}}
+          <p>{{label}}</p>
+          {{/if}}
+          {{/each}}
+        </div>
         {{/if}}
-        {{/each}}
       </div>
-      {{/if}}
       {{/each}}
     </nav>
     {{/if}}
     {{#if isGM}}<button type="button" class="session-bookends-begin" data-action="begin">{{localize "SESSION_BOOKENDS.Menu.Begin"}}</button>{{/if}}
     <button type="button" class="session-bookends-leave" data-action="leave">{{localize leaveLabel}}</button>
   </div>
-  {{#if (or isGM hasVolume)}}
   <div class="session-bookends-gm">
     {{#if hasVolume}}
     <div class="session-bookends-volume">
-      <button type="button" data-action="toggleMute" aria-label="{{localize "SESSION_BOOKENDS.Menu.Mute"}}" data-tooltip><i class="fa-solid fa-volume-high" inert></i></button>
+      <button type="button" class="ui-control icon fa-solid fa-volume-high" data-action="toggleMute" aria-label="{{localize "SESSION_BOOKENDS.Menu.Mute"}}" data-tooltip></button>
       <input type="range" min="0" max="1" step="0.05" aria-label="{{localize "SESSION_BOOKENDS.Menu.Volume"}}" data-tooltip>
     </div>
     {{/if}}
@@ -53,6 +50,8 @@
       <i class="fa-solid fa-pencil" inert></i> {{localize "SESSION_BOOKENDS.Menu.Edit"}}
     </button>
     {{/if}}
+    {{#if party}}
+    <button type="button" class="header-control icon fa-solid fa-xmark session-bookends-close" data-action="closeParty" aria-label="{{localize "SESSION_BOOKENDS.Party.Close"}}" data-tooltip></button>
+    {{/if}}
   </div>
-  {{/if}}
 </div>

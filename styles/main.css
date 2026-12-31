@@ -195,7 +195,8 @@
   width: 100%;
 }
 
-:is(.session-bookends-menu, .session-bookends-journal) button {
+/* Foundry's own icon buttons keep Foundry's icon font. */
+:is(.session-bookends-menu, .session-bookends-journal) button:where(:not(.fa-solid)) {
   width: auto;
   height: auto;
   min-height: 2.75rem;
@@ -220,24 +221,31 @@
   white-space: normal;
 }
 
-/* What a player can do about their character, under "Characters" while that is open. */
+/* What a player can do about their character, under "Characters" while that is open. It takes no width, so "Characters" stays in the middle. */
 .session-bookends-menu .session-bookends-actions {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  max-width: 100%;
-  margin-bottom: 0.5rem;
+  align-items: flex-start;
+  width: 0;
+  margin: 0 0 0.5rem 1.25rem;
 }
 
 .session-bookends-menu .session-bookends-actions :is(button, p) {
+  width: max-content;
+  max-width: 40vw;
   min-height: 2.25rem;
   padding-block: 0.15rem;
+  color: color-mix(in srgb, var(--session-bookends-text) 78%, transparent);
   font-family: "Session Bookends Fell", serif;
   font-size: clamp(1.1rem, 1.5vw, 1.5rem);
-  font-style: italic;
+  text-align: left;
 }
 
-/* An entry with nothing to open yet. */
+.session-bookends-menu .session-bookends-actions button:is(:hover, :focus-visible) {
+  color: color-mix(in srgb, var(--session-bookends-accent) 70%, #fff);
+}
+
+/* A line that only says something. */
 .session-bookends-menu nav p {
   margin: 0;
   padding: 0.5rem 1rem;
@@ -245,8 +253,8 @@
   opacity: 0.6;
 }
 
-:is(.session-bookends-menu, .session-bookends-journal) button:hover,
-:is(.session-bookends-menu, .session-bookends-journal) button:focus-visible {
+:is(.session-bookends-menu, .session-bookends-journal) button:where(:not(.ui-control)):hover,
+:is(.session-bookends-menu, .session-bookends-journal) button:where(:not(.ui-control)):focus-visible {
   color: color-mix(in srgb, var(--session-bookends-accent) 70%, #fff);
   background: none;
   box-shadow: none;
@@ -288,67 +296,47 @@
   top: 1rem;
   right: 1rem;
   display: flex;
+  align-items: center;
   gap: 0.5rem;
+  min-height: 2.75rem;
   font-size: 1.1rem;
 }
 
 .session-bookends-menu .session-bookends-volume {
   display: flex;
   align-items: center;
+  gap: 0.5rem;
 }
 
-.session-bookends-menu .session-bookends-volume button {
-  min-width: 2.75rem;
-  padding: 0.25rem;
-}
-
-.session-bookends-menu .session-bookends-volume input {
-  width: 7rem;
+/* Closes the party's page or the journal, in the corner where Foundry's windows have it. */
+:is(.session-bookends-menu, .session-bookends-journal) .session-bookends-close {
+  width: 2.75rem;
   height: 2.75rem;
-  margin: 0;
+  padding: 0;
+  border: none;
+  color: inherit;
   background: none;
-  accent-color: var(--session-bookends-accent);
-  appearance: none;
+  font-size: 1.3rem;
   cursor: pointer;
 }
 
-.session-bookends-menu .session-bookends-volume input::-webkit-slider-runnable-track {
-  height: 2px;
-  border: none;
-  border-radius: 1px;
-  background: color-mix(in srgb, var(--session-bookends-text) 55%, transparent);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 80%);
+/* Foundry's own sound button, whose size and box the script copies. This is what it looks like until then. */
+.session-bookends-menu .session-bookends-volume button {
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  min-height: 0;
+  padding: 0;
+  border: 1px solid var(--color-cool-4, #302831);
+  border-radius: 4px;
+  background: rgb(11 10 19 / 75%);
 }
 
-.session-bookends-menu .session-bookends-volume input::-moz-range-track {
-  height: 2px;
-  border: none;
-  background: color-mix(in srgb, var(--session-bookends-text) 55%, transparent);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 80%);
-}
-
-.session-bookends-menu .session-bookends-volume input::-webkit-slider-thumb {
-  width: 0.9rem;
-  height: 0.9rem;
-  margin-top: calc(1px - 0.45rem);
-  border: none;
-  border-radius: 50%;
-  background: var(--session-bookends-text);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 80%);
-  appearance: none;
-}
-
-.session-bookends-menu .session-bookends-volume input::-moz-range-thumb {
-  width: 0.9rem;
-  height: 0.9rem;
-  border: none;
-  border-radius: 50%;
-  background: var(--session-bookends-text);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 80%);
-}
-
-.session-bookends-menu .session-bookends-volume input:focus-visible {
-  outline: 1px dotted var(--session-bookends-accent);
+/* The slider looks the way Foundry's do. */
+.session-bookends-menu .session-bookends-volume input {
+  width: 7rem;
+  margin: 0;
+  accent-color: var(--session-bookends-accent);
 }
 
 /* The party's page and the journal lie in the picture's place, so what is under them goes once they have faded in. */
@@ -569,10 +557,10 @@ body:has(> .session-bookends-journal) .session-bookends-menu :is(.session-booken
   text-shadow: inherit;
 }
 
-/* Lines for the GM, side by side after the close button. What does not fit goes to the next line. */
+/* Lines for the GM, side by side. What does not fit goes to the next line. */
 .session-bookends-menu .session-bookends-party-bar {
   position: absolute;
-  inset: 0.75rem 10% auto 3.75rem;
+  inset: 0.75rem 10% auto 0.75rem;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -581,16 +569,6 @@ body:has(> .session-bookends-journal) .session-bookends-menu :is(.session-booken
   text-shadow: 0 0 4px #000, 0 0 10px #000;
   /* Only the words can be clicked, so the strips between and below them still can too. */
   pointer-events: none;
-}
-
-:is(.session-bookends-menu, .session-bookends-journal) .session-bookends-party-close {
-  position: absolute;
-  top: 0.75rem;
-  left: 0.75rem;
-  width: 2.75rem;
-  padding: 0;
-  font-size: 1.3rem;
-  text-shadow: 0 0 4px #000, 0 0 10px #000;
 }
 
 .session-bookends-menu .session-bookends-party-prompt p {
@@ -1238,11 +1216,6 @@ body:has(> .session-bookends-countdown) .session-bookends-menu .session-bookends
   white-space: nowrap;
 }
 
-/* On a pale picture, the button needs something dark behind it. */
-.session-bookends-journal .session-bookends-party-close {
-  background: radial-gradient(closest-side, rgb(0 0 0 / 60%), transparent);
-}
-
 /* "Edit journal" takes the place of "Edit", which keeps its room so the music button stays put. */
 .session-bookends-journal .session-bookends-gm {
   pointer-events: auto;
@@ -1258,9 +1231,18 @@ body:has(> .session-bookends-journal) .session-bookends-menu .session-bookends-g
   visibility: hidden;
 }
 
-/* Players have no "Edit" on the menu to leave that room, so their volume moves over for it. */
-body:has(> .session-bookends-journal .session-bookends-gm) .session-bookends-menu .session-bookends-gm:not(:has([data-action="edit"])) {
-  right: 10rem;
+/* The journal's own close button is in the corner then, so the rest moves over for it. */
+body:has(> .session-bookends-journal) .session-bookends-menu .session-bookends-close {
+  display: none;
+}
+
+body:has(> .session-bookends-journal) .session-bookends-menu .session-bookends-gm {
+  right: 4.25rem;
+}
+
+/* Players have no "Edit" on the menu to leave its room, so their volume moves over for that too. */
+body:has(> .session-bookends-journal [data-action="edit"]) .session-bookends-menu .session-bookends-gm:not(:has([data-action="edit"])) {
+  right: 13.25rem;
 }
 
 /* On smaller screens the words get more of the picture's room. */

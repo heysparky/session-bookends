@@ -1,8 +1,5 @@
-import { claim, claimableCharacters } from "./claim.js";
 import { JournalView, canOpen, canOpenAs } from "./journal-view.js";
 import { groupByFolder } from "./folders.js";
-import { ownCharacterTarget } from "./own-character.js";
-import { getMenu } from "./menu-data.js";
 import { findSessionNotes } from "./session-notes.js";
 
 /**
@@ -12,20 +9,10 @@ import { findSessionNotes } from "./session-notes.js";
  * open beside the menu.
  */
 const BUILT_IN = {
-  character: { label: "SESSION_BOOKENDS.Target.OwnCharacter", find: characterTarget },
   actors: { label: "SESSION_BOOKENDS.Target.Actors", find: partyTarget },
   // Called "journal" because saved menus hold that key.
   journal: { label: "SESSION_BOOKENDS.Target.SessionNotes", find: sessionNotesTarget }
 };
-
-/** The player's own character. Getting one is in the sub menu of "Characters", and only here if the menu has no such entry. */
-function characterTarget({ entries }) {
-  const target = ownCharacterTarget();
-  if (game.user.character) return target;
-  if (entries.some((entry) => entry.target === "actors")) return { name: target.name };
-  if (target.open || !claimableCharacters().length) return target;
-  return { name: target.name, status: game.i18n.localize("SESSION_BOOKENDS.Claim.Any"), open: claim };
-}
 
 /** The party's page in the menu, and the sub menu for players. */
 function partyTarget() {
@@ -42,12 +29,11 @@ const journalTarget = (journal) => ({ name: journal.name, open: () => JournalVie
 
 /**
  * Find a target. Null if it was deleted or this user may not see it. `open` is given
- * the menu, and a `status` replaces the entry's own name. A target without `open` is
- * grayed out under its own name.
+ * the menu.
  */
-export function findTarget(target, menu = getMenu()) {
+export function findTarget(target) {
   const builtIn = Object.hasOwn(BUILT_IN, target) ? BUILT_IN[target] : null;
-  if (builtIn) return builtIn.find(menu);
+  if (builtIn) return builtIn.find();
   const doc = target ? fromUuidSync(target) : null;
   if (!doc || !(doc.visible ?? doc.testUserPermission(game.user, "LIMITED"))) return null;
   if (doc.documentName === "JournalEntry") {
@@ -67,10 +53,9 @@ export function describeMenu(menu) {
     ...menu,
     title: menu.title || game.world.title,
     entries: menu.entries.flatMap((entry, index) => {
-      const target = findTarget(entry.target, menu);
+      const target = findTarget(entry.target);
       if (!target) return [];
-      const name = entry.label || target.name;
-      return [{ index, isParty: entry.target === "actors", label: (target.open && target.status) || name, canOpen: !!target.open }];
+      return [{ index, isParty: entry.target === "actors", label: entry.label || target.name }];
     }),
     hasWash: !!menu.image && menu.wash === "picture"
   };

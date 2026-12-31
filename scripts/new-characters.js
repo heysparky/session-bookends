@@ -1,7 +1,7 @@
 import { ID } from "./constants.js";
 import { getMenu } from "./menu-data.js";
 import { characterType } from "./own-character.js";
-import { characterOf, findPartyActor } from "./roster.js";
+import { characterOf, findParty } from "./roster.js";
 
 /**
  * Puts characters that players create on the Characters page, if the GM's setting is on. A player who
@@ -34,8 +34,8 @@ export function addNewCharacters() {
 async function add() {
   for (const actor of game.actors.filter((actor) => actor.getFlag(ID, "arrival") === "new")) {
     const { useParty, characters } = getMenu();
-    const party = useParty ? findPartyActor() : null;
-    if (party) await party.actor.system.addMember?.(actor);
+    const party = useParty ? findParty() : null;
+    if (party) await party.system.addMember?.(actor);
     else if (!useParty && !characters.includes(actor.id)) {
       await game.settings.set(ID, "menu", { ...getMenu(), characters: [...characters, actor.id] });
     }

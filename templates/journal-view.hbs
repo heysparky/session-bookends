@@ -33,18 +33,18 @@
     </div>
     {{#if names}}
     <nav>
-      <button type="button" data-action="turnPage" data-by="-1" data-tooltip="SESSION_BOOKENDS.Journal.Previous" aria-label="{{localize "SESSION_BOOKENDS.Journal.Previous"}}" {{#if isFirstPage}}disabled{{/if}}><i class="fa-solid fa-arrow-left" inert></i></button>
+      <button type="button" data-action="turnPage" data-by="-1" data-tooltip="SESSION_BOOKENDS.Journal.Previous" aria-label="{{localize "SESSION_BOOKENDS.Journal.Previous"}}" {{#if isFirstPage}}disabled{{/if}}><i class="fa-solid fa-chevron-left" inert></i></button>
       {{#each names}}
       <button type="button" data-action="openPage" data-id="{{id}}" title="{{name}}" {{#if isOpen}}aria-current="page"{{/if}}><span>{{name}}</span></button>
       {{/each}}
-      <button type="button" data-action="turnPage" data-by="1" data-tooltip="SESSION_BOOKENDS.Journal.Next" aria-label="{{localize "SESSION_BOOKENDS.Journal.Next"}}" {{#if isLastPage}}disabled{{/if}}><i class="fa-solid fa-arrow-right" inert></i></button>
+      <button type="button" data-action="turnPage" data-by="1" data-tooltip="SESSION_BOOKENDS.Journal.Next" aria-label="{{localize "SESSION_BOOKENDS.Journal.Next"}}" {{#if isLastPage}}disabled{{/if}}><i class="fa-solid fa-chevron-right" inert></i></button>
     </nav>
     {{/if}}
-    <button type="button" class="session-bookends-party-close" data-action="closeJournal" aria-label="{{localize "SESSION_BOOKENDS.Journal.Close"}}" data-tooltip><i class="fa-solid fa-xmark" inert></i></button>
   </div>
-  {{#if journal.canEdit}}
   <div class="session-bookends-gm">
+    {{#if journal.canEdit}}
     <button type="button" data-action="edit"><i class="fa-solid fa-pencil" inert></i> {{localize "SESSION_BOOKENDS.Journal.Edit"}}</button>
+    {{/if}}
+    <button type="button" class="header-control icon fa-solid fa-xmark session-bookends-close" data-action="closeJournal" aria-label="{{localize "SESSION_BOOKENDS.Journal.Close"}}" data-tooltip></button>
   </div>
-  {{/if}}
 </div>

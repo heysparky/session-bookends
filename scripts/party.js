@@ -27,7 +27,7 @@ export function choosableCharacters() {
 /**
  * What the template needs to draw the characters as strips. Everyone sees the whole
  * party and whose each character is, which is who has it in Foundry's User Configuration,
- * not who owns it. Only sheets that Foundry lets this user open can be clicked. On any
+ * not who owns it. A click opens the sheet, or the portrait for those who may not see the sheet. On any
  * character but their own, they see what they wrote about it in their own journal, and
  * their own has a button that opens that journal.
  * The editor passes the menu it is working on, which is not saved yet, with the `pictures`
@@ -53,7 +53,6 @@ export function describeParty(menu = getMenu()) {
       opinion: isOwn ? "" : opinions.get(actor.id),
       hasNoOpinion: !isOwn && opinions.get(actor.id) === null,
       hasJournal: isOwn && hasJournal,
-      canOpen: actor.testUserPermission(game.user, "LIMITED"),
       isClaiming: isClaiming(actor),
       shape: tornShape(index)
     };

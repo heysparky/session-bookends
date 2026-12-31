@@ -60,7 +60,7 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
       createCharacter: MainMenu.#onCreateCharacter,
       closeParty: MainMenu.#onCloseParty,
       toggleMusic: MainMenu.#onToggleMusic,
-      toggleMute,
+      toggleMute: MainMenu.#onToggleMute,
       begin: MainMenu.#onBegin,
       edit: MainMenu.#onEdit,
       leave: MainMenu.#onLeave
@@ -283,7 +283,11 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static async #onOpenCharacter(event, button) {
     await interfaceReady;
-    await game.actors.get(button.dataset.id)?.sheet.render(true);
+    const actor = game.actors.get(button.dataset.id);
+    if (!actor) return;
+    // Others only see the art. A sheet with limited permission shows little more than that.
+    if (actor.testUserPermission(game.user, "OBSERVER")) await actor.sheet.render(true);
+    else await new foundry.applications.apps.ImagePopout({ src: actor.img, window: { title: actor.name } }).render({ force: true });
   }
 
   /** The player's personal journal, from the button on their own character. */
@@ -315,6 +319,11 @@ export class MainMenu extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static #onCloseParty() {
     return this.toggleParty(false);
+  }
+
+  static #onToggleMute() {
+    toggleMute();
+    showVolume(this.element);
   }
 
   static async #onToggleMusic() {

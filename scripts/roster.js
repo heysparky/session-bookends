@@ -15,7 +15,7 @@ export function characterOf(user) {
 }
 
 /** The D&D system's primary party, or the world's only group. Null if there is no telling which group is the party. */
-function findParty() {
+export function findParty() {
   const hasSetting = game.settings.settings.has(`${game.system.id}.primaryParty`);
   const chosen = hasSetting ? game.settings.get(game.system.id, "primaryParty")?.actor : null;
   const party = typeof chosen === "string" ? game.actors.get(chosen) : chosen;
@@ -28,11 +28,11 @@ const membersOf = (party) => Array.from(party?.system.members ?? [], (member) =>
   .map((actor) => (typeof actor === "string" ? game.actors.get(actor) : actor))
   .filter((actor) => actor?.id);
 
-/** The party actor, its members and its name, or null without a party that has anyone in it. */
+/** The members of the party actor and its name, or null without a party that has anyone in it. */
 export function findPartyActor() {
   const party = findParty();
   const members = membersOf(party);
-  return members.length ? { actor: party, name: party.name, members } : null;
+  return members.length ? { name: party.name, members } : null;
 }
 
 /**

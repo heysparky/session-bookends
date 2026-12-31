@@ -52,15 +52,16 @@ export class MenuData extends foundry.abstract.DataModel {
       entries: new f.ArrayField(new f.SchemaField({
         label: new f.StringField(),
         target: new f.StringField()
-      }), { initial: () => ["character", "actors", "journal"].map((target) => ({ label: "", target })) })
+      }), { initial: () => ["actors", "journal"].map((target) => ({ label: "", target })) })
     };
   }
 
   /** Bring menus saved by an older version up to date. */
   static migrateData(source) {
     if (Object.entries(FIRST_COLORS).every(([key, color]) => source[key] === color)) Object.assign(source, COLORS);
-    // "My journal" was an entry before it moved to the player's own character on the Characters page.
-    if (Array.isArray(source.entries)) source.entries = source.entries.filter(({ target }) => target !== "ownJournal");
+    // "My character" and "My journal" were entries before the Characters page took over both.
+    const isGone = ({ target }) => ["character", "ownJournal"].includes(target);
+    if (Array.isArray(source.entries)) source.entries = source.entries.filter((entry) => !isGone(entry));
     return super.migrateData(source);
   }
 }

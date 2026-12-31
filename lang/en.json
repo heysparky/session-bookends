@@ -43,7 +43,6 @@
     },
     "Target": {
       "BuiltIn": "Foundry",
-      "OwnCharacter": "My character",
       "Actors": "Characters",
       "SessionNotes": "Session Notes",
       "Journals": "One journal",
@@ -51,8 +50,7 @@
       "Scenes": "One scene"
     },
     "Does": {
-      "OwnCharacter": "opens the player's character sheet.",
-      "Actors": "shows the party. Players also claim, select, create or release a character there.",
+      "Actors": "shows the party and opens their sheets. Players also claim, select, create or release a character there.",
       "SessionNotes": "opens the journal that everyone shares.",
       "Journals": "opens that journal.",
       "Characters": "opens that character's sheet.",
@@ -64,7 +62,6 @@
       "Question": "Which of your characters do you want to play? The others stay yours.",
       "Play": "Play this character",
       "Create": "Create a character",
-      "CreateNew": "Create a new one",
       "NewName": "{player}'s character",
       "AskGM": "Ask your GM for a character",
       "Waiting": "Your character is waiting for your GM"

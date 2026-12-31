@@ -7,7 +7,7 @@ import { flag, give, settle, startWorld } from "./foundry.js";
 
 // Loaded after the stand-ins, because these files use Foundry as they load.
 const { answerClaims, claimableCharacters, release } = await import("../scripts/claim.js");
-const { ownCharacterTarget, selectableCharacters } = await import("../scripts/own-character.js");
+const { selectableCharacters } = await import("../scripts/own-character.js");
 const { reportUnowned } = await import("../scripts/unowned.js");
 const { addNewCharacters, markNewCharacter } = await import("../scripts/new-characters.js");
 const { findRoster } = await import("../scripts/roster.js");
@@ -53,8 +53,8 @@ const tests = {
     await settle();
     check(!journals().length, "there should be no journal");
   },
-  "a saved menu loses only its My journal entry": async () => {
-    const { entries } = MenuData.migrateData({ entries: ["journal", "ownJournal", "actors"].map((target) => ({ label: "x", target })) });
+  "a saved menu loses only its My character and My journal entries": async () => {
+    const { entries } = MenuData.migrateData({ entries: ["character", "journal", "ownJournal", "actors"].map((target) => ({ label: "x", target })) });
     check(entries.map(({ target }) => target).join() === "journal,actors", "the other entries should stay");
   },
   "a player's character gets one journal, with a page about the other character": async () => {
@@ -150,7 +150,6 @@ const tests = {
     check(ids(claimableCharacters) === "mira,tor" && !ids(selectableCharacters), "with nothing, both can be claimed");
     await game.actors.get("mira").update({ "ownership.ann": 3 });
     check(!ids(claimableCharacters) && ids(selectableCharacters) === "mira", "owning Mira, only Mira can be selected");
-    check(ownCharacterTarget().status === "SESSION_BOOKENDS.OwnCharacter.Choose", "My character should ask which one");
     await give("mira", "ann");
     await game.actors.get("tor").update({ "ownership.ann": 3 });
     check(!ids(claimableCharacters) && ids(selectableCharacters) === "tor", "with Mira assigned, Tor can be selected");
